@@ -536,6 +536,20 @@
     const isImg = it.k.indexOf("image.") === 0;
     const changed = draft[it.k] !== undefined || savedContent[it.k] !== undefined;
 
+    if (it.type === "toggle") {
+      const on = String(val).trim() === "1" || String(val).trim() === "true";
+      return `
+        <div class="content-field" data-k="${it.k}">
+          <label style="display:flex; gap:10px; align-items:flex-start; cursor:pointer; text-transform:none; letter-spacing:0">
+            <input type="checkbox" data-toggle="${it.k}" ${on ? "checked" : ""}
+              style="width:20px; height:20px; margin-top:2px; accent-color:var(--brand); cursor:pointer; flex:0 0 auto">
+            <span style="font-size:.92rem; font-weight:600; color:var(--ink)">${esc(it.label)}</span>
+          </label>
+          ${it.note ? `<p class="muted" style="font-size:.76rem; margin:6px 0 0 30px">${esc(it.note)}</p>` : ""}
+          ${changed ? `<button type="button" class="mini-btn danger" data-reset="${it.k}" style="margin-top:8px">رجّع الافتراضي</button>` : ""}
+        </div>`;
+    }
+
     if (isImg) {
       const shown = val || SC.defaults[it.k] || "";
       return `
@@ -592,6 +606,17 @@
         const base = savedContent[k] !== undefined ? savedContent[k] : (SC.defaults[k] || "");
         if (el.value === base) delete draft[k];
         else draft[k] = el.value;
+        setStatus();
+      };
+    });
+
+    box.querySelectorAll("[data-toggle]").forEach(el => {
+      el.onchange = () => {
+        const k = el.dataset.toggle;
+        const base = savedContent[k] !== undefined ? savedContent[k] : (SC.defaults[k] || "0");
+        const val = el.checked ? "1" : "0";
+        if (val === String(base).trim()) delete draft[k];
+        else draft[k] = val;
         setStatus();
       };
     });

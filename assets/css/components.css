@@ -135,6 +135,46 @@
 .img-prev img{width:100%; height:100%; object-fit:contain}
 .hero-photo{width:118px; height:118px; object-fit:cover; border-radius:20px; margin:0 auto 10px; display:block;
   border:1px solid var(--line-strong); box-shadow:var(--shadow-soft)}
+
+/* ===== صورة المدرس بتملا القوس كله ===== */
+.hero-arch.has-photo{display:block; background:var(--olive-900)}
+.hero-arch.has-photo::before{opacity:0}
+.hero-arch.has-photo .hero-photo{
+  position:absolute; inset:0; width:100%; height:100%; max-width:none;
+  object-fit:cover; object-position:center 26%;
+  border-radius:inherit; border:0; box-shadow:none; margin:0;
+  display:block; z-index:1;
+}
+.hero-arch.has-photo .hero-arch-inner{
+  position:absolute; inset:auto 0 0 0; z-index:2;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+  padding:104px 16px 20px; text-align:center;
+  background:linear-gradient(180deg,
+    rgba(9,11,7,0) 0%,
+    rgba(9,11,7,.46) 24%,
+    rgba(9,11,7,.74) 48%,
+    rgba(9,11,7,.88) 72%,
+    rgba(9,11,7,.95) 100%);
+}
+.hero-arch.has-photo .hero-name{
+  color:#fff;
+  text-shadow:0 2px 12px rgba(0,0,0,.72), 0 1px 3px rgba(0,0,0,.9);
+}
+.hero-arch.has-photo .role{
+  color:#F6EEE1; margin-top:8px;
+  text-shadow:0 1px 8px rgba(0,0,0,.8), 0 1px 2px rgba(0,0,0,.9);
+}
+/* الصورة نفسها فيها اللوجو والاسم — بنشيل التراكب والتدرّج */
+.hero-arch.has-photo.hide-caption .hero-arch-inner{display:none}
+/* وضع البوستر: بنعرض الصورة كاملة (contain) عشان لوجو البوستر مايتقصّش */
+.hero-arch.has-photo.hide-caption{
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--brand) 20%, transparent), transparent 62%),
+    linear-gradient(175deg, var(--olive-700), var(--olive-900) 70%);
+}
+.hero-arch.has-photo.hide-caption .hero-photo{object-fit:contain; object-position:center}
+/* الشارة بتتحرك تحت القوس لما الصورة تملاه، عشان ماتغطّيش الاسم */
+.hero-arch.has-photo + .hero-figure-badge{position:relative; inset:auto; margin-top:16px}
 .pay-switch{
   display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px;
   border-radius:var(--pill); background:var(--surface-2); border:1px solid var(--line);

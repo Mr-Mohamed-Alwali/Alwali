@@ -29,6 +29,8 @@
       items: [
         { k: "image.logo", label: "الشعار (اللوجو)", def: "" },
         { k: "image.teacher", label: "صورة المدرس (مكان الشعار في أول شاشة)", def: "" },
+        { k: "image.teacher_hide_caption", label: "إخفاء الاسم والتاجلاين فوق صورة الغلاف", type: "toggle", def: "0",
+          note: "شغّلها لو الصورة نفسها فيها اللوجو والاسم (بوستر جاهز)." },
         { k: "image.hero", label: "خلفية أول شاشة (اختياري)", def: "" }
       ]
     },

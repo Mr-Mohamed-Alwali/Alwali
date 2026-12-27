@@ -386,6 +386,12 @@
     if (photoEl) {
       photoEl.classList.toggle("hide", !photo);
       if (crestEl) crestEl.classList.toggle("hide", !!photo);
+      const arch = document.querySelector(".hero-arch");
+      if (arch) {
+        arch.classList.toggle("has-photo", !!photo);
+        const flag = String(contentMap["image.teacher_hide_caption"] || "").trim().toLowerCase();
+        arch.classList.toggle("hide-caption", !!photo && (flag === "1" || flag === "true" || flag === "on"));
+      }
     }
     const logo = contentMap["image.logo"];
     const fav = document.querySelector('link[rel="icon"]');
