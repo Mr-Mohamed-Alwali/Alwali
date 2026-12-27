@@ -244,12 +244,16 @@
       };
     }
 
-    /* الدروس */
+    /* الدروس — القفل على الاشتراك/الأدمن، مش على وجود صف الميديا */
+    const hasAccess = active || DB.isAdmin();
     lessonsBox.innerHTML = lessons.length ? lessons.map((l, i) => {
       const media = (l.lesson_media && l.lesson_media[0]) || null;
-      const unlocked = !!media || l.is_free;
+      const hasVideo = !!(media && UI.ytId(media.youtube_url));
+      const unlocked = l.is_free || hasAccess;
       const badge = l.is_free ? `<span class="badge badge-free">مجاني</span>`
-        : (unlocked ? `<span class="badge badge-active">مفتوح</span>` : `<span class="badge badge-lock">${icon("lock")} مقفول</span>`);
+        : !unlocked ? `<span class="badge badge-lock">${icon("lock")} مقفول</span>`
+        : hasVideo ? `<span class="badge badge-active">مفتوح</span>`
+        : `<span class="badge badge-pending">${icon("clock")} ${esc(UI.t("lesson.no_video_title"))}</span>`;
       return `
         <div class="lesson-row ${l.is_free ? "is-free" : ""} ${unlocked ? "" : "is-locked"}">
           <div class="lesson-num">${i + 1}</div>
@@ -257,9 +261,15 @@
             <h4>${esc(l.title)}</h4>
             <div class="sub">${badge}<span>${icon("clock")} ${UI.dur(l.duration_minutes)}</span></div>
           </div>
-          ${unlocked
-            ? `<a class="btn btn-ghost btn-sm" href="lesson.html?id=${l.id}">${icon("play")} اتفرّج</a>`
-            : `<a class="btn btn-outline-brand btn-sm" href="#subscribe" id="lock-${l.id}">${esc(UI.t("course.locked"))}</a>`}
+          ${!me
+            ? (l.is_free
+                ? `<a class="btn btn-ghost btn-sm" href="login.html?next=${encodeURIComponent("lesson.html?id=" + l.id)}">${icon("user")} ${esc(UI.t("course.login_cta"))}</a>`
+                : `<a class="btn btn-outline-brand btn-sm" href="#subscribe" id="lock-${l.id}">${esc(UI.t("course.locked"))}</a>`)
+            : !unlocked
+              ? `<a class="btn btn-outline-brand btn-sm" href="#subscribe" id="lock-${l.id}">${esc(UI.t("course.locked"))}</a>`
+              : hasVideo
+                ? `<a class="btn btn-ghost btn-sm" href="lesson.html?id=${l.id}">${icon("play")} اتفرّج</a>`
+                : `<span class="btn btn-ghost btn-sm" aria-disabled="true" style="opacity:.8; cursor:default">${icon("clock")} ${esc(UI.t("lesson.no_video_title"))}</span>`}
         </div>`;
     }).join("") : `<div class="empty">${icon("books")}<div>مفيش دروس مضافة في الكورس ده لسه.</div></div>`;
 

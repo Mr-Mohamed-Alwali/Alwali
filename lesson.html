@@ -93,6 +93,8 @@
 
     const media = (lesson.lesson_media && lesson.lesson_media[0]) || null;
     const vid = media ? UI.ytId(media.youtube_url) : "";
+    /* فتح الدرس على الاشتراك/الأدمن — مش على وجود صف الميديا */
+    const hasAccess = lesson.is_free || await DB.hasCourseAccess(lesson.course_id);
 
     if (media && vid) {
       if (!DB.live && vid.indexOf("DEMO_") === 0) {
@@ -115,8 +117,30 @@
         <p>اللينك متسجّل عندنا بشكل صحيح، بس مش صيغة رابط يوتيوب معروفة.</p>
         <a class="btn btn-primary" href="${esc(media.youtube_url)}" target="_blank" rel="noopener">افتح الفيديو</a>
       </div></div>`;
+    } else if (!me && lesson.is_free) {
+      /* زائر على درس مجاني: مفيش مشاهدة قبل تسجيل الحساب */
+      player.innerHTML = `<div class="player-locked"><div>
+        <div class="lock-ic" style="background:rgba(196,154,69,.16); border-color:rgba(196,154,69,.45); color:var(--brand-text)">${icon("user")}</div>
+        <h3>${esc(UI.t("lesson.login_title"))}</h3>
+        <p>${esc(UI.t("lesson.login_text"))}</p>
+        <div class="btn-row" style="justify-content:center">
+          <a class="btn btn-primary" href="login.html?next=${encodeURIComponent("lesson.html?id=" + id)}">تسجيل الدخول</a>
+          <a class="btn btn-ghost" href="login.html?next=${encodeURIComponent("lesson.html?id=" + id)}#register">حساب جديد</a>
+        </div>
+      </div></div>`;
+    } else if (hasAccess) {
+      /* المستخدم مشترك/أدمن، بس مفيش فيديو مرفوع للدرس لسه */
+      player.innerHTML = `<div class="player-locked"><div>
+        <div class="lock-ic" style="background:rgba(196,154,69,.16); border-color:rgba(196,154,69,.45); color:var(--brand-text)">${icon("clock")}</div>
+        <h3>${esc(UI.t("lesson.no_video_title"))}</h3>
+        <p>${esc(UI.t("lesson.no_video_text"))}</p>
+        <div class="btn-row" style="justify-content:center">
+          <a class="btn btn-ghost" href="course.html?id=${lesson.course_id}">${esc(UI.t("lesson.all"))}</a>
+          ${DB.isAdmin() ? `<a class="btn btn-primary" href="admin.html?tab=lessons">ارفع الفيديو من لوحة التحكم</a>` : ""}
+        </div>
+      </div></div>`;
     } else {
-      /* الدرس مقفول: مفيش ميديا راجعة من قاعدة البيانات */
+      /* مش مشترك: الدرس مقفول */
       player.innerHTML = `<div class="player-locked"><div>
         <div class="lock-ic">${icon("lock")}</div>
         <h3>${esc(UI.t("lesson.locked_title"))}</h3>
@@ -134,14 +158,14 @@
       files.innerHTML = `<a class="pdf-link" href="${esc(media.pdf_url)}" target="_blank" rel="noopener">
         ${icon("file")}<div>${esc(UI.t("lesson.pdf"))}<small>${esc(UI.t("lesson.pdf_sub"))}</small></div></a>`;
     } else {
-      files.innerHTML = `<div class="muted" style="font-size:.85rem">${media ? "مفيش ملزمة مرفوعة للدرس ده." : "الملزمة بتفتح مع الاشتراك."}</div>`;
+      files.innerHTML = `<div class="muted" style="font-size:.85rem">${!me ? "سجّل دخولك عشان تنزّل الملزمة." : ((media || hasAccess) ? "مفيش ملزمة مرفوعة للدرس ده." : "الملزمة بتفتح مع الاشتراك.")}</div>`;
     }
 
     /* باقي الدروس */
     const siblings = await DB.lessonsOf(lesson.course_id);
     const idx = siblings.findIndex(l => l.id === id);
     document.getElementById("siblings").innerHTML = siblings.map((l, i) => {
-      const open = l.is_free || (l.lesson_media && l.lesson_media.length);
+      const open = l.is_free || hasAccess;
       return `<a href="lesson.html?id=${l.id}" style="display:flex; gap:8px; align-items:center; padding:7px 0; border-bottom:1px solid var(--line); ${l.id === id ? "color:var(--brand);font-weight:700" : "color:var(--muted)"}">
         <span style="min-width:18px">${i + 1}</span>
         <span style="flex:1">${esc(l.title)}</span>

@@ -147,6 +147,7 @@
   }
 
   const mediaVisible = (lesson, uid) => {
+    if (!uid) return false;   /* مفيش مشاهدة قبل تسجيل الدخول */
     if (lesson.is_free) return true;
     const d = demoLoad();
     const p = d.profiles.find(x => x.id === uid);
@@ -154,6 +155,20 @@
     return d.subscriptions.some(s => s.student_id === uid && s.course_id === lesson.course_id &&
       s.status === "active" && (!s.expires_at || new Date(s.expires_at) > new Date()));
   };
+
+  /* فيديو الدرس بيتقرا في طلب منفصل، والـRLS هو اللي بيقرر مين يشوفه.
+     مهم: مينفعش نعمله embed جوه استعلام الدروس، لأن الزائر ملوش صلاحية
+     على جدول lesson_media فكان الاستعلام كله بيرجع permission denied. */
+  async function mediaFor(lessonIds) {
+    const out = {};
+    if (!LIVE || !sb || !lessonIds || !lessonIds.length) return out;
+    try {
+      const { data, error } = await sb.from("lesson_media")
+        .select("lesson_id,youtube_url,pdf_url").in("lesson_id", lessonIds);
+      if (!error) (data || []).forEach(r => { out[r.lesson_id] = r; });
+    } catch (e) { /* الزائر مش هياخد صفوف — عادي */ }
+    return out;
+  }
 
   const withMedia = (lesson, uid) => Object.assign({}, lesson, {
     lesson_media: mediaVisible(lesson, uid) ? lesson.lesson_media : []
@@ -185,6 +200,18 @@
     },
 
     isAdmin() { return !!profile && profile.role === "admin"; },
+
+    /* هل المستخدم الحالي يقدر يشوف درس في الكورس ده؟
+       الأدمن دايمًا، أو اشتراك active على نفس الكورس. */
+    async hasCourseAccess(courseId) {
+      if (DB.isAdmin()) return true;
+      if (!profile) return false;
+      try {
+        const subs = await DB.mySubs();
+        return (subs || []).some(s => s.course_id === courseId && s.status === "active" &&
+          (!s.expires_at || new Date(s.expires_at) > new Date()));
+      } catch (e) { return false; }
+    },
     me() { return profile; },
 
     onChange(fn) {
@@ -272,10 +299,12 @@
           .sort((a, b) => a.sort - b.sort).map(l => withMedia(l, uid));
       }
       const { data, error } = await sb.from("lessons")
-        .select("id,course_id,title,description,duration_minutes,is_free,sort,lesson_media(youtube_url,pdf_url)")
+        .select("id,course_id,title,description,duration_minutes,is_free,sort")
         .eq("course_id", courseId).order("sort", { ascending: true });
       if (error) throw error;
-      return data || [];
+      const rows = data || [];
+      const mediaMap = await mediaFor(rows.map(r => r.id));
+      return rows.map(r => Object.assign({}, r, { lesson_media: mediaMap[r.id] ? [mediaMap[r.id]] : [] }));
     },
 
     async getLesson(id) {
@@ -287,10 +316,12 @@
         return Object.assign(withMedia(l, uid), { courses: course });
       }
       const { data, error } = await sb.from("lessons")
-        .select("id,course_id,title,description,duration_minutes,is_free,sort,lesson_media(youtube_url,pdf_url),courses(id,title,stage,price)")
+        .select("id,course_id,title,description,duration_minutes,is_free,sort,courses(id,title,stage,price)")
         .eq("id", id).maybeSingle();
       if (error) throw error;
-      return data;
+      if (!data) return data;
+      const mediaMap = await mediaFor([data.id]);
+      return Object.assign({}, data, { lesson_media: mediaMap[data.id] ? [mediaMap[data.id]] : [] });
     },
 
     /* ---------- الاشتراكات ---------- */
