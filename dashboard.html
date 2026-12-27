@@ -30,13 +30,16 @@
       </div>
     </div>
 
+    <div id="gate" class="hide"></div>
+
+    <div id="dash-body" class="hide">
     <div class="stat-grid">
       <div class="stat is-brand"><span>كورسات مفعّلة</span><b id="st-active">—</b></div>
       <div class="stat"><span>دروس متاحة ليك</span><b id="st-lessons">—</b></div>
       <div class="stat"><span>اشتراكات مستنية التفعيل</span><b id="st-pending">—</b></div>
     </div>
 
-    <div class="card-panel" style="margin-bottom:26px">
+    <div class="card-panel hide" style="margin-bottom:26px" id="old-code-card">
       <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end">
         <div style="flex:1 1 240px">
           <h3 style="font-size:1rem; margin:0 0 4px" data-edit="dashboard.code_title">طالب سنتر؟</h3>
@@ -51,6 +54,14 @@
       <div class="form-msg" id="cf-msg"></div>
     </div>
 
+    <div id="bundle-block" class="hide" style="margin-bottom:34px">
+      <div class="section-head" style="margin-bottom:14px">
+        <div><h2 style="font-size:1.25rem; margin:0">باقاتي</h2></div>
+        <span class="muted" style="font-size:.82rem">الكورسات بتفتح بالترتيب — واجب، امتحان، واللي بعده</span>
+      </div>
+      <div id="my-bundles" class="stack"></div>
+    </div>
+
     <div class="section-head" style="margin-bottom:14px">
       <div><h2 style="font-size:1.25rem; margin:0">كورساتي</h2></div>
     </div>
@@ -61,6 +72,25 @@
       <span class="muted" style="font-size:.82rem" data-edit="dashboard.locked_hint">الدروس بتفتح أول ما الاشتراك يتفعّل</span>
     </div>
     <div id="locked" class="course-grid"></div>
+
+    <div class="section-head" style="margin:30px 0 14px">
+      <div><h2 style="font-size:1.25rem; margin:0">متابعة ولي الأمر</h2></div>
+      <span class="muted" style="font-size:.82rem">ملخص للقراءة بس — امتحانات · واجب · دروس</span>
+    </div>
+    <div class="card-panel" style="margin-bottom:30px">
+      <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:14px">
+        <p class="muted" style="font-size:.86rem; margin:0; line-height:1.7; flex:1 1 280px">
+          ابعت اللينك ده لولي أمرك — بيفتح من غير حساب ويشوف ابنك عامل إيه: درجاته في الامتحانات،
+          سلّم الواجب ولا لأ، وشاف الدروس ولا لسه. بيتحدّث لوحده، ومحدش يقدر يعدّل منه حاجة.
+        </p>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" id="pv-copy">انسخ لينك ولي الأمر</button>
+          <a class="btn btn-ghost btn-sm" id="pv-open" href="#" target="_blank" rel="noopener">افتح اللينك</a>
+        </div>
+      </div>
+      <div id="pv"><div class="pv-empty">بيتحمّل…</div></div>
+    </div>
+    </div><!-- /dash-body -->
   </div>
 </main>
 
@@ -71,12 +101,127 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/bundle.js"></script>
+<script src="assets/js/avatar.js"></script>
+<script src="assets/js/support.js"></script>
+<script src="assets/js/parent.js"></script>
 <script src="assets/js/edit.js"></script>
 <script>
 (async function () {
   const me = await UI.boot({ guard: "auth" });
   if (!me) return;
   const { esc, icon } = UI;
+
+  /* ---------- كود السنتر: البوابة ---------- */
+  const gradeName = k => UI.gradeName(k);
+
+  function codeEntryCard(msg) {
+    return `
+      <div class="card-panel" style="max-width:620px; margin:0 auto 26px">
+        <div class="gate-ic">${icon("key")}</div>
+        <h2 style="font-size:1.3rem; margin:6px 0 8px">ادخل كود السنتر</h2>
+        <p class="muted" style="font-size:.9rem; line-height:1.75; margin-bottom:18px">
+          الكود بيجي من المستر، وكل كود بيخص صف واحد بس. اكتبه هنا، وبعدها حسابك
+          بيستنى موافقة المستر، وأول ما يوافق الصف بتاعك بيفتح على طول.
+        </p>
+        <form id="gate-form" style="display:flex; gap:8px; flex-wrap:wrap">
+          <input class="input code-input" id="gate-code" dir="ltr" placeholder="SB-XXXX-XXXX"
+                 autocomplete="off" spellcheck="false" autocapitalize="characters"
+                 style="flex:1 1 220px; max-width:260px">
+          <button class="btn btn-primary" type="submit" id="gate-btn">تأكيد الكود</button>
+        </form>
+        <div class="form-msg ${msg ? "is-error" : ""}" id="gate-msg">${msg ? esc(msg) : ""}</div>
+        <p class="muted" style="font-size:.78rem; margin-top:14px">
+          كل كود بيتستخدم مرة واحدة وعلى جهاز واحد — لو الكود مش شغال كلم المستر.
+        </p>
+      </div>`;
+  }
+
+  function pendingCard(a) {
+    return `
+      <div class="card-panel" style="max-width:620px; margin:0 auto 26px; text-align:center">
+        <div class="gate-ic is-wait">${icon("clock")}</div>
+        <h2 style="font-size:1.3rem; margin:6px 0 8px">حسابك مستني موافقة المستر</h2>
+        <p class="muted" style="font-size:.92rem; line-height:1.8; margin-bottom:6px">
+          الكود اتسجل باسمك على صف <b>${esc(gradeName(a.scope))}</b>.
+          المستر بيراجع الأكواد من لوحة التحكم، وأول ما يوافق الصف بيفتح على حسابك.
+        </p>
+        <div class="gate-meta">
+          <span>الكود: <b dir="ltr">${esc(a.code || "")}</b></span>
+          <span>الصف: <b>${esc(gradeName(a.scope))}</b></span>
+          <span>الأجهزة: <b>${UI.num(a.device_count || 1)}</b> من ${UI.num(a.max_devices || 1)}</span>
+        </div>
+        <div class="btn-row" style="justify-content:center; margin-top:18px">
+          <button class="btn btn-primary" id="gate-refresh">تحقق من الموافقة</button>
+          <a class="btn btn-ghost" href="index.html">الرئيسية</a>
+        </div>
+      </div>`;
+  }
+
+  function bindGate() {
+    const f = document.getElementById("gate-form");
+    if (f) f.onsubmit = async e => {
+      e.preventDefault();
+      const inp = document.getElementById("gate-code");
+      const btn = document.getElementById("gate-btn");
+      const msg = document.getElementById("gate-msg");
+      if (!inp.value.trim()) { msg.className = "form-msg is-error"; msg.textContent = "اكتب الكود الأول."; return; }
+      btn.disabled = true; btn.textContent = "بيتحقق…";
+      try {
+        const r = await DB.redeemStudentCode(inp.value);
+        msg.className = "form-msg is-ok";
+        msg.textContent = r.status === "active"
+          ? "تمام ✅ الكود اتفعّل، بنفتحلك صفك…"
+          : "تم ✅ الكود اتسجل، مستني موافقة المستر.";
+        setTimeout(() => location.reload(), 900);
+      } catch (err) {
+        msg.className = "form-msg is-error";
+        msg.textContent = err.message || "الكود مش شغال، جرب تاني.";
+        btn.disabled = false; btn.textContent = "تأكيد الكود";
+      }
+    };
+    const r = document.getElementById("gate-refresh");
+    if (r) r.onclick = async () => {
+      r.disabled = true; r.textContent = "بيتحقق…";
+      const a = await DB.myAccess(true);
+      if (a && a.status === "active") location.reload();
+      else { r.disabled = false; r.textContent = "تحقق من الموافقة"; UI.toast("لسه مستني موافقة المستر", "info"); }
+    };
+  }
+
+  async function gate() {
+    let a = await DB.myAccess(true);
+    /* الكود مش الطريق الوحيد: اللي دفع كورس أو باقة أو درس بيدخل عادي */
+    let paid = false;
+    try {
+      const [subs, bs, ls] = await Promise.all([DB.mySubs(), DB.myBundles(), DB.myLessonAccess()]);
+      paid = (subs || []).some(x => x.status === "active") ||
+             (bs || []).some(x => x.status === "active") ||
+             (ls || []).some(x => x.status === "active");
+    } catch (e) { paid = false; }
+    if (paid || (a && a.has_code && a.status === "active")) {
+      DB.touchDevice();                      /* بيسجل الجهاز الجديد لو دخل من تاني */
+      document.getElementById("gate").classList.add("hide");
+      document.getElementById("dash-body").classList.remove("hide");
+      document.getElementById("old-code-card").classList.remove("hide");
+      return true;
+    }
+    document.getElementById("dash-body").classList.add("hide");
+    const g = document.getElementById("gate");
+    g.classList.remove("hide");
+    g.innerHTML = (a && a.has_code) ? pendingCard(a) : codeEntryCard("");
+    bindGate();
+    return false;
+  }
+
+  const opened = await gate();
+  if (!opened) {
+    document.getElementById("hello").textContent = "أهلاً " + (me.full_name || "بيك");
+    document.getElementById("hello-sub").textContent = "حسابك لسه مقفول — محتاج كود السنتر.";
+    document.getElementById("avatar").textContent = (me.full_name || me.email || "؟").trim().charAt(0);
+    document.getElementById("logout").onclick = async () => { await DB.signOut(); location.href = "index.html"; };
+    return;
+  }
 
   document.getElementById("logout").onclick = async () => { await DB.signOut(); location.href = "index.html"; };
   /* كود السنتر */
@@ -142,7 +287,7 @@
                     : `<span class="badge badge-pending">مستني التفعيل</span>`}
                   ${exp ? `<span>ينتهي: ${exp}</span>` : ""}
                   ${s.activated_at ? `<span>اتفعّل: ${new Date(s.activated_at).toLocaleDateString("ar-EG")}</span>` : ""}
-                  ${s.payment_ref ? `<span>رقم العملية: <b dir="ltr">${esc(s.payment_ref)}</b></span>` : ""}
+                  ${s.sender_phone ? `<span>حوّلت من: <b dir="ltr">${esc(s.sender_phone)}</b></span>` : (s.payment_ref ? `<span>رقم العملية: <b dir="ltr">${esc(s.payment_ref)}</b></span>` : "")}
                   ${s.source === "code" ? `<span class="badge badge-free">كود سنتر</span>` : ""}
                 </div>
               </div>
@@ -155,20 +300,63 @@
         }).join("");
     }
 
+    /* باقاتي */
+    try {
+      const myB = (await DB.myBundles()).filter(a => a.status === "active" && a.bundle);
+      const myL = await DB.myLessonAccess();
+      if (myB.length || myL.length) {
+        document.getElementById("bundle-block").classList.remove("hide");
+        const cards = [];
+        for (const a of myB) {
+          const p = await DB.bundlePath(a.bundle_id);
+          const rows = (p && p.rows) || [];
+          const done = rows.filter(r => r.done).length;
+          const now = rows.find(r => r.state === "hw" || r.state === "exam");
+          cards.push(`<div class="card-panel" style="padding:16px 18px">
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:8px">
+              <span class="path-chip is-ok">${esc(BundleUI.kindLabel(a.bundle.kind))}</span>
+              <b style="font-size:.98rem">${esc(a.bundle.title)}</b>
+              <span class="muted" style="font-size:.8rem; margin-inline-start:auto">${UI.num(done)} من ${UI.num(rows.length)} خلصتهم</span>
+            </div>
+            ${now ? `<p class="muted" style="font-size:.84rem; margin:0 0 10px">واقف دلوقتي على: <b style="color:var(--ink)">${esc(now.title)}</b> — ${now.state === "hw" ? "سلّم الواجب" : "اعمل الامتحان"}.</p>` : `<p class="muted" style="font-size:.84rem; margin:0 0 10px">خلصت الباقة كلها 🎉</p>`}
+            <a class="btn btn-brand btn-sm" href="product.html?id=${a.bundle_id}">افتح المسار</a>
+          </div>`);
+        }
+        for (const l of myL.filter(x => x.status === "active")) {
+          const ls = l.lessons || {};
+          cards.push(`<div class="card-panel" style="padding:16px 18px">
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+              <span class="path-chip is-ok">باقة الحصة</span>
+              <b style="font-size:.98rem">${esc(ls.title || "درس")}</b>
+              <a class="btn btn-ghost btn-sm" style="margin-inline-start:auto" href="lesson.html?id=${l.lesson_id}">افتح الدرس</a>
+            </div>
+          </div>`);
+        }
+        document.getElementById("my-bundles").innerHTML = cards.join("");
+      }
+    } catch (e) { console.warn(e); }
+
+    /* لوحة ولي الأمر */
+    try {
+      const tok = await DB.parentToken();
+      if (tok) {
+        const link = location.origin + location.pathname.replace(/[^/]*$/, "") + "parent.html?t=" + encodeURIComponent(tok);
+        const open = document.getElementById("pv-open");
+        if (open) open.href = link;
+        const cp = document.getElementById("pv-copy");
+        if (cp) cp.onclick = async () => {
+          try { await navigator.clipboard.writeText(link); UI.toast("اتنسخ ✅ ابعته لولي أمرك", "ok"); }
+          catch (e) { UI.toast("انسخه من هنا: " + link, "info"); }
+        };
+        ParentView.render(document.getElementById("pv"), await DB.parentSummary(tok), { token: tok });
+      } else {
+        document.getElementById("pv").innerHTML = `<div class="pv-empty">اللينك بيظهر بعد تفعيل حسابك.</div>`;
+      }
+    } catch (e) { console.error(e); }
+
     /* المقفول */
     const lockedCourses = courses.filter(c => !activeIds.has(c.id)).slice(0, 6);
-    document.getElementById("locked").innerHTML = lockedCourses.map(c => `
-      <article class="course-card reveal">
-        <a class="course-cover" href="course.html?id=${c.id}">${UI.cover(c)}</a>
-        <div class="course-body">
-          <h3><a href="course.html?id=${c.id}">${esc(c.title)}</a></h3>
-          <div class="course-meta">
-            <div class="price"><b>${DB.money(c.price)}</b><small>جنيه</small></div>
-            <span class="badge badge-lock">${icon("lock")} ${UI.num(c.lesson_count || 0)} درس</span>
-          </div>
-          <div class="course-actions"><a class="btn btn-primary btn-sm" href="course.html?id=${c.id}#subscribe">اشترك للمشاهدة</a></div>
-        </div>
-      </article>`).join("") || `<div class="empty">كل الكورسات مفعّلة على حسابك 🎉</div>`;
+    document.getElementById("locked").innerHTML = lockedCourses.map(UI.courseCard).join("") || `<div class="empty">كل الكورسات مفعّلة على حسابك 🎉</div>`;
     UI.reveal();
   } catch (e) {
     console.error(e);

@@ -1,9 +1,12 @@
 User-agent: *
 Allow: /
 
-# صفحات مش للفهرسة
+# صفحات داخلية مش للفهرسة
 Disallow: /admin.html
 Disallow: /dashboard.html
-Disallow: /_shot.html
+Disallow: /login.html
+Disallow: /parent.html
+Disallow: /parent-details.html
+Disallow: /_shot
 
-Sitemap: https://YOUR-DOMAIN/sitemap.xml
+Sitemap: https://mr-mohamed-alwali.github.io/Alwali/sitemap.xml

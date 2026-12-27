@@ -11,14 +11,14 @@
 <meta property="og:site_name" content="منصة مستر محمد صبحي - الوالي">
 <meta property="og:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
 <meta property="og:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
-<meta property="og:image" content="https://YOUR-DOMAIN/assets/img/og.png">
+<meta property="og:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ar_EG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
 <meta name="twitter:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
-<meta name="twitter:image" content="https://YOUR-DOMAIN/assets/img/og.png">
+<meta name="twitter:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
 
 <link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
 <script>(function(){try{var s=localStorage.getItem("sobhy_theme");var t=s||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
@@ -48,6 +48,7 @@
           <div><h2 style="font-size:1.3rem; margin:0" data-edit="course.lessons_title">دروس الكورس</h2></div>
           <span class="badge badge-free" id="count-badge">—</span>
         </div>
+        <div id="gate-strip"></div>
         <div class="lesson-list" id="lessons"></div>
       </div>
 
@@ -72,15 +73,15 @@
                 <b id="cash">—</b>
               </div>
               <form id="sub-form" class="stack" novalidate>
-                <div class="field"><label for="sf-name">اسمك</label>
-                  <input class="input" id="sf-name" autocomplete="name" placeholder="الاسم زي ما هو في الحساب"></div>
-                <div class="field"><label for="sf-phone">رقم الموبايل</label>
-                  <input class="input" id="sf-phone" type="tel" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx"></div>
-                <div class="field"><label for="sf-ref">رقم عملية فودافون كاش</label>
-                  <input class="input" id="sf-ref" dir="ltr" placeholder="VF-1234567">
-                  <span class="hint">تلاقيه في رسالة التأكيد اللي بتيجي من فودافون.</span></div>
-                <div class="field" style="margin-bottom:8px"><label for="sf-note">ملاحظات (اختياري)</label>
-                  <textarea class="textarea" id="sf-note" style="min-height:64px" placeholder="مثلًا: حوّلت من رقم تاني"></textarea></div>
+                <div class="field"><label for="sf-sender">رقم الموبايل اللي حوّلت منه</label>
+                  <input class="input" id="sf-sender" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required>
+                  <span class="hint">نفس الرقم اللي بعت منه التحويل — المستر بيطابق بيه التحويل.</span></div>
+                <div class="field" style="margin-bottom:8px"><label for="sf-receipt">صورة التحويل (سكرين شوت)</label>
+                  <input class="hide" id="sf-receipt" type="file" accept="image/*">
+                  <label class="file-btn" for="sf-receipt" id="sf-receipt-btn">اختار صورة من جهازك</label>
+                  <span class="hint">من رسالة فودافون كاش أو من التطبيق. مش إجباري، بس بيسرّع التفعيل.</span>
+                  <img id="sf-receipt-preview" class="receipt-preview hide" alt="صورة التحويل">
+                </div>
                 <button class="btn btn-primary btn-block" type="submit" id="sf-submit" data-edit="course.btn_submit">ابعت طلب الاشتراك</button>
                 <div class="form-msg" id="sf-msg"></div>
               </form>
@@ -114,14 +115,19 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/bundle.js"></script>
 <script src="assets/js/edit.js"></script>
+<script src="assets/js/avatar.js"></script>
+<script src="assets/js/support.js"></script>
 <script>
 (async function () {
   const me = await UI.boot();
   const { esc, icon } = UI;
-  const id = UI.param("id");
+  const id = UI.param("id") || window.__FIXED_ID || "";
   const layout = document.getElementById("layout");
   const lessonsBox = document.getElementById("lessons");
+  /* موبايل: عمود واحد — بدري عشان أي خروج مبكر يلاقي الشكل مظبوط */
+  if (innerWidth < 900) { layout.style.gridTemplateColumns = "1fr"; document.getElementById("aside").style.order = "-1"; }
 
   if (!id) { document.getElementById("title").textContent = "الكورس مش موجود"; lessonsBox.innerHTML = ""; return; }
 
@@ -132,8 +138,9 @@
     if (!course) { document.getElementById("title").textContent = "الكورس مش موجود"; return; }
 
     UI.brand(course.title, {
-      description: (course.description || course.title) + " — كورس " + DB.stageName(course.stage) + " على منصة مستر محمد صبحي - الوالي.",
+      description: (course.description || course.title) + " — كورس " + DB.stageName(course.stage) + " دراسات اجتماعية وتاريخ على منصة الوالي (منصة مستر محمد صبحي).",
       type: "product",
+      canonicalPath: UI.slugPath("course", course),
       course: course
     });
     document.getElementById("title").textContent = course.title;
@@ -153,6 +160,14 @@
     const active = mine && mine.status === "active" && (!mine.expires_at || new Date(mine.expires_at) > new Date());
     const pending = mine && mine.status === "pending";
     const suspended = mine && mine.status === "suspended";
+
+    /* الباقة: لو الكورس جوه باقة ترم/شهر، البوابة بتحكم */
+    let gate = null;
+    try { gate = await DB.bundleGate(id); } catch (e) { gate = null; }
+    const gated = gate && gate.row;
+    const gateLocked = !!(gated && gated.state === "locked");
+    const stripHost = document.getElementById("gate-strip");
+    if (gated && stripHost) stripHost.innerHTML = BundleUI.stripHTML(gate);
     const stateEl = document.getElementById("sub-state");
     const payBox = document.getElementById("pay-box");
     const activeBox = document.getElementById("active-box");
@@ -162,13 +177,24 @@
 
     document.getElementById("cash").textContent = SITE_CONFIG.VODAFONE_CASH;
 
-    if (active) {
+    if (gated && !gateLocked) {
+      stateEl.innerHTML = `<span class="badge badge-active">${icon("check")} مفتوح بالباقة</span>
+        <div style="font-size:.8rem; margin-top:8px">الكورس ده جاي مع <b>${esc(gate.bundle.title)}</b> — مش محتاج تدفع تاني.</div>`;
+      payBox.classList.add("hide");
+      activeBox.classList.remove("hide");
+    } else if (gated && gateLocked) {
+      stateEl.innerHTML = `<span class="badge badge-off">${icon("lock")} مقفول لسه</span>
+        <div style="font-size:.8rem; margin-top:8px">الكورس ده بيفتح بعد ما تخلّص اللي قبله في الباقة.</div>`;
+      payBox.classList.add("hide");
+      activeBox.innerHTML = `<a class="btn btn-brand btn-block" href="product.html?id=${gate.bundle.id}">شوف المسار كله</a>`;
+      activeBox.classList.remove("hide");
+    } else if (active) {
       stateEl.innerHTML = `<span class="badge badge-active">${icon("check")} اشتراكك مفعّل</span>`;
       payBox.classList.add("hide");
       activeBox.classList.remove("hide");
     } else if (pending) {
       stateEl.innerHTML = `<span class="badge badge-pending">طلبك وصل ومستني التفعيل</span>
-        <div style="font-size:.8rem; margin-top:8px">لو رقم العملية غلط، عدّله وابعته تاني من الفورم.</div>`;
+        <div style="font-size:.8rem; margin-top:8px">لو رقم المحوّل غلط، عدّله وابعته تاني من الفورم.</div>`;
     } else if (suspended) {
       stateEl.innerHTML = `<span class="badge badge-off">اشتراكك موقوف</span>
         <div style="font-size:.8rem; margin-top:8px">كلّم الدعم لو محتاج تعرف السبب.</div>`;
@@ -179,24 +205,42 @@
         <a class="btn btn-primary btn-block" href="login.html?next=${encodeURIComponent("course.html?id=" + id)}">تسجيل الدخول</a>
         <a class="btn btn-ghost btn-block" href="login.html#register">حساب جديد</a>`;
     } else {
-      document.getElementById("sf-name").value = me.full_name || "";
-      document.getElementById("sf-phone").value = me.phone || "";
-      if (mine && mine.payment_ref) document.getElementById("sf-ref").value = mine.payment_ref;
-      if (mine && mine.note) document.getElementById("sf-note").value = mine.note;
+      const senderEl = document.getElementById("sf-sender");
+      const fileEl = document.getElementById("sf-receipt");
+      const previewEl = document.getElementById("sf-receipt-preview");
+      senderEl.value = (mine && mine.sender_phone) || me.phone || "";
+
+      const fileBtn = document.getElementById("sf-receipt-btn");
+      fileEl.onchange = () => {
+        const f = fileEl.files && fileEl.files[0];
+        if (!f) {
+          previewEl.classList.add("hide"); previewEl.removeAttribute("src");
+          fileBtn.classList.remove("has-file"); fileBtn.textContent = "اختار صورة من جهازك";
+          return;
+        }
+        previewEl.src = URL.createObjectURL(f);
+        previewEl.classList.remove("hide");
+        fileBtn.classList.add("has-file");
+        fileBtn.textContent = "تم اختيار الصورة ✓ — دوس تغييرها";
+      };
+
       form.onsubmit = async ev => {
         ev.preventDefault();
-        const ref = document.getElementById("sf-ref").value.trim();
-        const phone = document.getElementById("sf-phone").value.trim();
-        if (!ref) { msg.className = "form-msg is-error"; msg.textContent = "اكتب رقم عملية فودافون كاش الأول."; return; }
+        const sender = senderEl.value.trim().replace(/[\s-]/g, "");
+        if (!/^01\d{9}$/.test(sender)) {
+          msg.className = "form-msg is-error";
+          msg.textContent = "اكتب رقم الموبايل اللي حوّلت منه صح (١١ رقم، يبدأ بـ 01).";
+          return;
+        }
         submitBtn.disabled = true; submitBtn.textContent = "بيبعت…";
         try {
-          await DB.requestSub({
-            course_id: id, payment_ref: ref,
-            note: (document.getElementById("sf-note").value.trim() + (phone ? " · موبايل: " + phone : "")).trim()
-          });
+          const f = fileEl.files && fileEl.files[0];
+          const receipt = f ? await DB.uploadReceipt(f) : null;
+          await DB.requestSub({ course_id: id, sender_phone: sender, receipt_path: receipt });
           msg.className = "form-msg is-ok";
-          msg.textContent = "تم ✅ طلبك وصل، والأدمن هيفعّل حسابك بعد مراجعة التحويل.";
+          msg.textContent = "تم ✅ طلبك وصل، والاشتراك مستني التفعيل بعد مراجعة التحويل.";
           stateEl.innerHTML = `<span class="badge badge-pending">طلبك وصل ومستني التفعيل</span>`;
+          try { if (window.Avatar) Avatar.say("joined"); } catch (e) {}
           submitBtn.textContent = "اتبعت ✅";
         } catch (e) {
           msg.className = "form-msg is-error";
@@ -236,6 +280,7 @@
           codeMsg.textContent = res.already
             ? "الكود ده مستخدم على حسابك قبل كده ✅"
             : (res.all_courses ? "تم ✅ كل الكورسات اتفتحت على حسابك، بنحدّث الصفحة…" : "تم ✅ الكورس اتفتح على حسابك، بنحدّث الصفحة…");
+          try { if (window.Avatar) Avatar.say("joined"); } catch (e) {}
           setTimeout(() => location.reload(), 900);
         } catch (e) {
           codeMsg.className = "form-msg is-error";
@@ -246,7 +291,20 @@
     }
 
     /* الدروس — القفل على الاشتراك/الأدمن، مش على وجود صف الميديا */
-    const hasAccess = active || DB.isAdmin();
+    const hasAccess = (active || DB.isAdmin() || (gated && !gateLocked));
+    if (gateLocked) {
+      const prevRow = (gate.rows || [])[gate.rows.findIndex(r => r.course_id === id) - 1];
+      lessonsBox.innerHTML = `<div class="empty">
+        ${icon("lock")}
+        <div style="font-weight:700; margin-bottom:6px">الكورس ده مقفول لسه</div>
+        <div style="font-size:.88rem">بيفتح بعد ما تخلّص <b>${esc(prevRow ? prevRow.title : "الكورس اللي قبله")}</b>:
+        تسلّم واجبه وتعمل امتحانه.</div>
+        <a class="btn btn-brand btn-sm" style="margin-top:14px" href="product.html?id=${gate.bundle.id}">شوف المسار كله</a>
+      </div>`;
+      UI.reveal();
+      return;
+    }
+
     lessonsBox.innerHTML = lessons.length ? lessons.map((l, i) => {
       const media = (l.lesson_media && l.lesson_media[0]) || null;
       const hasVideo = !!(media && UI.ytId(media.youtube_url));
@@ -267,7 +325,9 @@
                 ? `<a class="btn btn-ghost btn-sm" href="login.html?next=${encodeURIComponent("lesson.html?id=" + l.id)}">${icon("user")} ${esc(UI.t("course.login_cta"))}</a>`
                 : `<a class="btn btn-outline-brand btn-sm" href="#subscribe" id="lock-${l.id}">${esc(UI.t("course.locked"))}</a>`)
             : !unlocked
-              ? `<a class="btn btn-outline-brand btn-sm" href="#subscribe" id="lock-${l.id}">${esc(UI.t("course.locked"))}</a>`
+              ? (l.sell_alone
+                  ? `<a class="btn btn-brand btn-sm" href="lesson-pack.html?id=${l.id}">اشتري الدرس ده — ${UI.num(l.price)} جنيه</a>`
+                  : `<a class="btn btn-outline-brand btn-sm" href="#subscribe" id="lock-${l.id}">${esc(UI.t("course.locked"))}</a>`)
               : hasVideo
                 ? `<a class="btn btn-ghost btn-sm" href="lesson.html?id=${l.id}">${icon("play")} اتفرّج</a>`
                 : `<span class="btn btn-ghost btn-sm" aria-disabled="true" style="opacity:.8; cursor:default">${icon("clock")} ${esc(UI.t("lesson.no_video_title"))}</span>`}
@@ -282,6 +342,13 @@
     if (UI.param("tab") === "code") document.querySelector("[data-paymode=code]").click();
 
     UI.reveal();
+    /* أفاتار المستر */
+    try {
+      if (window.Avatar) {
+        if (active || DB.isAdmin()) Avatar.once("joined_" + id, "joined");   /* الاشتراك اتفعّل */
+        if (location.hash === "#subscribe") Avatar.say("subscribe");         /* جاي يشترك */
+      }
+    } catch (e) {}
     if (location.hash === "#subscribe") document.getElementById("aside").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (e) {
     console.error(e);
@@ -289,8 +356,15 @@
     lessonsBox.innerHTML = `<div class="empty">${esc(e.message || "")}</div>`;
   }
 
-  /* موبايل: عمود واحد */
-  if (innerWidth < 900) { layout.style.gridTemplateColumns = "1fr"; document.getElementById("aside").style.order = "-1"; }
+  /* أفاتار: أي دوسة على «اشترك» أو الدخول لقسم الاشتراك */
+  document.addEventListener("click", ev => {
+    try {
+      const a = ev.target.closest('a[href*="#subscribe"], [id^="lock-"], [data-subscribe-cta]');
+      if (a && window.Avatar) Avatar.say("subscribe");
+    } catch (e) {}
+  }, true);
+
+
 })();
 </script>
 </body>

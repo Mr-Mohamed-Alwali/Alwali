@@ -11,14 +11,14 @@
 <meta property="og:site_name" content="منصة مستر محمد صبحي - الوالي">
 <meta property="og:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
 <meta property="og:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
-<meta property="og:image" content="https://YOUR-DOMAIN/assets/img/og.png">
+<meta property="og:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ar_EG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
 <meta name="twitter:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
-<meta name="twitter:image" content="https://YOUR-DOMAIN/assets/img/og.png">
+<meta name="twitter:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
 
 <meta name="theme-color" content="#111a0b">
 <link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
@@ -32,15 +32,15 @@
  "@graph": [
   {
    "@type": "EducationalOrganization",
-   "@id": "https://YOUR-DOMAIN/#org",
+   "@id": "https://mr-mohamed-alwali.github.io/Alwali/#org",
    "name": "منصة مستر محمد صبحي - الوالي",
    "alternateName": [
     "الوالي",
     "محمد صبحي"
    ],
    "description": "منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.",
-   "url": "https://YOUR-DOMAIN/",
-   "logo": "https://YOUR-DOMAIN/assets/img/og.png",
+   "url": "https://mr-mohamed-alwali.github.io/Alwali/",
+   "logo": "https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png",
    "founder": {
     "@type": "Person",
     "name": "محمد صبحي",
@@ -51,12 +51,12 @@
   },
   {
    "@type": "Person",
-   "@id": "https://YOUR-DOMAIN/#teacher",
+   "@id": "https://mr-mohamed-alwali.github.io/Alwali/#teacher",
    "name": "محمد صبحي",
    "alternateName": "الوالي",
    "jobTitle": "مدرس الدراسات الاجتماعية والتاريخ",
    "worksFor": {
-    "@id": "https://YOUR-DOMAIN/#org"
+    "@id": "https://mr-mohamed-alwali.github.io/Alwali/#org"
    },
    "knowsAbout": [
     "التاريخ",
@@ -66,13 +66,13 @@
   },
   {
    "@type": "WebSite",
-   "@id": "https://YOUR-DOMAIN/#website",
+   "@id": "https://mr-mohamed-alwali.github.io/Alwali/#website",
    "name": "منصة مستر محمد صبحي - الوالي",
    "alternateName": "الوالي",
-   "url": "https://YOUR-DOMAIN/",
+   "url": "https://mr-mohamed-alwali.github.io/Alwali/",
    "inLanguage": "ar",
    "publisher": {
-    "@id": "https://YOUR-DOMAIN/#org"
+    "@id": "https://mr-mohamed-alwali.github.io/Alwali/#org"
    }
   }
  ]
@@ -215,7 +215,7 @@
           </li>
           <li class="step-row">
             <span class="step-num">٢</span>
-            <span class="step-txt"><b data-edit="home.steps.2.t">اختار كورسك واشترك</b><span data-edit="home.steps.2.x">حوّل على فودافون كاش وابعت رقم العملية في فورم الاشتراك، والتفعيل بيتم في دقايق.</span></span>
+            <span class="step-txt"><b data-edit="home.steps.2.t">اختار كورسك واشترك</b><span data-edit="home.steps.2.x">حوّل على فودافون كاش، وابعت صورة التحويل ورقم اللي حوّلت منه في فورم الاشتراك، والتفعيل بيتم في دقايق.</span></span>
           </li>
           <li class="step-row">
             <span class="step-num">٣</span>
@@ -260,10 +260,14 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/avatar.js"></script>
+<script src="assets/js/support.js"></script>
 <script src="assets/js/edit.js"></script>
 <script>
 (async function () {
   await UI.boot();
+  /* عنوان الصفحة الرئيسية: الاسمين صريحين عشان البحث */
+  UI.seo("", { fullTitle: "منصة الوالي | منصة مستر محمد صبحي — دراسات اجتماعية وتاريخ" });
   const { esc, icon } = UI;
 
   document.getElementById("wa-btn").href = UI.waLink("السلام عليكم مستر " + SITE_CONFIG.TEACHER_NAME + "، عايز أعرف تفاصيل الاشتراك في المنصة");
@@ -285,34 +289,12 @@
     </a>`).join("");
 
   /* الكورسات */
-  function courseCard(c) {
-    return `
-      <article class="course-card reveal" data-course-id="${c.id}">
-        <a class="course-cover" href="course.html?id=${c.id}">${UI.cover(c)}</a>
-        <div class="course-body">
-          <h3><a href="course.html?id=${c.id}">${esc(c.title)}</a></h3>
-          <p class="course-desc">${esc(c.description || "")}</p>
-          <div class="course-meta">
-            <div class="price">
-              <b>${DB.money(c.price)}</b><small>جنيه</small>
-              ${c.old_price && Number(c.old_price) > Number(c.price) ? `<s>${DB.money(c.old_price)}</s>` : ""}
-            </div>
-            <span class="badge badge-free">${UI.num(c.lesson_count || 0)} درس</span>
-          </div>
-          <div class="course-actions">
-            <a class="btn btn-primary btn-sm" href="course.html?id=${c.id}#subscribe">اشترك</a>
-            <a class="btn btn-ghost btn-sm" href="course.html?id=${c.id}">الدخول للكورس</a>
-          </div>
-        </div>
-      </article>`;
-  }
-
   try {
     const all = await DB.listCourses({});
     const featured = all.filter(c => c.is_featured).slice(0, 3);
     const show = featured.length ? featured : all.slice(0, 3);
     document.getElementById("featured").innerHTML = show.length
-      ? show.map(courseCard).join("")
+      ? show.map(UI.courseCard).join("")
       : `<div class="empty">${icon("books")}<div>مفيش كورسات منشورة لسه — الأدمن يضيفها من لوحة التحكم.</div></div>`;
     document.getElementById("s-courses").textContent = UI.num(all.length);
     document.getElementById("s-lessons").textContent = UI.num(all.reduce((n, c) => n + (c.lesson_count || 0), 0));

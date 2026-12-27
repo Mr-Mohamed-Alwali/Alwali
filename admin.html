@@ -37,6 +37,10 @@
       <button data-panel="lessons">الدروس</button>
       <button data-panel="content">محتوى الموقع</button>
       <button data-panel="codes">أكواد السنتر</button>
+      <button data-panel="scodes">أكواد الطلاب</button>
+      <button data-panel="bundles">الباقات</button>
+      <button data-panel="users">المستخدمين</button>
+      <button data-panel="support">دعم المنصة</button>
       <button data-panel="payments">المدفوعات</button>
     </div>
 
@@ -68,6 +72,11 @@
                 <option value="primary">ابتدائي</option>
                 <option value="prep">إعدادي</option>
                 <option value="secondary">ثانوي</option>
+              </select>
+            </div>
+            <div class="field"><label>الصف <span class="hint">(بيحدد كود الطالب بيفتح إيه)</span></label>
+              <select class="select" name="grade" id="course-grade">
+                <option value="">كل المرحلة</option>
               </select>
             </div>
             <div class="field"><label>اسم الكورس</label>
@@ -129,6 +138,15 @@
               <input class="input" name="pdf_url" dir="ltr" placeholder="https://drive.google.com/...">
             </div>
             <label class="switch" style="margin-bottom:16px"><input type="checkbox" name="is_free"> درس مجاني (مفتوح للكل)</label>
+            <div class="form-row">
+              <div class="field"><label>سعر الدرس لوحده <span class="hint">(باقة الحصة)</span></label>
+                <input class="input" name="price" type="number" min="0" step="1" value="0"></div>
+              <div class="field" style="display:flex; align-items:flex-end">
+                <label style="display:flex; gap:8px; align-items:center; font-size:.85rem; padding-bottom:10px">
+                  <input type="checkbox" name="sell_alone"> بيتباع لوحده
+                </label>
+              </div>
+            </div>
             <div class="btn-row">
               <button class="btn btn-primary btn-block" type="submit">حفظ الدرس</button>
               <button class="btn btn-ghost" type="button" id="lesson-reset">جديد</button>
@@ -203,6 +221,120 @@
     </section>
 
     <!-- ============ المدفوعات ============ -->
+    <section data-view="scodes" class="hide">
+      <div class="panel-grid">
+        <div class="card-panel">
+          <h2 style="font-size:1.15rem; margin-bottom:6px">أكواد الطلاب</h2>
+          <p class="muted" style="font-size:.82rem; margin:0 0 14px; line-height:1.7">
+            كل كود بيخص صف واحد، بيتستخدم مرة واحدة، والحساب بيفضل «مستني» لحد ما توافق.
+            الأجهزة بتتحسب لوحدها — لو كود اتفتح على أكتر من الجهاز المسموح بيظهر عليه علامة.
+          </p>
+          <div id="scodes-list"></div>
+        </div>
+        <div class="card-panel">
+          <h2 style="font-size:1.05rem; margin-bottom:14px">طلّع أكواد</h2>
+          <form id="scode-form">
+            <div class="field"><label>الصف</label>
+              <select class="select" name="scope" id="scode-scope" required></select>
+            </div>
+            <div class="form-row">
+              <div class="field"><label>عدد الأكواد</label><input class="input" name="count" type="number" min="1" max="200" value="5"></div>
+              <div class="field"><label>أجهزة لكل كود</label><input class="input" name="max_devices" type="number" min="1" max="10" value="1"></div>
+            </div>
+            <div class="field"><label>ملاحظة <span class="hint">(اسم السنتر مثلًا)</span></label>
+              <input class="input" name="note" placeholder="سنتر النور — الدفعة الأولى">
+            </div>
+            <button class="btn btn-primary btn-block" type="submit" id="scode-btn">طلّع الأكواد</button>
+          </form>
+          <div id="scode-out" class="stack" style="margin-top:14px"></div>
+        </div>
+      </div>
+    </section>
+
+    <section data-view="support" class="hide">
+      <div class="panel">
+        <h3 style="margin:0 0 6px">دعم المنصة — المحادثات</h3>
+        <p class="muted" style="font-size:.84rem; margin:0 0 14px">كل محادثة جديدة بتيجي هنا الأول. اضغط على المحادثة ترد عليها.</p>
+        <div id="support-list" class="stack"></div>
+      </div>
+    </section>
+
+    <section data-view="users" class="hide">
+      <div class="panel">
+        <h3 style="margin:0 0 6px">المستخدمين والصلاحيات</h3>
+        <p class="muted" style="font-size:.84rem; margin:0 0 14px">دوّر على أي حساب، خلّيه أدمن، واختار تخصصاته — أو ارجعه طالب في أي وقت. الأدمن الكامل هو اللي معاه كل التخصصات.</p>
+        <input class="input" id="users-q" placeholder="ابحث بالاسم أو الإيميل أو الموبايل" autocomplete="off">
+        <div id="users-list" class="stack" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <section data-view="bundles" class="hide">
+      <div class="panel-grid">
+        <div class="card-panel">
+          <h2 style="font-size:1.15rem; margin-bottom:6px">الباقات</h2>
+          <p class="muted" style="font-size:.82rem; margin:0 0 14px; line-height:1.7">
+            باقة الترم وباقة الشهر: الكورسات بيفتحوا بالترتيب — واجب الكورس، امتحانه، وبعدها اللي بعده.
+            ترتيب الكورسات هنا هو ترتيب المسار. باقة الحصة (درس واحد) بتتباع من غير بوابة، وبتتفعّل من تحت.
+          </p>
+          <div id="bundles-list"></div>
+        </div>
+        <div class="card-panel">
+          <h2 style="font-size:1.05rem; margin-bottom:14px">باقة جديدة / تعديل</h2>
+          <form id="bundle-form">
+            <input type="hidden" name="id">
+            <div class="field"><label>نوع الباقة</label>
+              <select class="select" name="kind">
+                <option value="term">باقة الترم — كل كورسات الترم</option>
+                <option value="month">باقة الشهر — كورسات الشهر</option>
+              </select>
+            </div>
+            <div class="field"><label>اسم الباقة</label>
+              <input class="input" name="title" placeholder="باقة الترم الأول — الصف الثالث الإعدادي" required>
+            </div>
+            <div class="form-row">
+              <div class="field"><label>الصف</label>
+                <select class="select" name="grade" id="bundle-grade"></select>
+              </div>
+              <div class="field"><label>الشهر <span class="hint">(لباقة الشهر)</span></label>
+                <input class="input" name="month" placeholder="11">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label>السعر</label><input class="input" name="price" type="number" min="0" step="1" value="0"></div>
+              <div class="field"><label>السعر القديم</label><input class="input" name="old_price" type="number" min="0" step="1" value="0"></div>
+            </div>
+            <div class="field"><label>صورة غلاف الباقة <span class="hint">(بتظهر فوق الكارت — لو مفيش، بيبقى فيه غلاف مصمم بالاسم)</span></label>
+              <input class="hide" id="bundle-cover-file" type="file" accept="image/*">
+              <label class="file-btn" for="bundle-cover-file" id="bundle-cover-btn">اختار صورة من جهازك</label>
+              <img id="bundle-cover-preview" class="receipt-preview hide" alt="">
+              <input class="input" id="bundle-cover-url" dir="ltr" placeholder="أو الصق لينك صورة" style="margin-top:8px">
+            </div>
+            <div class="form-row">
+              <div class="field"><label>يبدأ في</label><input class="input" name="starts_at" type="date"></div>
+              <div class="field"><label>ينتهي في</label><input class="input" name="ends_at" type="date"></div>
+            </div>
+            <div class="field"><label>وصف قصير</label>
+              <textarea class="input" name="description" rows="2" placeholder="الترم كامل بالترتيب: تذاكر، تسلّم، تمتحن، وتعدّي."></textarea>
+            </div>
+            <div class="field"><label>كورسات الباقة <span class="hint">(الترتيب من فوق لتحت هو ترتيب المسار)</span></label>
+              <div id="bundle-courses" class="stack" style="max-height:220px; overflow:auto; border:1px solid var(--line); border-radius:var(--r); padding:10px"></div>
+            </div>
+            <label style="display:flex; gap:8px; align-items:center; font-size:.86rem; margin-bottom:12px">
+              <input type="checkbox" name="active" checked> متاحة للبيع
+            </label>
+            <button class="btn btn-primary btn-block" type="submit" id="bundle-btn">احفظ الباقة</button>
+            <button class="btn btn-ghost btn-block" type="button" id="bundle-new" style="margin-top:8px">باقة جديدة (تفريغ الفورم)</button>
+          </form>
+          <div id="bundle-out" class="stack" style="margin-top:14px"></div>
+        </div>
+      </div>
+
+      <div class="card-panel" style="margin-top:18px">
+        <h2 style="font-size:1.05rem; margin-bottom:14px">طلبات الباقات والدروس</h2>
+        <div id="bundle-reqs"></div>
+      </div>
+    </section>
+
     <section data-view="payments" class="hide">
       <div class="panel-grid">
         <div class="card-panel">
@@ -221,7 +353,7 @@
             <div class="field"><label>الكورس</label><select class="select" name="course_id" required id="pay-course"></select></div>
             <div class="form-row">
               <div class="field"><label>المبلغ</label><input class="input" name="amount" type="number" min="0" value="0"></div>
-              <div class="field"><label>رقم عملية فودافون كاش</label><input class="input" name="reference" dir="ltr" placeholder="VF-..."></div>
+              <div class="field"><label>مرجع التحويل (اختياري)</label><input class="input" name="reference" dir="ltr" placeholder="VF-… أو رقم المحوّل"></div>
             </div>
             <button class="btn btn-primary btn-block" type="submit">تسجيل الدفعة</button>
           </form>
@@ -250,10 +382,42 @@
   const STATUS = { active: ["مفعّل", "badge-active"], pending: ["مستني", "badge-pending"], suspended: ["موقوف", "badge-off"] };
 
   /* ---------- تبويبات ---------- */
+  /* إخفاء التابات اللي برّه تخصص الأدمن (المنع الحقيقي في قاعدة البيانات) */
+  (function scopeTabs() {
+    const MAP = { students: "students", payments: "students", courses: "content", lessons: "content",
+                  content: "content", bundles: "content", codes: "codes", scodes: "codes",
+                  support: "support", users: "full" };
+    let visible = 0, first = null;
+    document.querySelectorAll(".admin-tabs [data-panel]").forEach(b => {
+      const need = MAP[b.dataset.panel];
+      const ok = !need || (need === "full" ? DB.isAdmin() && DB.can("full") : DB.can(need));
+      if (!ok) { b.remove(); return; }
+      visible++; if (!first) first = b;
+    });
+    const active = document.querySelector(".admin-tabs [data-panel].is-active");
+    if (!active && first) {
+      document.querySelectorAll(".admin-tabs [data-panel]").forEach(x => x.classList.remove("is-active"));
+      first.classList.add("is-active");
+      document.querySelectorAll("[data-view]").forEach(v => v.classList.add("hide"));
+      const view = document.querySelector('[data-view="' + first.dataset.panel + '"]');
+      if (view) view.classList.remove("hide");
+    }
+  })();
+
+  /* فتح تاب مباشرة من الرابط: admin.html#users */
+  if (location.hash.length > 1) {
+    const want = document.querySelector('[data-panel="' + location.hash.slice(1) + '"]');
+    if (want) setTimeout(() => want.click(), 300);
+  }
+
   document.querySelectorAll("[data-panel]").forEach(b => b.onclick = () => {
     document.querySelectorAll("[data-panel]").forEach(x => x.classList.toggle("is-active", x === b));
     document.querySelectorAll("[data-view]").forEach(v => v.classList.toggle("hide", v.dataset.view !== b.dataset.panel));
     if (b.dataset.panel === "content") loadContentEditor().catch(e => toast(e.message, "err"));
+    if (b.dataset.panel === "scodes") loadSCodes().catch(e => toast(e.message, "err"));
+    if (b.dataset.panel === "bundles") loadBundles().catch(e => toast(e.message, "err"));
+    if (b.dataset.panel === "users") loadUsers().catch(e => toast(e.message, "err"));
+    if (b.dataset.panel === "support") loadSupport().catch(e => toast(e.message, "err"));
   });
 
   /* ---------- تحميل ---------- */
@@ -281,7 +445,7 @@
     document.querySelectorAll("[data-edit-course]").forEach(b => b.onclick = () => {
       const c = courses.find(x => x.id === b.dataset.editCourse);
       const f = document.getElementById("course-form");
-      f.id.value = c.id; f.stage.value = c.stage; f.title.value = c.title;
+      f.id.value = c.id; f.stage.value = c.stage; f.grade.value = c.grade || ""; f.title.value = c.title;
       f.description.value = c.description || ""; f.price.value = c.price; f.old_price.value = c.old_price || 0;
       f.cover_url.value = c.cover_url || ""; f.is_published.checked = c.is_published; f.is_featured.checked = c.is_featured;
       document.getElementById("course-form-title").textContent = "تعديل: " + c.title;
@@ -329,11 +493,14 @@
             }).join("") : `<span class="muted" style="font-size:.82rem">مفيش اشتراكات لسه</span>`}
           </div>
           ${subs.filter(x => x.status === "pending").map(x => `
-            <div style="font-size:.76rem; color:var(--muted); border-inline-start:2px solid var(--warn); padding-inline-start:8px">
-              طلب: <b style="color:var(--text)">${esc((x.courses && x.courses.title) || "كورس")}</b>
-              ${x.payment_ref ? `· رقم العملية <b dir="ltr" style="color:var(--brand)">${esc(x.payment_ref)}</b>` : "· مفيش رقم عملية"}
-              ${x.note ? `· ${esc(x.note)}` : ""}
-              ${x.started_at ? `· ${new Date(x.started_at).toLocaleDateString("ar-EG")}` : ""}
+            <div style="font-size:.78rem; color:var(--muted); border-inline-start:2px solid var(--warn); padding-inline-start:8px; display:flex; flex-wrap:wrap; gap:8px; align-items:center">
+              <span>طلب: <b style="color:var(--text)">${esc((x.courses && x.courses.title) || "كورس")}</b></span>
+              ${x.sender_phone
+                ? `<span>· حوّل من <b dir="ltr" style="color:var(--brand); font-size:.86rem">${esc(x.sender_phone)}</b></span>`
+                : (x.payment_ref ? `<span>· رقم العملية <b dir="ltr" style="color:var(--brand)">${esc(x.payment_ref)}</b></span>` : `<span>· مفيش رقم محوّل</span>`)}
+              ${x.note ? `<span>· ${esc(x.note)}</span>` : ""}
+              ${x.started_at ? `<span>· ${new Date(x.started_at).toLocaleDateString("ar-EG")}</span>` : ""}
+              ${x.receipt_path ? `<button class="mini-btn" type="button" data-receipt="${esc(x.receipt_path)}">صورة التحويل</button>` : ""}
             </div>`).join("")}
           <div style="display:flex; gap:8px; flex-wrap:wrap">
             <select class="select" data-addsub="${s.id}" style="max-width:260px">
@@ -346,6 +513,15 @@
         </div>`;
     }).join("") : `<div class="empty">مفيش طلبة مسجلين لسه.</div>`;
 
+    document.querySelectorAll("[data-receipt]").forEach(b => b.onclick = async () => {
+      b.disabled = true; b.textContent = "بيفتح…";
+      try {
+        const url = await DB.admin.receiptUrl(b.dataset.receipt);
+        if (!url) throw new Error("مفيش صورة");
+        window.open(url, "_blank", "noopener");
+      } catch (e) { toast(e.message || "مش قادر أفتح الصورة", "err"); }
+      b.disabled = false; b.textContent = "صورة التحويل";
+    });
     document.querySelectorAll("[data-toggle]").forEach(b => b.onclick = async () => {
       const [student_id, course_id, status] = b.dataset.toggle.split("|");
       const next = status === "active" ? "suspended" : "active";
@@ -389,6 +565,7 @@
       f.description.value = l.description || ""; f.duration_minutes.value = l.duration_minutes;
       f.sort.value = l.sort; f.youtube_url.value = m.youtube_url || ""; f.pdf_url.value = m.pdf_url || "";
       f.is_free.checked = l.is_free;
+      f.price.value = l.price || 0; f.sell_alone.checked = !!l.sell_alone;
       document.getElementById("lesson-form-title").textContent = "تعديل: " + l.title;
       f.scrollIntoView({ behavior: "smooth", block: "center" });
     });
@@ -453,6 +630,108 @@
     return "SNTR-" + part(4) + "-" + part(4);
   }
 
+  /* ---------- أكواد الطلاب ---------- */
+  const SCOPE_LABEL = k => UI.gradeName(k);
+  const SCODE_BADGE = {
+    unused:  ["متاح", "badge-free"],
+    pending: ["مستني موافقة", "badge-pending"],
+    active:  ["مفعّل", "badge-active"],
+    revoked: ["موقوف", "badge-off"]
+  };
+
+  (function fillScopes() {
+    const sel = document.getElementById("scode-scope");
+    const gr = (window.SITE_CONFIG && window.SITE_CONFIG.GRADES) || [];
+    sel.innerHTML = gr.map(g => `<option value="${g.k}">${esc(g.n)}</option>`).join("")
+      + `<option value="primary">كل الابتدائي</option><option value="prep">كل الإعدادي</option><option value="secondary">كل الثانوي</option>`;
+    const cg = document.getElementById("course-grade");
+    cg.innerHTML = `<option value="">كل المرحلة</option>` + gr.map(g => `<option value="${g.k}">${esc(g.n)}</option>`).join("");
+  })();
+
+  async function loadSCodes() {
+    const rows = await DB.admin.studentCodes();
+    const box = document.getElementById("scodes-list");
+    box.innerHTML = rows.length ? rows.map(k => {
+      const st = SCODE_BADGE[k.status] || ["—", "badge-off"];
+      const p = k.profiles || {};
+      const devs = k.device_count || 0;
+      const over = devs > (k.max_devices || 1);
+      return `
+        <div class="admin-item">
+          <div class="t">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+              <span class="code-chip">${esc(k.code)}</span>
+              <button class="mini-btn" data-scopy="${esc(k.code)}">نسخ</button>
+              <span class="badge ${st[1]}">${st[0]}</span>
+              <span class="badge ${over ? "badge-off" : "badge-free"}" title="عدد الأجهزة">${over ? "⚠ " : ""}${UI.num(devs)} / ${UI.num(k.max_devices || 1)} جهاز</span>
+            </div>
+            <div class="s" style="margin-top:6px">
+              <b>${esc(SCOPE_LABEL(k.scope))}</b>
+              ${p.full_name ? ` · ${esc(p.full_name)}` : " · لسه محدش دخّله"}
+              ${p.phone ? ` · <span dir="ltr">${esc(p.phone)}</span>` : ""}
+              ${k.used_at ? ` · اتستخدم: ${new Date(k.used_at).toLocaleDateString("ar-EG")}` : ""}
+              ${k.note ? ` · ${esc(k.note)}` : ""}
+            </div>
+            ${(k.devices && k.devices.length) ? `<div class="s" style="margin-top:4px; font-size:.74rem; opacity:.8">
+              الأجهزة: ${k.devices.map(d => esc(d.label || "جهاز")).join(" · ")}
+            </div>` : ""}
+          </div>
+          <div class="row-actions">
+            ${k.status === "pending" ? `<button class="mini-btn" data-sapprove="${k.id}">موافقة</button>` : ""}
+            ${k.status === "active" ? `<button class="mini-btn danger" data-srevoke="${k.id}">إيقاف</button>` : ""}
+            ${k.status === "revoked" ? `<button class="mini-btn" data-sapprove="${k.id}">رجّعه</button>` : ""}
+            ${k.status === "unused" ? `<button class="mini-btn danger" data-srevoke="${k.id}">إلغاء</button>` : ""}
+          </div>
+        </div>`;
+    }).join("") : `<div class="empty">مفيش أكواد لسه — ولّد أول دفعة من الفورم.</div>`;
+
+    box.querySelectorAll("[data-scopy]").forEach(b => b.onclick = async () => {
+      try { await navigator.clipboard.writeText(b.dataset.scopy); toast("اتنسخ ✅", "ok"); }
+      catch (e) { toast("انسخه بإيدك: " + b.dataset.scopy, "err"); }
+    });
+    box.querySelectorAll("[data-sapprove]").forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try { const r = await DB.admin.setStudentCodeStatus(b.dataset.sapprove, "active");
+        toast(`اتفعّل ✅ ${r && r.courses_activated ? "(" + r.courses_activated + " كورس)" : ""}`, "ok");
+        await loadSCodes(); }
+      catch (e) { toast(e.message, "err"); b.disabled = false; }
+    });
+    box.querySelectorAll("[data-srevoke]").forEach(b => b.onclick = async () => {
+      if (!confirm("إيقاف الكود؟ الصف هيقفل على صاحبه.")) return;
+      b.disabled = true;
+      try { await DB.admin.setStudentCodeStatus(b.dataset.srevoke, "revoked"); toast("اتوقف", "ok"); await loadSCodes(); }
+      catch (e) { toast(e.message, "err"); b.disabled = false; }
+    });
+  }
+
+  document.getElementById("scode-form").onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target;
+    const btn = document.getElementById("scode-btn");
+    const out = document.getElementById("scode-out");
+    btn.disabled = true; btn.textContent = "بيولّد…";
+    try {
+      const codes = await DB.admin.genStudentCodes(f.scope.value, f.count.value, f.note.value.trim(), f.max_devices.value);
+      out.innerHTML = `<div class="form-msg is-ok">اتولّد ${UI.num(codes.length)} كود لـ ${esc(SCOPE_LABEL(f.scope.value))}</div>
+        <div class="card-panel" style="padding:14px">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+            <b style="font-size:.9rem">الأكواد الجديدة</b>
+            <button class="mini-btn" id="scopy-all">نسخ الكل</button>
+          </div>
+          <div dir="ltr" style="font-family:monospace; font-size:.9rem; line-height:1.9; word-break:break-all">${codes.map(esc).join("<br>")}</div>
+        </div>`;
+      const cp = document.getElementById("scopy-all");
+      if (cp) cp.onclick = async () => {
+        try { await navigator.clipboard.writeText(codes.join("\n")); toast("اتنسخوا كلهم ✅", "ok"); }
+        catch (err) { toast("انسخهم بإيدك من القائمة", "err"); }
+      };
+      await loadSCodes();
+    } catch (err) {
+      out.innerHTML = `<div class="form-msg is-error">${esc(err.message || "حصلت مشكلة")}</div>`;
+    }
+    btn.disabled = false; btn.textContent = "طلّع الأكواد";
+  };
+
   async function loadPayments() {
     const rows = await DB.admin.payments();
     document.getElementById("payments-body").innerHTML = rows.length ? rows.map(p => `
@@ -472,7 +751,7 @@
     e.preventDefault();
     const f = e.target;
     const data = {
-      id: f.id.value || null, stage: f.stage.value, title: f.title.value.trim(),
+      id: f.id.value || null, stage: f.stage.value, grade: f.grade.value || null, title: f.title.value.trim(),
       description: f.description.value.trim(), price: f.price.value, old_price: f.old_price.value,
       cover_url: f.cover_url.value.trim(), is_published: f.is_published.checked, is_featured: f.is_featured.checked
     };
@@ -507,7 +786,8 @@
       id: f.id.value || null, course_id: f.course_id.value || document.getElementById("lesson-course").value,
       title: f.title.value.trim(), description: f.description.value.trim(),
       duration_minutes: f.duration_minutes.value, sort: f.sort.value, is_free: f.is_free.checked,
-      youtube_url: f.youtube_url.value.trim(), pdf_url: f.pdf_url.value.trim()
+      youtube_url: f.youtube_url.value.trim(), pdf_url: f.pdf_url.value.trim(),
+      price: f.price.value, sell_alone: f.sell_alone.checked
     };
     if (!data.title) return toast("اكتب اسم الدرس", "err");
     try { await DB.admin.saveLesson(data); toast("اتحفظ ✅", "ok"); resetLesson(); await loadLessons(); }
@@ -685,6 +965,254 @@
     } finally {
       btn.disabled = false; btn.textContent = "حفظ التعديلات";
     }
+  };
+
+  /* ---------- الباقات ---------- */
+  const B_KIND = { term: "باقة الترم", month: "باقة الشهر" };
+
+  async function loadBundles() {
+    const box = document.getElementById("bundles-list");
+    const reqBox = document.getElementById("bundle-reqs");
+    const [list, courses, reqs, lessonReqs] = await Promise.all([
+      DB.admin.bundles(), DB.listCourses({}), DB.admin.bundleRequests(), DB.admin.lessonRequests()
+    ]);
+
+    /* اختيارات الصف والكورسات في الفورم */
+    const gradeSel = document.getElementById("bundle-grade");
+    if (!gradeSel.options.length) {
+      gradeSel.innerHTML = `<option value="">— كل الصفوف —</option>` +
+        ((window.SITE_CONFIG && SITE_CONFIG.GRADES) || []).map(g => `<option value="${g.k}">${esc(g.n)}</option>`).join("");
+      document.getElementById("bundle-courses").innerHTML = courses.map(c =>
+        `<label style="display:flex; gap:8px; align-items:center; font-size:.84rem">
+           <input type="checkbox" value="${c.id}"> <span>${esc(c.title)}</span></label>`).join("");
+    }
+
+    box.innerHTML = list.length ? list.map(b => {
+      const names = (b.course_ids || []).map(id => {
+        const c = courses.find(x => x.id === id) || (b.courses || []).find(x => x.id === id);
+        return c ? c.title : "—";
+      });
+      return `<div class="card-panel" style="margin-bottom:12px; padding:14px 16px">
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+          <span class="badge badge-free">${esc(B_KIND[b.kind] || B_KIND.term)}</span>
+          <b>${esc(b.title)}</b>
+          <span class="muted" style="font-size:.8rem">${UI.num(b.price)} جنيه</span>
+          ${b.active ? "" : `<span class="badge badge-off">مقفولة</span>`}
+          <div style="margin-inline-start:auto; display:flex; gap:6px">
+            <button class="btn btn-ghost btn-sm" data-bedit="${b.id}">تعديل</button>
+            <button class="btn btn-ghost btn-sm" data-bdel="${b.id}">مسح</button>
+          </div>
+        </div>
+        <div class="muted" style="font-size:.8rem; margin-top:8px; line-height:1.8">
+          ${names.length ? names.map((n, i) => UI.num(i + 1) + ". " + esc(n)).join(" · ") : "مفيش كورسات"}
+        </div>
+      </div>`;
+    }).join("") : `<div class="empty">مفيش باقات لسه — اعمل واحدة من الفورم.</div>`;
+
+    box.querySelectorAll("[data-bedit]").forEach(btn => btn.onclick = () => {
+      const b = list.find(x => x.id === btn.dataset.bedit);
+      if (!b) return;
+      const f = document.getElementById("bundle-form");
+      f.id.value = b.id; f.kind.value = b.kind || "term"; f.title.value = b.title || "";
+      f.grade.value = b.grade || ""; f.month.value = b.month || "";
+      f.price.value = b.price || 0; f.old_price.value = b.old_price || 0;
+      f.description.value = b.description || ""; f.active.checked = b.active !== false;
+      f.querySelectorAll("#bundle-courses input").forEach(i => { i.checked = (b.course_ids || []).indexOf(i.value) > -1; });
+      document.getElementById("bundle-cover-url").value = b.cover_url || "";
+      const pv = document.getElementById("bundle-cover-preview");
+      if (b.cover_url) { pv.src = b.cover_url; pv.classList.remove("hide"); } else { pv.removeAttribute("src"); pv.classList.add("hide"); }
+      f.starts_at.value = (b.starts_at || "").slice(0, 10);
+      f.ends_at.value = (b.ends_at || "").slice(0, 10);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    box.querySelectorAll("[data-bdel]").forEach(btn => btn.onclick = async () => {
+      if (!confirm("تمسح الباقة دي؟")) return;
+      try { await DB.admin.deleteBundle(btn.dataset.bdel); toast("اتمسحت", "ok"); await loadBundles(); }
+      catch (e) { toast(e.message, "err"); }
+    });
+
+    const row = (title, who, when, amount, status, id, kind) => `
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:10px 0; border-bottom:1px solid var(--line)">
+        <span class="badge ${status === "active" ? "badge-active" : status === "pending" ? "badge-pending" : "badge-off"}">${status === "active" ? "مفعّل" : status === "pending" ? "مستني" : "موقوف"}</span>
+        <b style="font-size:.9rem">${esc(who || "—")}</b>
+        <span class="muted" style="font-size:.82rem">${esc(title)}</span>
+        <span class="muted" style="font-size:.78rem">${esc(when ? new Date(when).toLocaleDateString("ar-EG") : "")} · ${UI.num(amount || 0)} جنيه</span>
+        <div style="margin-inline-start:auto; display:flex; gap:6px">
+          ${status !== "active" ? `<button class="btn btn-primary btn-sm" data-bok="${id}" data-bkind="${kind}">موافقة</button>` : ""}
+          ${status === "active" ? `<button class="btn btn-ghost btn-sm" data-bstop="${id}" data-bkind="${kind}">إيقاف</button>` : ""}
+        </div>
+      </div>`;
+
+    reqBox.innerHTML =
+      (reqs.length ? `<h3 style="font-size:.95rem; margin:0 0 6px">الباقات</h3>` + reqs.map(a => row(
+        (a.bundle && a.bundle.title) || "باقة", a.student && (a.student.full_name || a.student.email),
+        a.started_at, a.amount || (a.bundle && a.bundle.price), a.status, a.id, "bundle")).join("") : "") +
+      (lessonReqs.length ? `<h3 style="font-size:.95rem; margin:16px 0 6px">باقة الحصة (دروس)</h3>` + lessonReqs.map(a => row(
+        (a.lesson && a.lesson.title) || "درس", a.student && (a.student.full_name || a.student.email),
+        a.started_at, a.amount || (a.lesson && a.lesson.price), a.status, a.id, "lesson")).join("") : "") ||
+      `<div class="empty">مفيش طلبات باقات لسه.</div>`;
+
+    const act = async (id, kind, status) => {
+      try {
+        if (kind === "lesson") await DB.admin.setLessonAccess(id, status);
+        else await DB.admin.setBundleAccess(id, status);
+        toast(status === "active" ? "اتفعّلت ✅" : "اتوقفت", "ok");
+        await loadBundles();
+      } catch (e) { toast(e.message, "err"); }
+    };
+    reqBox.querySelectorAll("[data-bok]").forEach(b => b.onclick = () => act(b.dataset.bok, b.dataset.bkind, "active"));
+    reqBox.querySelectorAll("[data-bstop]").forEach(b => b.onclick = () => act(b.dataset.bstop, b.dataset.bkind, "suspended"));
+  }
+
+  document.getElementById("bundle-new").onclick = () => {
+    const f = document.getElementById("bundle-form");
+    f.reset(); f.id.value = "";
+    f.querySelectorAll("#bundle-courses input").forEach(i => { i.checked = false; });
+    document.getElementById("bundle-cover-url").value = "";
+    const pv = document.getElementById("bundle-cover-preview");
+    pv.removeAttribute("src"); pv.classList.add("hide");
+  };
+
+  /* ---------- الدعم ---------- */
+  async function loadSupport() {
+    const box = document.getElementById("support-list");
+    box.innerHTML = `<div class="muted" style="font-size:.85rem">بيحمّل…</div>`;
+    const rows = await DB.support.list();
+    if (!rows.length) { box.innerHTML = `<div class="empty">مفيش محادثات لسه.</div>`; return; }
+    box.innerHTML = rows.map(t => `
+      <div class="sup-row" data-id="${t.id}">
+        <div class="user-main">
+          <b>${esc(t.name || "طالب")} <span class="badge ${t.status === "open" ? "badge-ok" : ""}">${t.status === "open" ? "مفتوحة" : "مقفولة"}</span></b>
+          <span class="muted" style="font-size:.8rem" dir="ltr">${esc(t.phone || "")}</span>
+          <span class="muted" style="font-size:.8rem">${esc(t.problem || "")}${t.admin_unread ? ` · <b style="color:var(--accent)">${t.admin_unread} جديد</b>` : ""}</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" data-open="${t.id}">افتح</button>
+      </div>`).join("");
+    box.querySelectorAll("[data-open]").forEach(btn => btn.onclick = () => openSupport(btn.dataset.open));
+  }
+
+  async function openSupport(id) {
+    const t = await DB.support.thread(id);
+    if (!t) return toast("المحادثة مش موجودة", "err");
+    await DB.support.markRead(id, "admin").catch(() => {});
+    const box = document.getElementById("support-list");
+    box.innerHTML = `
+      <div class="sup-admin">
+        <div class="path-top" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap">
+          <b>${esc(t.name || "طالب")} · <span class="muted" dir="ltr">${esc(t.phone || "")}</span></b>
+          <span style="display:flex; gap:8px">
+            <button class="btn btn-ghost btn-sm" id="sup-back">رجوع</button>
+            <button class="btn btn-ghost btn-sm" id="sup-toggle">${t.status === "open" ? "اقفل المحادثة" : "افتح المحادثة"}</button>
+          </span>
+        </div>
+        <div class="sup-thread" style="max-height:44vh; margin-top:12px">
+          ${(t.messages || []).map(m => `<div class="sup-msg ${m.from_admin ? "is-admin" : "is-me"}"><span>${esc(m.body)}</span></div>`).join("") || `<div class="sup-empty">مفيش رسائل.</div>`}
+        </div>
+        <div class="sup-input" style="margin-top:12px">
+          <input class="input" id="sup-reply" placeholder="اكتب ردك…">
+          <button class="btn btn-brand" id="sup-reply-btn">إرسال</button>
+        </div>
+      </div>`;
+    document.getElementById("sup-back").onclick = () => loadSupport();
+    document.getElementById("sup-toggle").onclick = async () => {
+      await DB.support.setStatus(t.id, t.status === "open" ? "closed" : "open");
+      toast("اتحدّث ✅", "ok"); loadSupport();
+    };
+    const send = async () => {
+      const inp = document.getElementById("sup-reply");
+      const text = inp.value.trim(); if (!text) return;
+      inp.value = "";
+      await DB.support.send(t.id, text, true);
+      openSupport(id);
+    };
+    document.getElementById("sup-reply-btn").onclick = send;
+    document.getElementById("sup-reply").onkeydown = e => { if (e.key === "Enter") send(); };
+  }
+
+  /* ---------- المستخدمين ---------- */
+  const SCOPES = [
+    { k: "full", n: "أدمن كامل" },
+    { k: "content", n: "المحتوى" },
+    { k: "students", n: "الطلاب والفلوس" },
+    { k: "codes", n: "الأكواد" },
+    { k: "grading", n: "التصحيح" }
+  ];
+
+  async function loadUsers() {
+    const box = document.getElementById("users-list");
+    box.innerHTML = `<div class="muted" style="font-size:.85rem">بيحمّل…</div>`;
+    const q = (document.getElementById("users-q").value || "").trim();
+    const rows = await DB.admin.users(q);
+    if (!rows.length) { box.innerHTML = `<div class="empty">مفيش نتايج.</div>`; return; }
+    box.innerHTML = rows.map(u => {
+      const sc = u.admin_scopes || [];
+      const isAdm = u.role === "admin";
+      const chips = SCOPES.map(s => {
+        const on = isAdm && sc.indexOf(s.k) > -1;
+        return `<button class="scope-chip${on ? " is-on" : ""}" data-uid="${u.id}" data-scope="${s.k}">${s.n}</button>`;
+      }).join("");
+      return `<div class="user-row">
+        <div class="user-main">
+          <b>${esc(u.full_name || "بدون اسم")}</b>
+          <span class="muted" style="font-size:.8rem" dir="ltr">${esc(u.email || "")} · ${esc(u.phone || "")}</span>
+        </div>
+        <span class="badge ${isAdm ? "badge-ok" : ""}">${isAdm ? "أدمن" : "طالب"}</span>
+        <div class="scope-chips">${chips}</div>
+      </div>`;
+    }).join("");
+    box.querySelectorAll(".scope-chip").forEach(btn => {
+      btn.onclick = async () => {
+        const uid = btn.dataset.uid, scope = btn.dataset.scope;
+        const u = rows.find(x => x.id === uid);
+        let sc = (u.admin_scopes || []).slice();
+        if (scope === "full") sc = sc.indexOf("full") > -1 ? [] : ["full"];
+        else {
+          sc = sc.filter(x => x !== "full");
+          sc = sc.indexOf(scope) > -1 ? sc.filter(x => x !== scope) : sc.concat(scope);
+        }
+        try { await DB.admin.setScopes(uid, sc); u.role = sc.length ? "admin" : "student"; u.admin_scopes = sc; await loadUsers(); toast("اتحفظ ✅", "ok"); }
+        catch (e) { toast(e.message, "err"); }
+      };
+    });
+  }
+  document.getElementById("users-q").oninput = () => { clearTimeout(window.__uq); window.__uq = setTimeout(() => loadUsers().catch(() => {}), 300); };
+
+  /* رفع غلاف الباقة — نفس طريقة صور الأفاتار */
+  document.getElementById("bundle-cover-file").onchange = async e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const btn = document.getElementById("bundle-cover-btn");
+    const oldTxt = btn.textContent;
+    btn.textContent = "بيرفع...";
+    try {
+      const url = await DB.admin.uploadImage(file);
+      document.getElementById("bundle-cover-url").value = url;
+      const pv = document.getElementById("bundle-cover-preview");
+      pv.src = url; pv.classList.remove("hide");
+      toast("الغلاف اترفع ✅", "ok");
+    } catch (err) { toast(err.message, "err"); }
+    btn.textContent = oldTxt;
+  };
+
+  document.getElementById("bundle-form").onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target;
+    const ids = Array.from(f.querySelectorAll("#bundle-courses input:checked")).map(i => i.value);
+    if (!f.title.value.trim()) return toast("اكتب اسم الباقة", "err");
+    if (!ids.length) return toast("اختار كورس واحد على الأقل", "err");
+    try {
+      await DB.admin.saveBundle({
+        id: f.id.value || undefined, kind: f.kind.value, title: f.title.value.trim(),
+        grade: f.grade.value || null, month: f.month.value || null,
+        price: f.price.value, old_price: f.old_price.value,
+        description: f.description.value.trim(), course_ids: ids, active: f.active.checked,
+        cover_url: (document.getElementById("bundle-cover-url").value || "").trim(),
+        starts_at: f.starts_at.value || null, ends_at: f.ends_at.value || null
+      });
+      toast("اتحفظت ✅", "ok");
+      document.getElementById("bundle-new").click();
+      await loadBundles();
+    } catch (err) { toast(err.message, "err"); }
   };
 
   /* ---------- فورم كود السنتر ---------- */

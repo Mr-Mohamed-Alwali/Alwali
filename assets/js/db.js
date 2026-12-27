@@ -36,8 +36,10 @@
         cv.height = Math.round(img.height * scale) || 1;
         cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
         URL.revokeObjectURL(url);
-        const png = /png|svg|gif|webp/.test(file.type) && file.size < 300 * 1024;
-        resolve(cv.toDataURL(png ? "image/png" : "image/jpeg", quality));
+        /* الشفافية: أي صورة PNG/WebP/GIF/SVG لازم تفضل PNG.
+           لو حوّلناها JPG الشفافية بتتحوّل أسود (ده اللي كان بيحصل مع اللوجو). */
+        const keepAlpha = /png|svg|gif|webp/.test(file.type);
+        resolve(cv.toDataURL(keepAlpha ? "image/png" : "image/jpeg", quality));
       };
       img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("مش قادر أقرا الصورة دي")); };
       img.src = url;
@@ -50,30 +52,80 @@
     r.readAsDataURL(file);
   });
   const dataUrlToBlob = async d => (await fetch(d)).blob();
+  /* نوع الملف من الـ data URL نفسه (image/png, image/jpeg, ...) */
+  const dataUrlMime = d => {
+    const m = /^data:([^;,]+)/.exec(String(d || ""));
+    return (m && m[1]) || "image/png";
+  };
+  const EXT_BY_MIME = {
+    "image/png": "png", "image/jpeg": "jpg", "image/jpg": "jpg",
+    "image/webp": "webp", "image/gif": "gif", "image/svg+xml": "svg",
+    "application/pdf": "pdf"
+  };
+  const extForMime = m => EXT_BY_MIME[String(m || "").toLowerCase()] || "png";
+
+  /* ---------- أكواد الطلاب: الجهاز والصف ---------- */
+  const DEVICE_KEY = "sobhy_device_id";
+  let accessCache = null;
+
+  function deviceId() {
+    try {
+      let v = localStorage.getItem(DEVICE_KEY);
+      if (!v) {
+        v = "d-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        localStorage.setItem(DEVICE_KEY, v);
+      }
+      return v;
+    } catch (e) { return "d-unknown"; }
+  }
+  function deviceLabel() {
+    try {
+      const ua = navigator.userAgent || "";
+      const m = ua.match(/(iPhone|iPad|Android|Windows|Macintosh|Linux)/i);
+      const os = m ? (m[1] === "Macintosh" ? "Mac" : m[1]) : "جهاز";
+      return os;
+    } catch (e) { return "جهاز"; }
+  }
+  function gradeStage(scope) {
+    if (!scope) return null;
+    if (["primary", "prep", "secondary"].indexOf(scope) > -1) return scope;
+    const g = (C.GRADES || []).find(x => x.k === scope);
+    return g ? g.stage : null;
+  }
+  /* هل الكورس ده داخل نطاق الكود؟ الكورس اللي ملوش صف بيمشي على المرحلة */
+  function inScope(course, scope) {
+    if (!scope) return true;
+    if (["primary", "prep", "secondary"].indexOf(scope) > -1) return course.stage === scope;
+    if (course.grade) return course.grade === scope;
+    return course.stage === gradeStage(scope);
+  }
 
   function demoSeed() {
     const lessons = (course, rows) =>
       rows.map((r, i) => ({
         id: `${course}-l${i + 1}`, course_id: course, title: r[0], description: r[4] || "",
         duration_minutes: r[1], is_free: !!r[2], sort: i + 1,
+        sell_alone: !!r[5], price: r[6] || 0,
         lesson_media: [{ youtube_url: "https://www.youtube.com/watch?v=DEMO_" + (i + 1), pdf_url: r[3] || "" }]
       }));
     return {
       courses: [
-        { id: "c-prep-3", stage: "prep", title: "الدراسات الاجتماعية — الصف الثالث الإعدادي", description: "منهج الترم كامل: جغرافيا الوطن العربي وتاريخ مصر الحديث، شرح مبسط وملازم وامتحانات على كل درس.", cover_url: "", price: 200, old_price: 250, is_featured: true, is_published: true, sort: 1 },
-        { id: "c-sec-1", stage: "secondary", title: "التاريخ — الصف الأول الثانوي", description: "تاريخ مصر والعالم من الحضارة القديمة لحد العصر الحديث، بأسلوب حكاية مش حفظ.", cover_url: "", price: 250, old_price: 300, is_featured: true, is_published: true, sort: 2 },
-        { id: "c-sec-2", stage: "secondary", title: "الجغرافيا — الصف الثاني الثانوي", description: "جغرافيا التنمية: السكان والموارد والأنشطة الاقتصادية، مع خرائط ورسومات توضيحية.", cover_url: "", price: 250, old_price: 0, is_featured: true, is_published: true, sort: 3 },
-        { id: "c-prep-2", stage: "prep", title: "الدراسات — الصف الثاني الإعدادي", description: "شرح كامل لمنهج الصف الثاني الإعدادي مع مراجعات وامتحانات دورية.", cover_url: "", price: 180, old_price: 0, is_featured: false, is_published: true, sort: 4 },
-        { id: "c-pri-4", stage: "primary", title: "الدراسات الاجتماعية — الصف الرابع الابتدائي", description: "أساسيات الدراسات بأسلوب سهل وممتع للأطفال، مع مذكرات ملونة.", cover_url: "", price: 150, old_price: 0, is_featured: false, is_published: true, sort: 5 },
-        { id: "c-pri-6", stage: "primary", title: "الدراسات الاجتماعية — الصف السادس الابتدائي", description: "منهج الصف السادس كامل مع تدريبات على نمط الامتحان.", cover_url: "", price: 150, old_price: 200, is_featured: false, is_published: true, sort: 6 }
+        { id: "c-prep-3", stage: "prep", grade: "i3", title: "الدراسات الاجتماعية — الصف الثالث الإعدادي", description: "منهج الترم كامل: جغرافيا الوطن العربي وتاريخ مصر الحديث، شرح مبسط وملازم وامتحانات على كل درس.", cover_url: "", price: 200, old_price: 250, is_featured: true, is_published: true, sort: 1 },
+        { id: "c-sec-1", stage: "secondary", grade: "s1", title: "التاريخ — الصف الأول الثانوي", description: "تاريخ مصر والعالم من الحضارة القديمة لحد العصر الحديث، بأسلوب حكاية مش حفظ.", cover_url: "", price: 250, old_price: 300, is_featured: true, is_published: true, sort: 2 },
+        { id: "c-sec-2", stage: "secondary", grade: "s2", title: "الجغرافيا — الصف الثاني الثانوي", description: "جغرافيا التنمية: السكان والموارد والأنشطة الاقتصادية، مع خرائط ورسومات توضيحية.", cover_url: "", price: 250, old_price: 0, is_featured: true, is_published: true, sort: 3 },
+        { id: "c-prep-2", stage: "prep", grade: "i2", title: "الدراسات — الصف الثاني الإعدادي", description: "شرح كامل لمنهج الصف الثاني الإعدادي مع مراجعات وامتحانات دورية.", cover_url: "", price: 180, old_price: 0, is_featured: false, is_published: true, sort: 4 },
+        { id: "c-pri-4", stage: "primary", grade: "p4", title: "الدراسات الاجتماعية — الصف الرابع الابتدائي", description: "أساسيات الدراسات بأسلوب سهل وممتع للأطفال، مع مذكرات ملونة.", cover_url: "", price: 150, old_price: 0, is_featured: false, is_published: true, sort: 5 },
+        { id: "c-i3-t", stage: "prep", grade: "i3", title: "التاريخ — الصف الثالث الإعدادي", description: "تاريخ مصر الحديث من الحملة الفرنسية لثورة ١٩١٩، حكايات وخرايط وامتحانات.", cover_url: "", price: 180, old_price: 220, is_featured: false, is_published: true, sort: 7 },
+        { id: "c-i3-g", stage: "prep", grade: "i3", title: "الجغرافيا — الصف الثالث الإعدادي", description: "جغرافيا الوطن العربي: الموقع والتضاريس والمناخ والموارد، مع تدريبات على الخرايط.", cover_url: "", price: 180, old_price: 220, is_featured: false, is_published: true, sort: 8 },
+        { id: "c-pri-6", stage: "primary", grade: "p6", title: "الدراسات الاجتماعية — الصف السادس الابتدائي", description: "منهج الصف السادس كامل مع تدريبات على نمط الامتحان.", cover_url: "", price: 150, old_price: 200, is_featured: false, is_published: true, sort: 6 }
       ],
       lessons: [
         ...lessons("c-prep-3", [
           ["مقدمة المنهج وطريقة المذاكرة", 12, true, "", "إزاي تذاكر دراسات صح من أول يوم"],
           ["الموقع الفلكي والجغرافي للوطن العربي", 34, true, "", ""],
-          ["التضاريس والمناخ في الوطن العربي", 41, false, "", ""],
+          ["التضاريس والمناخ في الوطن العربي", 41, false, "", "", true, 60],
           ["الموارد الطبيعية والأنشطة الاقتصادية", 38, false, "", ""],
-          ["ثورة ١٩١٩ وأثرها في مصر", 45, false, "", ""],
+          ["ثورة ١٩١٩ وأثرها في مصر", 45, false, "", "", true, 60],
           ["مراجعة الوحدة الأولى + امتحان", 29, false, "", ""]
         ]),
         ...lessons("c-sec-1", [
@@ -99,21 +151,83 @@
           ["محافظات مصر", 22, false, "", ""],
           ["خرائط ومهارات", 19, false, "", ""]
         ]),
+        ...lessons("c-i3-t", [
+          ["الحملة الفرنسية على مصر", 32, false, "", ""],
+          ["محمد علي وبناء الدولة الحديثة", 40, false, "", ""],
+          ["ثورة ١٩١٩", 36, false, "", ""]
+        ]),
+        ...lessons("c-i3-g", [
+          ["موقع الوطن العربي وأهميته", 28, false, "", ""],
+          ["التضاريس والمناخ", 35, false, "", ""]
+        ]),
         ...lessons("c-pri-6", [
           ["الموقع والحدود", 10, true, "", ""],
           ["المناخ والنبات الطبيعي", 24, false, "", ""],
           ["الاقتصاد المصري", 26, false, "", ""]
         ])
       ],
+      lesson_items: [
+        {
+          id: "li-practice", lesson_id: "c-prep-3-l1", section: "practice",
+          title: "تطبيق تفاعلي: اختبر فهمك", kind: "quiz", url: "", sort_order: 1,
+          questions: [
+            { q: "علم التاريخ بيدرس إيه؟", opts: ["الأحداث اللي حصلت في الماضي", "الخرايط بس", "المناخ والتضاريس"], a: 0 },
+            { q: "المصادر الأولية هي اللي…", opts: ["اتكتبت بعد الحدث بسنين", "اتكتبت في وقت الحدث أو قريبة منه", "مش مهمة"], a: 1 }
+          ]
+        },
+        {
+          id: "li-hw", lesson_id: "c-prep-3-l1", section: "homework",
+          title: "واجب الدرس الأول: ملخص صفحة", kind: "link", url: "", sort_order: 1, questions: []
+        },
+        {
+          id: "li-hw2", lesson_id: "c-prep-3-l2", section: "homework",
+          title: "واجب الدرس الثاني: خريطة الوطن العربي", kind: "file", url: "", sort_order: 1, questions: []
+        },
+        { id: "li-hw-t", lesson_id: "c-i3-t-l1", section: "homework",
+          title: "واجب: ملخص الحملة الفرنسية", kind: "link", url: "", sort_order: 1, questions: [] },
+        { id: "li-exam-t", lesson_id: "c-i3-t-l1", section: "exam",
+          title: "امتحان الحملة الفرنسية", kind: "quiz", url: "", sort_order: 1,
+          questions: [
+            { q: "الحملة الفرنسية على مصر كانت سنة…", opts: ["١٧٩٨", "١٨٨٢", "١٩١٩"], a: 0 },
+            { q: "قائد الحملة الفرنسية كان…", opts: ["نابليون بونابرت", "محمد علي", "أحمد عرابي"], a: 0 }
+          ] },
+        { id: "li-hw-g", lesson_id: "c-i3-g-l1", section: "homework",
+          title: "واجب: ارسم خريطة الوطن العربي", kind: "file", url: "", sort_order: 1, questions: [] },
+        { id: "li-exam-g", lesson_id: "c-i3-g-l1", section: "exam",
+          title: "امتحان الموقع الجغرافي", kind: "quiz", url: "", sort_order: 1,
+          questions: [
+            { q: "الوطن العربي بيقع في قارة…", opts: ["آسيا وأفريقيا", "أوروبا", "أمريكا"], a: 0 }
+          ] },
+        {
+          id: "li-exam", lesson_id: "c-prep-3-l1", section: "exam",
+          title: "امتحان الدرس الأول", kind: "quiz", url: "", sort_order: 1,
+          questions: [
+            { q: "حضارة مصر القديمة قامت على ضفاف…", opts: ["النيل", "الفرات", "الأردن"], a: 0 },
+            { q: "أول دولة موحدة في التاريخ قامت في…", opts: ["الصين", "مصر", "العراق"], a: 1 },
+            { q: "البرديات بتعتبر مصدر…", opts: ["ثانوي", "أولي", "غير مفيد"], a: 1 }
+          ]
+        }
+      ],
+      student_progress: [
+        { id: "pr1", student_id: "u-sara", kind: "lesson", ref_id: "c-prep-3-l1", course_id: "c-prep-3", status: "done", updated_at: "2026-12-12T18:20:00Z" },
+        { id: "pr2", student_id: "u-sara", kind: "lesson", ref_id: "c-prep-3-l2", course_id: "c-prep-3", status: "opened", updated_at: "2026-12-14T17:05:00Z" },
+        { id: "pr3", student_id: "u-sara", kind: "exam", ref_id: "li-exam", course_id: "c-prep-3", status: "passed", score: 3, total: 3, updated_at: "2026-12-12T18:10:00Z" },
+        { id: "pr4", student_id: "u-sara", kind: "homework", ref_id: "li-hw", course_id: "c-prep-3", status: "submitted", updated_at: "2026-12-12T18:05:00Z" },
+        { id: "pr5", student_id: "u-kareem", kind: "homework", ref_id: "li-hw", course_id: "c-prep-3", status: "submitted", updated_at: "2026-12-26T21:00:00Z" },
+        { id: "pr6", student_id: "u-kareem", kind: "lesson", ref_id: "c-prep-3-l1", course_id: "c-prep-3", status: "done", updated_at: "2026-12-26T20:40:00Z" }
+      ],
       profiles: [
-        { id: "u-admin", email: "admin@demo.com", full_name: "عبدالرحمن وليد", phone: "01000000000", role: "admin", created_at: "2026-11-02T10:00:00Z" },
-        { id: "u-sara", email: "sara@demo.com", full_name: "سارة محمود", phone: "01122334455", role: "student", created_at: "2026-12-10T09:30:00Z" },
+        { id: "u-admin", email: "admin@demo.com", full_name: "عبدالرحمن وليد", phone: "01000000000", role: "admin", admin_scopes: ["full"], created_at: "2026-11-02T10:00:00Z" },
+        { id: "u-sara", email: "sara@demo.com", full_name: "سارة محمود", phone: "01122334455", role: "student", parent_token: "p-sara2026", created_at: "2026-12-10T09:30:00Z" },
         { id: "u-omar", email: "omar@demo.com", full_name: "عمر خالد", phone: "01233445566", role: "student", created_at: "2026-12-14T16:20:00Z" },
-        { id: "u-nour", email: "nour@demo.com", full_name: "نور الدين حسن", phone: "01099887766", role: "student", created_at: "2026-12-18T11:05:00Z" }
+        { id: "u-nour", email: "nour@demo.com", full_name: "نور الدين حسن", phone: "01099887766", role: "student", created_at: "2026-12-18T11:05:00Z" },
+        { id: "u-hana", email: "hana@demo.com", full_name: "هنا أحمد", phone: "01055667788", role: "student", created_at: "2026-12-27T20:10:00Z" },
+        { id: "u-youssef", email: "youssef@demo.com", full_name: "يوسف عادل", phone: "01277889900", role: "student", created_at: "2026-12-26T14:00:00Z" },
+        { id: "u-kareem", email: "kareem@demo.com", full_name: "كريم طارق", phone: "01555667799", role: "student", created_at: "2026-12-24T19:30:00Z" }
       ],
       subscriptions: [
         { id: "s1", student_id: "u-sara", course_id: "c-prep-3", status: "active", amount: 200, source: "cash", started_at: "2026-12-11T10:00:00Z", activated_at: "2026-12-11T10:05:00Z", expires_at: "2027-06-01T00:00:00Z", note: "فودافون كاش ٢٠٠" },
-        { id: "s2", student_id: "u-sara", course_id: "c-sec-1", status: "pending", amount: 250, started_at: "2026-12-20T18:00:00Z", activated_at: null, expires_at: null, payment_ref: "VF-8891023", note: "حوّلت من رقم 01122334455" },
+        { id: "s2", student_id: "u-sara", course_id: "c-sec-1", status: "pending", amount: 250, started_at: "2026-12-20T18:00:00Z", activated_at: null, expires_at: null, sender_phone: "01122334455", receipt_path: "" },
         { id: "s3", student_id: "u-omar", course_id: "c-sec-2", status: "active", amount: 250, started_at: "2026-12-15T12:00:00Z", activated_at: "2026-12-15T12:10:00Z", expires_at: "2027-06-01T00:00:00Z", note: "" },
         { id: "s4", student_id: "u-nour", course_id: "c-prep-2", status: "suspended", amount: 180, started_at: "2026-12-19T08:00:00Z", activated_at: null, expires_at: null, note: "التحويل لسه موصلش" }
       ],
@@ -126,9 +240,41 @@
       code_redemptions: [
         { id: "r1", code_id: "k2", student_id: "u-omar", redeemed_at: "2026-12-16T09:10:00Z" }
       ],
+      student_codes: [
+        { id: "sc1", code: "SB-7K4M-Q9TD", scope: "i3", note: "سنتر النور", status: "active", student_id: "u-sara", max_devices: 1, created_at: "2026-12-08T09:00:00Z", used_at: "2026-12-08T20:12:00Z", approved_at: "2026-12-09T08:30:00Z" },
+        { id: "sc2", code: "SB-2XPR-8HKL", scope: "s1", note: "", status: "pending", student_id: "u-omar", max_devices: 1, created_at: "2026-12-20T10:00:00Z", used_at: "2026-12-22T18:40:00Z", approved_at: null },
+        { id: "sc3", code: "SB-9WQD-3ZRT", scope: "p6", note: "دفعة سادسة ابتدائي", status: "unused", student_id: null, max_devices: 1, created_at: "2026-12-21T11:00:00Z", used_at: null, approved_at: null },
+        { id: "sc4", code: "SB-5MNH-6KPT", scope: "s2", note: "", status: "active", student_id: "u-nour", max_devices: 1, created_at: "2026-12-05T09:00:00Z", used_at: "2026-12-05T19:00:00Z", approved_at: "2026-12-06T09:00:00Z" },
+        { id: "sc5", code: "SB-8RTY-4WQC", scope: "i1", note: "", status: "unused", student_id: null, max_devices: 1, created_at: "2026-12-21T11:00:00Z", used_at: null, approved_at: null }
+      ],
+      code_devices: [
+        { id: "cd1", code_id: "sc1", student_id: "u-sara", device_id: "d-sara-android", label: "Android · تليفون", first_seen: "2026-12-08T20:12:00Z", last_seen: "2026-12-27T21:00:00Z" },
+        { id: "cd2", code_id: "sc2", student_id: "u-omar", device_id: "d-omar-iphone", label: "iPhone · موبايل", first_seen: "2026-12-22T18:40:00Z", last_seen: "2026-12-27T19:00:00Z" },
+        { id: "cd3", code_id: "sc4", student_id: "u-nour", device_id: "d-nour-1", label: "Android · موبايل", first_seen: "2026-12-05T19:00:00Z", last_seen: "2026-12-26T18:00:00Z" },
+        { id: "cd4", code_id: "sc4", student_id: "u-nour", device_id: "d-nour-2", label: "Windows · لاب توب", first_seen: "2026-12-27T16:20:00Z", last_seen: "2026-12-27T22:10:00Z" }
+      ],
       payments: [
         { id: "p1", student_id: "u-sara", course_id: "c-prep-3", amount: 200, method: "vodafone_cash", reference: "VF-8842130", paid_at: "2026-12-11T09:58:00Z", recorded_at: "2026-12-11T10:05:00Z" },
         { id: "p2", student_id: "u-omar", course_id: "c-sec-2", amount: 250, method: "vodafone_cash", reference: "VF-8890721", paid_at: "2026-12-15T11:52:00Z", recorded_at: "2026-12-15T12:10:00Z" }
+      ],
+      bundles: [
+        { id: "b-t1-i3", kind: "term", title: "باقة الترم الأول — الصف الثالث الإعدادي", stage: "prep", grade: "i3", term: "term1", cover_url: "", starts_at: "2026-09-20", ends_at: "2026-12-27",
+          description: "الترم الأول كامل: الدراسات الاجتماعية والتاريخ والجغرافيا، بالترتيب. تفتح كورس ورا كورس: تسلّم واجب الكورس وتعمل امتحانه، واللي بعده يفتح لوحده.",
+          price: 450, old_price: 560, course_ids: ["c-prep-3", "c-i3-t", "c-i3-g"], active: true, sort: 1, created_at: "2026-12-20T10:00:00Z" },
+        { id: "b-t1-s1", kind: "term", title: "باقة الترم الأول — الصف الأول الثانوي", stage: "secondary", grade: "s1", term: "term1", cover_url: "", starts_at: "2026-09-20", ends_at: "2026-12-27",
+          description: "الترم الأول للصف الأول الثانوي كامل بالترتيب.",
+          price: 300, old_price: 380, course_ids: ["c-sec-1"], active: true, sort: 2, created_at: "2026-12-20T10:00:00Z" },
+        { id: "b-m11-i3", kind: "month", title: "باقة شهر نوفمبر — الصف الثالث الإعدادي", stage: "prep", grade: "i3", term: "term1", month: "11", cover_url: "", starts_at: "2026-11-01", ends_at: "2026-11-30",
+          description: "كورسات شهر نوفمبر بالترتيب: التاريخ والجغرافيا. نفس نظام الباقة: كورس ورا كورس.",
+          price: 260, old_price: 320, course_ids: ["c-i3-t", "c-i3-g"], active: true, sort: 3, created_at: "2026-12-21T10:00:00Z" }
+      ],
+      lesson_access: [
+        { id: "la1", student_id: "u-hana", lesson_id: "c-prep-3-l3", status: "active", amount: 60, source: "cash", sender_phone: "01055667788", started_at: "2026-12-27T20:20:00Z", activated_at: "2026-12-27T20:40:00Z", expires_at: null, note: "" }
+      ],
+      bundle_access: [
+        { id: "ba1", student_id: "u-youssef", bundle_id: "b-t1-i3", status: "active", amount: 450, source: "cash", sender_phone: "01277889900", started_at: "2026-12-26T14:10:00Z", activated_at: "2026-12-26T15:00:00Z", expires_at: "2027-06-01T00:00:00Z", note: "" },
+        { id: "ba2", student_id: "u-kareem", bundle_id: "b-t1-i3", status: "active", amount: 450, source: "cash", sender_phone: "01555667799", started_at: "2026-12-24T19:40:00Z", activated_at: "2026-12-24T20:10:00Z", expires_at: "2027-06-01T00:00:00Z", note: "" },
+        { id: "ba3", student_id: "u-hana", bundle_id: "b-t1-i3", status: "pending", amount: 450, source: "cash", sender_phone: "01055667788", started_at: "2026-12-27T21:30:00Z", activated_at: null, expires_at: null, note: "مستني تأكيد التحويل" }
       ]
     };
   }
@@ -146,14 +292,55 @@
     return demoLoad().profiles.find(p => p.email === email) || null;
   }
 
+  /* ---------- باقات الترم: المسار الإلزامي ----------
+     القواعد:
+       • أول كورس في الباقة مفتوح على طول.
+       • كورس جوه الباقة بيفتح لما اللي قبله يتقفل: واجبه اتسلّم وامتحانه اتعمل.
+       • الامتحان نفسه في نفس الكورس بيفتح بعد ما واجب الكورس ده يتسلّم.
+     الحالة: done (خلص) | hw (مستني الواجب) | exam (مستني الامتحان) | locked */
+  function pathRows(bundle, uid, progress) {
+    const courses = (bundle.course_ids || [])
+      .map(id => (demoLoad().courses || []).find(c => c.id === id))
+      .filter(Boolean);
+    let prevDone = true;
+    return courses.map((c, i) => {
+      const mine = (progress || []).filter(p => p.course_id === c.id);
+      const hw = mine.some(p => p.kind === "homework" && p.status === "submitted");
+      const exam = mine.some(p => p.kind === "exam" && (p.status === "passed" || p.status === "failed"));
+      const done = hw && exam;
+      const state = done ? "done" : (!prevDone ? "locked" : (hw ? "exam" : "hw"));
+      prevDone = prevDone && done;
+      return { course_id: c.id, title: c.title, grade: c.grade, stage: c.stage,
+               pos: i + 1, total: courses.length, hw, exam, done, state };
+    });
+  }
+
+  function demoGate(courseId, uid) {
+    const d = demoLoad();
+    const acc = (d.bundle_access || []).filter(a => a.student_id === uid && a.status === "active" &&
+      (!a.expires_at || new Date(a.expires_at) > new Date()));
+    for (const a of acc) {
+      const b = (d.bundles || []).find(x => x.id === a.bundle_id);
+      if (!b || (b.course_ids || []).indexOf(courseId) < 0) continue;
+      const pr = (d.student_progress || []).filter(x => x.student_id === uid);
+      const rows = pathRows(b, uid, pr);
+      const row = rows.find(r => r.course_id === courseId);
+      return { bundle: b, access: a, row, rows };
+    }
+    return null;
+  }
+
   const mediaVisible = (lesson, uid) => {
     if (!uid) return false;   /* مفيش مشاهدة قبل تسجيل الدخول */
     if (lesson.is_free) return true;
     const d = demoLoad();
     const p = d.profiles.find(x => x.id === uid);
     if (p && p.role === "admin") return true;
-    return d.subscriptions.some(s => s.student_id === uid && s.course_id === lesson.course_id &&
+    const direct = d.subscriptions.some(s => s.student_id === uid && s.course_id === lesson.course_id &&
       s.status === "active" && (!s.expires_at || new Date(s.expires_at) > new Date()));
+    if (direct) return true;
+    const g = demoGate(lesson.course_id, uid);
+    return !!(g && g.row && g.row.state !== "locked");
   };
 
   /* فيديو الدرس بيتقرا في طلب منفصل، والـRLS هو اللي بيقرر مين يشوفه.
@@ -166,6 +353,30 @@
       const { data, error } = await sb.from("lesson_media")
         .select("lesson_id,youtube_url,pdf_url").in("lesson_id", lessonIds);
       if (!error) (data || []).forEach(r => { out[r.lesson_id] = r; });
+    } catch (e) { /* الزائر مش هياخد صفوف — عادي */ }
+    return out;
+  }
+
+  /* عناصر الدرس (٤ أقسام) — نفس فكرة mediaFor: استعلام منفصل،
+     والـRLS هو اللي بيقرر مين يشوف العناصر. */
+  async function itemsFor(lessonIds) {
+    const out = {};
+    if (!lessonIds || !lessonIds.length) return out;
+    if (!LIVE) {
+      const d = demoLoad();
+      (d.lesson_items || []).forEach(it => {
+        if (lessonIds.indexOf(it.lesson_id) === -1) return;
+        (out[it.lesson_id] = out[it.lesson_id] || []).push(it);
+      });
+      Object.keys(out).forEach(k => out[k].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)));
+      return out;
+    }
+    if (!sb) return out;
+    try {
+      const { data, error } = await sb.from("lesson_items")
+        .select("*")
+        .in("lesson_id", lessonIds).order("sort_order", { ascending: true });
+      if (!error) (data || []).forEach(r => { (out[r.lesson_id] = out[r.lesson_id] || []).push(r); });
     } catch (e) { /* الزائر مش هياخد صفوف — عادي */ }
     return out;
   }
@@ -189,6 +400,7 @@
 
     /* ---------- الحساب ---------- */
     async loadProfile() {
+      accessCache = null;
       if (!LIVE) { profile = demoUser(); emit(); return profile; }
       const { data: { user } } = await sb.auth.getUser();
       if (!user) { profile = null; emit(); return null; }
@@ -200,6 +412,179 @@
     },
 
     isAdmin() { return !!profile && profile.role === "admin"; },
+    /* هل الأدمن الحالي معاه تخصص معيّن؟ (لو العمود لسه مش موجود = أدمن كامل) */
+    can(scope) {
+      if (!profile || profile.role !== "admin") return false;
+      const sc = profile.admin_scopes;
+      if (!sc || !sc.length) return true;
+      return sc.indexOf("full") > -1 || sc.indexOf(scope) > -1;
+    },
+
+    /* ---------- كود الطالب: الحالة والتفعيل والأجهزة ---------- */
+    async myAccess(force) {
+      if (!profile) return { ok: true, has_code: false };
+      if (accessCache && !force) return accessCache;
+      if (!LIVE) {
+        const d = demoLoad();
+        const row = (d.student_codes || [])
+          .filter(c => c.student_id === profile.id && c.status !== "revoked")
+          .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")))[0];
+        if (!row) return (accessCache = { ok: true, has_code: false });
+        const devs = (d.code_devices || []).filter(x => x.code_id === row.id);
+        return (accessCache = {
+          ok: true, has_code: true, status: row.status, scope: row.scope, code: row.code,
+          device_count: devs.length, max_devices: row.max_devices || 1,
+          over: devs.length > (row.max_devices || 1)
+        });
+      }
+      const { data, error } = await sb.rpc("my_student_access");
+      if (error) return { ok: false, has_code: false, error: error.message };
+      return (accessCache = data || { ok: true, has_code: false });
+    },
+
+    access() { return accessCache; },
+
+    async redeemStudentCode(raw) {
+      if (!profile) throw new Error("سجل دخول الأول.");
+      const code = String(raw || "").trim();
+      if (!code) throw new Error("اكتب الكود الأول.");
+      if (!LIVE) {
+        const d = demoLoad();
+        d.student_codes = d.student_codes || []; d.code_devices = d.code_devices || [];
+        const k = d.student_codes.find(x => x.code.toUpperCase() === code.toUpperCase());
+        if (!k) throw new Error("الكود غلط — راجع الحروف وحاول تاني.");
+        if (k.status === "revoked") throw new Error("الكود ده متوقف، كلم المستر.");
+        if (k.student_id && k.student_id !== profile.id)
+          throw new Error("الكود ده مستخدم على حساب تاني — كل كود لطالب واحد.");
+        if (k.status === "unused") {
+          k.student_id = profile.id; k.status = "pending"; k.used_at = new Date().toISOString();
+        }
+        if (!d.code_devices.some(x => x.code_id === k.id && x.device_id === deviceId())) {
+          d.code_devices.push({ id: "cd" + Date.now(), code_id: k.id, student_id: profile.id,
+            device_id: deviceId(), label: deviceLabel(),
+            first_seen: new Date().toISOString(), last_seen: new Date().toISOString() });
+        }
+        demoSave(d); accessCache = null;
+        const n = d.code_devices.filter(x => x.code_id === k.id).length;
+        return { ok: true, status: k.status, scope: k.scope, device_count: n,
+                 max_devices: k.max_devices || 1, over: n > (k.max_devices || 1) };
+      }
+      const { data, error } = await sb.rpc("redeem_student_code",
+        { p_code: code, p_device: deviceId(), p_label: deviceLabel() });
+      if (error) throw new Error(error.message);
+      const MAP = {
+        not_found: "الكود غلط — راجع الحروف وحاول تاني.",
+        used: "الكود ده مستخدم على حساب تاني — كل كود لطالب واحد.",
+        revoked: "الكود ده متوقف، كلم المستر.",
+        empty: "اكتب الكود الأول.",
+        login: "سجل دخول الأول."
+      };
+      if (!data || data.ok !== true) throw new Error(MAP[(data && data.error) || ""] || "الكود مش شغال، جرب تاني.");
+      accessCache = null;
+      return data;
+    },
+
+    async touchDevice() {
+      if (!profile) return null;
+      if (!LIVE) return DB.myAccess();
+      try {
+        const { data } = await sb.rpc("touch_student_device",
+          { p_device: deviceId(), p_label: deviceLabel() });
+        if (data && data.ok) accessCache = data;
+        return data;
+      } catch (e) { return null; }
+    },
+
+    /* ---------- متابعة الطالب وولي الأمر ---------- */
+    async saveProgress(kind, refId, status, extra) {
+      if (!profile || DB.isAdmin()) return null;
+      extra = extra || {};
+      if (!LIVE) {
+        const d = demoLoad();
+        d.student_progress = d.student_progress || [];
+        let row = d.student_progress.find(x => x.student_id === profile.id && x.kind === kind && x.ref_id === String(refId));
+        if (!row) {
+          row = { id: "pr" + Date.now() + Math.random().toString(36).slice(2, 6), student_id: profile.id, kind, ref_id: String(refId) };
+          d.student_progress.push(row);
+        }
+        Object.assign(row, { status, updated_at: new Date().toISOString() });
+        if (extra.score != null) row.score = extra.score;
+        if (extra.total != null) row.total = extra.total;
+        if (extra.course_id) row.course_id = extra.course_id;
+        demoSave(d);
+        return row;
+      }
+      try {
+        const payload = {
+          student_id: profile.id, kind, ref_id: String(refId), status,
+          score: extra.score != null ? extra.score : null,
+          total: extra.total != null ? extra.total : null,
+          course_id: extra.course_id || null,
+          updated_at: new Date().toISOString()
+        };
+        const { error } = await sb.from("student_progress")
+          .upsert(payload, { onConflict: "student_id,kind,ref_id" });
+        if (error) throw error;
+        return payload;
+      } catch (e) { console.warn("progress:", e.message); return null; }
+    },
+
+    async parentToken() {
+      if (!profile) return "";
+      if (!LIVE) {
+        const d = demoLoad();
+        const p = d.profiles.find(x => x.id === profile.id);
+        if (p && !p.parent_token) { p.parent_token = "p-" + Math.random().toString(36).slice(2, 10); demoSave(d); }
+        return (p && p.parent_token) || "";
+      }
+      try { const { data, error } = await sb.rpc("ensure_parent_token"); if (error) throw error; return data || ""; }
+      catch (e) { return ""; }
+    },
+
+    async parentSummary(token) {
+      if (!LIVE) {
+        const d = demoLoad();
+        const p = (d.profiles || []).find(x => x.parent_token === String(token || "").trim());
+        if (!p) return { ok: false, error: "not_found" };
+        const subs = (d.subscriptions || []).filter(x => x.student_id === p.id && x.status === "active");
+        const ids = subs.map(x => x.course_id);
+        const scope = ((d.student_codes || []).filter(x => x.student_id === p.id && x.status === "active")[0] || {}).scope || null;
+        const pr = (d.student_progress || []).filter(x => x.student_id === p.id);
+        const find = (kind, ref) => pr.find(x => x.kind === kind && x.ref_id === String(ref));
+        const lessons = [];
+        (d.lessons || []).filter(l => ids.indexOf(l.course_id) > -1).forEach(l => {
+          const r = find("lesson", l.id);
+          lessons.push({ title: l.title, course: (d.courses.find(c => c.id === l.course_id) || {}).title,
+            state: r ? (r.status === "done" ? "done" : "opened") : "none", date: r ? r.updated_at : null });
+        });
+        const exams = [], homework = [];
+        (d.lesson_items || []).forEach(it => {
+          const l = (d.lessons || []).find(x => x.id === it.lesson_id);
+          if (!l || ids.indexOf(l.course_id) < 0) return;
+          const c = d.courses.find(x => x.id === l.course_id) || {};
+          if (it.section === "exam" && it.kind === "quiz") {
+            const r = find("exam", it.id);
+            exams.push({ title: it.title, course: c.title, score: r ? r.score : null, total: r ? r.total : null,
+              pass: !!(r && r.status === "passed"), done: !!r, date: r ? r.updated_at : null });
+          }
+          if (it.section === "homework") {
+            const r = find("homework", it.id);
+            homework.push({ title: it.title, course: c.title, done: !!r, date: r ? r.updated_at : null });
+          }
+        });
+        return { ok: true, student: { name: p.full_name || "الطالب", scope }, exams, homework, lessons };
+      }
+      const { data, error } = await sb.rpc("parent_summary", { p_token: String(token || "").trim() });
+      if (error) throw error;
+      return data || { ok: false, error: "not_found" };
+    },
+
+    /* فلتر الكورسات على نطاق كود الطالب */
+    filterByScope(list) {
+      const a = accessCache;
+      if (!a || !a.has_code || DB.isAdmin()) return list;
+      return list.filter(c => inScope(c, a.scope));
+    },
 
     /* هل المستخدم الحالي يقدر يشوف درس في الكورس ده؟
        الأدمن دايمًا، أو اشتراك active على نفس الكورس. */
@@ -208,8 +593,10 @@
       if (!profile) return false;
       try {
         const subs = await DB.mySubs();
-        return (subs || []).some(s => s.course_id === courseId && s.status === "active" &&
-          (!s.expires_at || new Date(s.expires_at) > new Date()));
+        if ((subs || []).some(s => s.course_id === courseId && s.status === "active" &&
+          (!s.expires_at || new Date(s.expires_at) > new Date()))) return true;
+        const g = await DB.bundleGate(courseId);
+        return !!(g && g.row && g.row.state !== "locked");
       } catch (e) { return false; }
     },
     me() { return profile; },
@@ -253,6 +640,7 @@
     },
 
     async signOut() {
+      accessCache = null;
       if (!LIVE) { localStorage.removeItem(SESSION_KEY); profile = null; emit(); return; }
       await sb.auth.signOut(); profile = null; emit();
     },
@@ -264,19 +652,22 @@
         if (opts.stage) list = list.filter(c => c.stage === opts.stage);
         if (opts.featured) list = list.filter(c => c.is_featured);
         const d = demoLoad();
+        list = DB.filterByScope(list);
         return list.sort((a, b) => a.sort - b.sort).map(c => Object.assign({}, c, {
-          lesson_count: d.lessons.filter(l => l.course_id === c.id).length
+          lesson_count: d.lessons.filter(l => l.course_id === c.id).length,
+          created_at: c.created_at || "2026-12-24T09:00:00Z"
         }));
       }
-      let q = sb.from("courses").select("id,stage,title,description,cover_url,price,old_price,is_featured,is_published,sort,lessons(count)");
+      let q = sb.from("courses").select("*, lessons(count)");
       if (!DB.isAdmin()) q = q.eq("is_published", true);
       if (opts.stage) q = q.eq("stage", opts.stage);
       if (opts.featured) q = q.eq("is_featured", true);
       const { data, error } = await q.order("sort", { ascending: true });
       if (error) throw error;
-      return (data || []).map(c => Object.assign({}, c, {
+      const rows = (data || []).map(c => Object.assign({}, c, {
         lesson_count: c.lessons && c.lessons[0] ? Number(c.lessons[0].count) : 0
       }));
+      return DB.filterByScope(rows);
     },
 
     async getCourse(id) {
@@ -313,15 +704,21 @@
         const l = d.lessons.find(x => x.id === id);
         if (!l) return null;
         const course = d.courses.find(c => c.id === l.course_id);
-        return Object.assign(withMedia(l, uid), { courses: course });
+        const items = (d.lesson_items || []).filter(i => i.lesson_id === l.id)
+          .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+        return Object.assign(withMedia(l, uid), { courses: course, lesson_items: items });
       }
       const { data, error } = await sb.from("lessons")
-        .select("id,course_id,title,description,duration_minutes,is_free,sort,courses(id,title,stage,price)")
+        .select("id,course_id,title,description,duration_minutes,is_free,sort,price,sell_alone,courses(id,title,stage,price)")
         .eq("id", id).maybeSingle();
       if (error) throw error;
       if (!data) return data;
       const mediaMap = await mediaFor([data.id]);
-      return Object.assign({}, data, { lesson_media: mediaMap[data.id] ? [mediaMap[data.id]] : [] });
+      const itemsMap = await itemsFor([data.id]);
+      return Object.assign({}, data, {
+        lesson_media: mediaMap[data.id] ? [mediaMap[data.id]] : [],
+        lesson_items: itemsMap[data.id] || []
+      });
     },
 
     /* ---------- الاشتراكات ---------- */
@@ -333,7 +730,7 @@
           .map(s => Object.assign({}, s, { courses: d.courses.find(c => c.id === s.course_id) }));
       }
       const { data, error } = await sb.from("subscriptions")
-        .select("id,course_id,status,amount,source,started_at,expires_at,activated_at,note,payment_ref,courses(id,title,stage,price)")
+        .select("id,course_id,status,amount,source,started_at,expires_at,activated_at,note,payment_ref,sender_phone,receipt_path,courses(id,title,stage,price)")
         .eq("student_id", profile.id);
       if (error) throw error;
       subsCache = data || [];
@@ -341,7 +738,7 @@
     },
 
     /* الطالب يبعت طلب اشتراك من الفورم */
-    async requestSub({ course_id, payment_ref, note }) {
+    async requestSub({ course_id, sender_phone, receipt_path, note }) {
       if (!profile) throw new Error("سجّل دخول الأول");
       if (!LIVE) {
         const d = demoLoad();
@@ -352,15 +749,18 @@
           d.subscriptions.push(s);
         }
         s.status = "pending";
-        s.payment_ref = payment_ref || "";
+        s.sender_phone = sender_phone || "";
+        if (receipt_path) s.receipt_path = receipt_path;
         s.note = note || "";
         demoSave(d);
         return s;
       }
-      const { data, error } = await sb.from("subscriptions").upsert({
+      const payload = {
         student_id: profile.id, course_id, status: "pending",
-        payment_ref: payment_ref || null, note: note || null
-      }, { onConflict: "student_id,course_id" }).select().maybeSingle();
+        sender_phone: sender_phone || null, note: note || null
+      };
+      if (receipt_path) payload.receipt_path = receipt_path;
+      const { data, error } = await sb.from("subscriptions").upsert(payload, { onConflict: "student_id,course_id" }).select().maybeSingle();
       if (error) throw error;
       return data;
     },
@@ -425,6 +825,26 @@
       return (subs || []).filter(s => s.status === "active" && (!s.expires_at || new Date(s.expires_at) > now));
     },
 
+    /* الطالب يرفع صورة تحويله — باكِت خاص، فولدر باسم معرّفه */
+    async uploadReceipt(file) {
+      if (!file) return null;
+      if (!/^image\//.test(file.type)) throw new Error("الملف ده مش صورة");
+      if (file.size > 8 * 1024 * 1024) throw new Error("الصورة أكبر من ٨ ميجا — جرب صورة أصغر");
+      const dataUrl = await shrinkImage(file, 1400, 0.8);
+      if (!LIVE) {
+        if (dataUrl.length > 1.7e6) throw new Error("الصورة كبيرة — جرب صورة أصغر");
+        return dataUrl;
+      }
+      const uid = (profile && profile.id) || "anon";
+      const mime = dataUrlMime(dataUrl);
+      const path = uid + "/" + Date.now() + "." + extForMime(mime);
+      const { error } = await sb.storage.from("receipts").upload(path, await dataUrlToBlob(dataUrl), {
+        cacheControl: "3600", upsert: false, contentType: mime
+      });
+      if (error) throw error;
+      return path;
+    },
+
     /* ---------- محتوى الموقع ---------- */
     async content() {
       if (!LIVE) {
@@ -448,7 +868,7 @@
           }));
         }
         const { data, error } = await sb.from("profiles")
-          .select("id,full_name,phone,email,role,created_at,subscriptions(id,course_id,status,amount,source,activated_at,note,payment_ref,expires_at,courses(id,title))")
+          .select("id,full_name,phone,email,role,created_at,subscriptions(id,course_id,status,amount,source,activated_at,note,payment_ref,sender_phone,receipt_path,started_at,expires_at,courses(id,title))")
           .order("created_at", { ascending: false });
         if (error) throw error;
         return data || [];
@@ -502,6 +922,80 @@
         if (error) throw error;
       },
 
+      /* ---------- أكواد الطلاب ---------- */
+      async studentCodes() {
+        if (!LIVE) {
+          const d = demoLoad();
+          return (d.student_codes || []).map(k => {
+            const devs = (d.code_devices || []).filter(x => x.code_id === k.id);
+            return Object.assign({}, k, {
+              profiles: d.profiles.find(p => p.id === k.student_id) || null,
+              devices: devs, device_count: devs.length
+            });
+          }).sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+        }
+        const { data, error } = await sb.from("student_codes")
+          .select("id,code,scope,note,status,student_id,max_devices,created_at,used_at,approved_at,revoked_at,profiles(full_name,phone,email),code_devices(device_id,label,first_seen,last_seen)")
+          .order("created_at", { ascending: false });
+        if (error) throw error;
+        return (data || []).map(k => Object.assign({}, k, { device_count: (k.code_devices || []).length }));
+      },
+
+      async genStudentCodes(scope, count, note, maxDevices) {
+        if (!LIVE) {
+          const d = demoLoad();
+          d.student_codes = d.student_codes || [];
+          const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+          const part = n => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+          const out = [];
+          const n = Math.max(1, Math.min(200, Number(count) || 1));
+          for (let i = 0; i < n; i++) {
+            let code;
+            do { code = "SB-" + part(4) + "-" + part(4); } while (d.student_codes.some(x => x.code === code));
+            d.student_codes.push({ id: "sc" + Date.now() + i, code, scope, note: note || "",
+              status: "unused", student_id: null, max_devices: Number(maxDevices) || 1,
+              created_at: new Date().toISOString(), used_at: null, approved_at: null });
+            out.push(code);
+          }
+          demoSave(d);
+          return out;
+        }
+        const { data, error } = await sb.rpc("admin_generate_student_codes",
+          { p_scope: scope, p_count: Number(count) || 1, p_note: note || null, p_max_devices: Number(maxDevices) || 1 });
+        if (error) throw error;
+        return (data && data.codes) || [];
+      },
+
+      async setStudentCodeStatus(id, status) {
+        if (!LIVE) {
+          const d = demoLoad();
+          const k = (d.student_codes || []).find(x => x.id === id);
+          if (!k) throw new Error("الكود مش موجود");
+          if (status === "active" && !k.student_id) throw new Error("الكود لسه محدش دخّله");
+          k.status = status;
+          if (status === "active") {
+            k.approved_at = new Date().toISOString(); k.revoked_at = null;
+            const scope = k.scope;
+            d.courses.filter(c => c.is_published && inScope(c, scope)).forEach(c => {
+              const ex = d.subscriptions.find(s => s.student_id === k.student_id && s.course_id === c.id);
+              if (ex) { if (ex.status !== "active") { ex.status = "active"; ex.activated_at = new Date().toISOString(); } }
+              else d.subscriptions.push({ id: "s" + Date.now() + c.id, student_id: k.student_id, course_id: c.id,
+                status: "active", amount: 0, source: "code", note: "كود طالب: " + k.code,
+                started_at: new Date().toISOString(), activated_at: new Date().toISOString(), expires_at: null });
+            });
+          }
+          if (status === "revoked") {
+            k.revoked_at = new Date().toISOString();
+            d.subscriptions = d.subscriptions.filter(s => !(s.student_id === k.student_id && s.source === "code"));
+          }
+          demoSave(d);
+          return { ok: true, status };
+        }
+        const { data, error } = await sb.rpc("admin_set_student_code_status", { p_id: id, p_status: status });
+        if (error) throw error;
+        return data;
+      },
+
       async saveCourse(c) {
         if (!LIVE) {
           const d = demoLoad();
@@ -510,7 +1004,7 @@
           demoSave(d); return c;
         }
         const payload = {
-          stage: c.stage, title: c.title, description: c.description, cover_url: c.cover_url || null,
+          stage: c.stage, grade: c.grade || null, title: c.title, description: c.description, cover_url: c.cover_url || null,
           price: Number(c.price) || 0, old_price: Number(c.old_price) || 0,
           is_featured: !!c.is_featured, is_published: !!c.is_published
         };
@@ -533,12 +1027,14 @@
           const d = demoLoad();
           if (l.id) {
             const old = d.lessons.find(x => x.id === l.id);
-            Object.assign(old, { title: l.title, description: l.description, duration_minutes: l.duration_minutes, is_free: l.is_free, sort: l.sort });
+            Object.assign(old, { title: l.title, description: l.description, duration_minutes: l.duration_minutes, is_free: l.is_free, sort: l.sort,
+              price: Number(l.price) || 0, sell_alone: !!l.sell_alone });
             old.lesson_media = [{ youtube_url: l.youtube_url, pdf_url: l.pdf_url }];
           } else {
             d.lessons.push({
               id: "l" + Date.now(), course_id: l.course_id, title: l.title, description: l.description,
               duration_minutes: l.duration_minutes, is_free: l.is_free,
+              price: Number(l.price) || 0, sell_alone: !!l.sell_alone,
               sort: d.lessons.filter(x => x.course_id === l.course_id).length + 1,
               lesson_media: [{ youtube_url: l.youtube_url, pdf_url: l.pdf_url }]
             });
@@ -548,6 +1044,7 @@
         const payload = {
           course_id: l.course_id, title: l.title, description: l.description || null,
           duration_minutes: Number(l.duration_minutes) || 0, is_free: !!l.is_free,
+          price: Number(l.price) || 0, sell_alone: !!l.sell_alone,
           sort: Number(l.sort) || 1
         };
         let lessonId = l.id;
@@ -612,16 +1109,107 @@
           return dataUrl;
         }
 
-        const ext = isSvg ? "svg" : "jpg";
+        /* النوع والامتداد من الصورة نفسها — مش jpg ثابت،
+           عشان اللوجو الشفاف مايتخزّنش JPG بخلفية سودا. */
+        const mime = isSvg ? "image/svg+xml" : dataUrlMime(dataUrl);
+        const ext = extForMime(mime);
         const path = `site/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
         const body = isSvg ? file : await dataUrlToBlob(dataUrl);
         const { error } = await sb.storage.from("media").upload(path, body, {
           cacheControl: "31536000", upsert: false,
-          contentType: isSvg ? "image/svg+xml" : "image/jpeg"
+          contentType: mime
         });
         if (error) throw error;
         const { data } = sb.storage.from("media").getPublicUrl(path);
         return data.publicUrl;
+      },
+
+      /* رفع أي ملف (PDF/صورة/غيره) لباكِت media — للأدمن بس */
+      async uploadFile(file, folder) {
+        if (!file) throw new Error("اختار ملف الأول");
+        if (file.size > 20 * 1024 * 1024) throw new Error("الملف أكبر من ٢٠ ميجا");
+        if (!LIVE) {
+          const dataUrl = await fileToDataUrl(file);
+          if (dataUrl.length > 1.7e6) throw new Error("الملف كبير على وضع المعاينة — جرب ملف أصغر");
+          return dataUrl;
+        }
+        const ext = (String(file.name || "").split(".").pop() || "bin").toLowerCase().slice(0, 5);
+        const path = (folder || "files") + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+        const { error } = await sb.storage.from("media").upload(path, file, {
+          cacheControl: "31536000", upsert: false,
+          contentType: file.type || "application/octet-stream"
+        });
+        if (error) throw error;
+        const { data } = sb.storage.from("media").getPublicUrl(path);
+        return data.publicUrl;
+      },
+
+      /* ---------- عناصر الدرس (٤ أقسام) ---------- */
+      async itemsOfLesson(lessonId) {
+        if (!lessonId) return [];
+        if (!LIVE) {
+          const d = demoLoad();
+          return (d.lesson_items || []).filter(i => i.lesson_id === lessonId)
+            .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+        }
+        const { data, error } = await sb.from("lesson_items")
+          .select("*")
+          .eq("lesson_id", lessonId).order("sort_order", { ascending: true });
+        if (error) throw error;
+        return data || [];
+      },
+
+      async saveItem(item) {
+        const payload = {
+          lesson_id: item.lesson_id, section: item.section, title: item.title,
+          kind: item.kind, url: item.url, sort_order: Number(item.sort_order) || 1
+        };
+        if (item.questions !== undefined) payload.questions = item.questions;
+        if (!LIVE) {
+          const d = demoLoad();
+          d.lesson_items = d.lesson_items || [];
+          if (item.id) {
+            const old = d.lesson_items.find(x => x.id === item.id);
+            if (old) Object.assign(old, payload); else d.lesson_items.push(Object.assign({ id: item.id }, payload));
+          } else {
+            d.lesson_items.push(Object.assign({ id: "li" + Date.now() }, payload));
+          }
+          demoSave(d);
+          return;
+        }
+        const send = async () => (item.id
+          ? await sb.from("lesson_items").update(payload).eq("id", item.id)
+          : await sb.from("lesson_items").insert(payload));
+        let { error } = await send();
+        /* لو العمود questions لسه مش موجود: نحفظ باقي العنصر وننبّه */
+        if (error && /questions/i.test(error.message || "")) {
+          const retry = Object.assign({}, payload);
+          delete retry.questions;
+          ({ error } = await (item.id
+            ? sb.from("lesson_items").update(retry).eq("id", item.id)
+            : sb.from("lesson_items").insert(retry)));
+          if (!error) throw new Error("اتحفظ العنصر، بس الأسئلة محتاجة تشغيل sql/schema.sql مرة عشان عمود questions يتضاف.");
+        }
+        if (error) throw error;
+      },
+
+      async deleteItem(id) {
+        if (!LIVE) {
+          const d = demoLoad();
+          d.lesson_items = (d.lesson_items || []).filter(x => x.id !== id);
+          demoSave(d); return;
+        }
+        const { error } = await sb.from("lesson_items").delete().eq("id", id);
+        if (error) throw error;
+      },
+
+      /* ---------- صورة التحويل ---------- */
+      async receiptUrl(path) {
+        if (!path) return null;
+        if (!LIVE) return path;
+        const { data, error } = await sb.storage.from("receipts").createSignedUrl(path, 3600);
+        if (error) throw error;
+        return data && data.signedUrl;
       },
 
       /* ---------- أكواد السنتر ---------- */
@@ -694,6 +1282,439 @@
         location.href = "index.html";
       }
     }
+  };
+
+  /* =====================================================================
+     باقات الترم — منتج منفصل: باقة فيها كورسات الترم كلها بالترتيب
+     ===================================================================== */
+  DB.listBundles = async function (opts) {
+    opts = opts || {};
+    if (!LIVE) {
+      let list = (demoLoad().bundles || []).filter(b => b.active || DB.isAdmin());
+      if (opts.grade) list = list.filter(b => b.grade === opts.grade);
+      if (opts.stage) list = list.filter(b => b.stage === opts.stage);
+      if (opts.kind) list = list.filter(b => (b.kind || "term") === opts.kind);
+      const d = demoLoad();
+      return list.sort((a, b) => (a.sort || 100) - (b.sort || 100)).map(b => Object.assign({}, b, {
+        course_count: (b.course_ids || []).filter(id => d.courses.some(c => c.id === id)).length
+      }));
+    }
+    let q = sb.from("bundles").select("*");
+    if (!DB.isAdmin()) q = q.eq("active", true);
+    if (opts.grade) q = q.eq("grade", opts.grade);
+    if (opts.stage) q = q.eq("stage", opts.stage);
+    if (opts.kind) q = q.eq("kind", opts.kind);
+    const { data, error } = await q.order("sort", { ascending: true });
+    if (error) throw error;
+    return (data || []).map(b => Object.assign({}, b, { course_count: (b.course_ids || []).length }));
+  };
+
+  DB.getBundle = async function (id) {
+    if (!LIVE) {
+      const d = demoLoad();
+      const b = (d.bundles || []).find(x => x.id === id);
+      if (!b) return null;
+      return Object.assign({}, b, {
+        courses: (b.course_ids || []).map(cid => d.courses.find(c => c.id === cid)).filter(Boolean)
+      });
+    }
+    const { data, error } = await sb.from("bundles").select("*").eq("id", id).maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    let courses = [];
+    if ((data.course_ids || []).length) {
+      const { data: cs } = await sb.from("courses").select("id,title,stage,grade,price,old_price,description,cover_url")
+        .in("id", data.course_ids);
+      const map = {};
+      (cs || []).forEach(c => { map[c.id] = c; });
+      courses = data.course_ids.map(cid => map[cid]).filter(Boolean);
+    }
+    return Object.assign({}, data, { courses });
+  };
+
+  /* اشتراكي في الباقات */
+  DB.myBundles = async function () {
+    if (!profile) return [];
+    if (!LIVE) {
+      const d = demoLoad();
+      return (d.bundle_access || [])
+        .filter(a => a.student_id === profile.id)
+        .map(a => Object.assign({}, a, { bundle: (d.bundles || []).find(b => b.id === a.bundle_id) }));
+    }
+    const { data, error } = await sb.from("bundle_access")
+      .select("id,status,amount,activated_at,expires_at,bundle_id,sender_phone,bundles(*)")
+      .eq("student_id", profile.id);
+    if (error) throw error;
+    return (data || []).map(a => Object.assign({}, a, { bundle: a.bundles }));
+  };
+
+  /* ---------- باقة الحصة: درس واحد بيتباع لوحده ---------- */
+  DB.myLessonAccess = async function () {
+    if (!profile) return [];
+    if (!LIVE) {
+      const d = demoLoad();
+      return (d.lesson_access || []).filter(a => a.student_id === profile.id);
+    }
+    const { data, error } = await sb.from("lesson_access")
+      .select("id,status,lesson_id,amount,activated_at,expires_at,lessons(id,title,course_id)")
+      .eq("student_id", profile.id);
+    if (error) throw error;
+    return data || [];
+  };
+
+  DB.hasLessonAccess = async function (lessonId) {
+    if (DB.isAdmin()) return true;
+    if (!profile) return false;
+    if (!LIVE) {
+      const d = demoLoad();
+      return (d.lesson_access || []).some(a => a.student_id === profile.id && a.lesson_id === lessonId &&
+        a.status === "active" && (!a.expires_at || new Date(a.expires_at) > new Date()));
+    }
+    const { data, error } = await sb.rpc("has_lesson_access", { p_lesson: lessonId });
+    if (error) return false;
+    return data === true;
+  };
+
+  /* الدروس اللي بتتباع لوحدها (باقة الحصة) */
+  DB.lessonProducts = async function () {
+    if (!LIVE) {
+      const d = demoLoad();
+      return d.lessons.filter(l => l.sell_alone).map(l => Object.assign({}, l, {
+        course: d.courses.find(c => c.id === l.course_id)
+      }));
+    }
+    const { data, error } = await sb.from("lessons")
+      .select("id,title,description,duration_minutes,price,course_id,courses(id,title,grade,stage)")
+      .eq("sell_alone", true).order("sort", { ascending: true });
+    if (error) throw error;
+    return (data || []).map(l => Object.assign({}, l, { course: l.courses }));
+  };
+
+  DB.requestLesson = async function ({ lesson_id, sender_phone, receipt_path, note }) {
+    if (!profile) throw new Error("سجّل دخول الأول");
+    if (!LIVE) {
+      const d = demoLoad();
+      d.lesson_access = d.lesson_access || [];
+      let a = d.lesson_access.find(x => x.student_id === profile.id && x.lesson_id === lesson_id);
+      if (a && a.status === "active") throw new Error("الدرس مفعّل بالفعل");
+      if (!a) {
+        a = { id: "la" + Date.now(), student_id: profile.id, lesson_id, amount: 0, status: "pending",
+              started_at: new Date().toISOString() };
+        d.lesson_access.push(a);
+      }
+      a.status = "pending"; a.sender_phone = sender_phone || ""; a.note = note || "";
+      if (receipt_path) a.receipt_path = receipt_path;
+      demoSave(d); return a;
+    }
+    const payload = { student_id: profile.id, lesson_id, status: "pending",
+                      sender_phone: sender_phone || null, note: note || null };
+    if (receipt_path) payload.receipt_path = receipt_path;
+    const { data, error } = await sb.from("lesson_access")
+      .upsert(payload, { onConflict: "student_id,lesson_id" }).select().maybeSingle();
+    if (error) throw error;
+    return data;
+  };
+
+  DB.admin.lessonRequests = async function () {
+    if (!LIVE) {
+      const d = demoLoad();
+      return (d.lesson_access || []).map(a => Object.assign({}, a, {
+        student: d.profiles.find(p => p.id === a.student_id),
+        lesson: d.lessons.find(l => l.id === a.lesson_id)
+      }));
+    }
+    const { data, error } = await sb.from("lesson_access")
+      .select("*, profiles(id,full_name,phone), lessons(id,title,price)")
+      .order("started_at", { ascending: false });
+    if (error) throw error;
+    return (data || []).map(a => Object.assign({}, a, { student: a.profiles, lesson: a.lessons }));
+  };
+
+  DB.admin.setLessonAccess = async function (id, status) {
+    if (!LIVE) {
+      const d = demoLoad();
+      const a = (d.lesson_access || []).find(x => x.id === id);
+      if (a) { a.status = status; if (status === "active") a.activated_at = new Date().toISOString(); }
+      demoSave(d); return true;
+    }
+    const { data, error } = await sb.rpc("admin_set_lesson_access", { p_id: id, p_status: status });
+    if (error) throw error;
+    return data;
+  };
+
+  /* المسار: كل كورس وحالته */
+  DB.bundlePath = async function (bundleId) {
+    if (!profile) return { ok: false, error: "login" };
+    if (!LIVE) {
+      const d = demoLoad();
+      const b = (d.bundles || []).find(x => x.id === bundleId);
+      if (!b) return { ok: false, error: "not_found" };
+      const acc = (d.bundle_access || []).find(a => a.student_id === profile.id && a.bundle_id === bundleId);
+      const pr = (d.student_progress || []).filter(x => x.student_id === profile.id);
+      return { ok: true, owned: !!(acc && acc.status === "active"), access: acc || null,
+               bundle: b, rows: pathRows(b, profile.id, pr) };
+    }
+    const { data, error } = await sb.rpc("my_bundle_path", { p_bundle: bundleId });
+    if (error) throw error;
+    return data || { ok: false, error: "not_found" };
+  };
+
+  /* حالة كورس جوه باقة (لو مش في باقة → null) */
+  DB.bundleGate = async function (courseId) {
+    if (!profile || DB.isAdmin()) return null;
+    const rows = await DB.myBundles();
+    for (const a of rows) {
+      if (a.status !== "active" || !a.bundle) continue;
+      if ((a.bundle.course_ids || []).indexOf(courseId) < 0) continue;
+      const p = await DB.bundlePath(a.bundle_id);
+      if (!p || p.ok !== true) return null;
+      const row = (p.rows || []).find(r => r.course_id === courseId);
+      return { bundle: p.bundle, access: a, row, rows: p.rows };
+    }
+    return null;
+  };
+
+  /* طلب باقة (فودافون كاش — نفس مسار التحويل) */
+  DB.requestBundle = async function ({ bundle_id, sender_phone, receipt_path, note }) {
+    if (!profile) throw new Error("سجّل دخول الأول");
+    if (!LIVE) {
+      const d = demoLoad();
+      d.bundle_access = d.bundle_access || [];
+      let a = d.bundle_access.find(x => x.student_id === profile.id && x.bundle_id === bundle_id);
+      if (a && a.status === "active") throw new Error("الباقة مفعّلة بالفعل");
+      if (!a) {
+        a = { id: "ba" + Date.now(), student_id: profile.id, bundle_id, amount: 0, status: "pending",
+              started_at: new Date().toISOString() };
+        d.bundle_access.push(a);
+      }
+      a.status = "pending"; a.sender_phone = sender_phone || ""; a.note = note || "";
+      if (receipt_path) a.receipt_path = receipt_path;
+      demoSave(d);
+      return a;
+    }
+    const payload = { student_id: profile.id, bundle_id, status: "pending",
+                      sender_phone: sender_phone || null, note: note || null };
+    if (receipt_path) payload.receipt_path = receipt_path;
+    const { data, error } = await sb.from("bundle_access")
+      .upsert(payload, { onConflict: "student_id,bundle_id" }).select().maybeSingle();
+    if (error) throw error;
+    return data;
+  };
+
+  /* ---------- أدمن: الباقات ---------- */
+  DB.admin.bundles = async function () {
+    if (!LIVE) {
+      const d = demoLoad();
+      return (d.bundles || []).map(b => Object.assign({}, b, {
+        courses: (b.course_ids || []).map(id => d.courses.find(c => c.id === id)).filter(Boolean)
+      }));
+    }
+    const { data, error } = await sb.from("bundles").select("*").order("sort", { ascending: true });
+    if (error) throw error;
+    return data || [];
+  };
+
+  /* ---------- المستخدمين وصلاحيات الأدمن ---------- */
+  DB.admin.users = async function (q) {
+    if (!LIVE) {
+      const d = demoLoad();
+      const t = String(q || "").trim();
+      return d.profiles.filter(p => !t ||
+        String(p.full_name || "").includes(t) ||
+        String(p.email || "").includes(t) ||
+        String(p.phone || "").includes(t));
+    }
+    const { data, error } = await sb.rpc("admin_users", { q: q || "" });
+    if (error) throw error;
+    return data || [];
+  };
+
+  DB.admin.setScopes = async function (userId, scopes) {
+    if (!LIVE) {
+      const d = demoLoad();
+      const p = d.profiles.find(x => x.id === userId);
+      if (p) { p.role = (scopes && scopes.length) ? "admin" : "student"; p.admin_scopes = scopes || []; }
+      demoSave(d);
+      return true;
+    }
+    const { error } = await sb.rpc("admin_set_scopes", { p_user: userId, p_scopes: scopes || [] });
+    if (error) throw error;
+    return true;
+  };
+
+  /* ---------- شات الدعم ---------- */
+  DB.support = {
+    async mine() {
+      if (!profile) return null;
+      if (!LIVE) {
+        const d = demoLoad();
+        d.support_threads = d.support_threads || [];
+        d.support_messages = d.support_messages || [];
+        const t = d.support_threads.filter(x => x.student_id === profile.id)
+          .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
+        if (!t) return null;
+        return Object.assign({}, t, { messages: d.support_messages.filter(m => m.thread_id === t.id) });
+      }
+      const { data: t, error } = await sb.from("support_threads").select("*")
+        .eq("student_id", profile.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (error) throw error;
+      if (!t) return null;
+      const { data: msgs } = await sb.from("support_messages").select("*")
+        .eq("thread_id", t.id).order("created_at", { ascending: true });
+      return Object.assign({}, t, { messages: msgs || [] });
+    },
+
+    async start(info) {
+      if (!profile) throw new Error("سجّل دخول الأول");
+      const first = String(info.message || info.problem || "").trim();
+      if (!LIVE) {
+        const d = demoLoad();
+        d.support_threads = d.support_threads || [];
+        d.support_messages = d.support_messages || [];
+        const t = { id: "st" + Date.now(), student_id: profile.id, name: info.name || profile.full_name,
+          phone: info.phone || profile.phone, problem: info.problem || "", status: "open",
+          admin_unread: 1, student_unread: 0, created_at: new Date().toISOString(), last_at: new Date().toISOString() };
+        d.support_threads.push(t);
+        d.support_messages.push({ id: "sm" + Date.now(), thread_id: t.id, from_admin: false, body: first, created_at: new Date().toISOString() });
+        demoSave(d);
+        return t.id;
+      }
+      const { data: t, error } = await sb.from("support_threads").insert({
+        student_id: profile.id, name: info.name || profile.full_name, phone: info.phone || profile.phone,
+        problem: info.problem || "", admin_unread: 1
+      }).select("id").single();
+      if (error) throw error;
+      const { error: e2 } = await sb.from("support_messages").insert({ thread_id: t.id, from_admin: false, body: first });
+      if (e2) throw e2;
+      return t.id;
+    },
+
+    async send(threadId, body, fromAdmin) {
+      const text = String(body || "").trim();
+      if (!text) return;
+      if (!LIVE) {
+        const d = demoLoad();
+        d.support_messages = d.support_messages || [];
+        d.support_messages.push({ id: "sm" + Date.now() + Math.random(), thread_id: threadId, from_admin: !!fromAdmin, body: text, created_at: new Date().toISOString() });
+        const t = (d.support_threads || []).find(x => x.id === threadId);
+        if (t) { t.last_at = new Date().toISOString(); if (fromAdmin) t.student_unread = (t.student_unread || 0) + 1; else t.admin_unread = (t.admin_unread || 0) + 1; }
+        demoSave(d);
+        return true;
+      }
+      const { error } = await sb.from("support_messages").insert({ thread_id: threadId, from_admin: !!fromAdmin, body: text });
+      if (error) throw error;
+      return true;
+    },
+
+    async list() {
+      if (!LIVE) {
+        const d = demoLoad();
+        d.support_threads = d.support_threads || [];
+        d.support_messages = d.support_messages || [];
+        return d.support_threads.slice().sort((a, b) => String(b.last_at).localeCompare(String(a.last_at)))
+          .map(t => Object.assign({}, t, { messages: d.support_messages.filter(m => m.thread_id === t.id) }));
+      }
+      const { data, error } = await sb.from("support_threads").select("*").order("last_at", { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+
+    async thread(id) {
+      if (!LIVE) {
+        const d = demoLoad();
+        const t = (d.support_threads || []).find(x => x.id === id);
+        return t ? Object.assign({}, t, { messages: (d.support_messages || []).filter(m => m.thread_id === id) }) : null;
+      }
+      const { data: t } = await sb.from("support_threads").select("*").eq("id", id).maybeSingle();
+      if (!t) return null;
+      const { data: msgs } = await sb.from("support_messages").select("*").eq("thread_id", id).order("created_at", { ascending: true });
+      return Object.assign({}, t, { messages: msgs || [] });
+    },
+
+    async setStatus(id, status) {
+      if (!LIVE) { const d = demoLoad(); const t = (d.support_threads || []).find(x => x.id === id); if (t) t.status = status; demoSave(d); return true; }
+      const { error } = await sb.from("support_threads").update({ status }).eq("id", id);
+      if (error) throw error; return true;
+    },
+
+    async markRead(id, side) {
+      const patch = side === "admin" ? { admin_unread: 0 } : { student_unread: 0 };
+      if (!LIVE) { const d = demoLoad(); const t = (d.support_threads || []).find(x => x.id === id); if (t) Object.assign(t, patch); demoSave(d); return true; }
+      const { error } = await sb.from("support_threads").update(patch).eq("id", id);
+      if (error) throw error; return true;
+    }
+  };
+
+  DB.admin.saveBundle = async function (b) {
+    if (!LIVE) {
+      const d = demoLoad();
+      d.bundles = d.bundles || [];
+      if (b.id) {
+        const i = d.bundles.findIndex(x => x.id === b.id);
+        d.bundles[i] = Object.assign({}, d.bundles[i], b);
+      } else {
+        d.bundles.push(Object.assign({ id: "b" + Date.now(), created_at: new Date().toISOString() }, b));
+      }
+      demoSave(d); return true;
+    }
+    const payload = {
+      kind: b.kind || "term", title: b.title, stage: b.stage || null, grade: b.grade || null,
+      term: b.term || null, month: b.month || null,
+      description: b.description || null, price: Number(b.price) || 0, old_price: Number(b.old_price) || 0,
+      course_ids: b.course_ids || [], active: b.active !== false, sort: Number(b.sort) || 100
+    };
+    if (b.cover_url !== undefined) payload.cover_url = b.cover_url || null;
+    if (b.starts_at !== undefined) payload.starts_at = b.starts_at || null;
+    if (b.ends_at !== undefined) payload.ends_at = b.ends_at || null;
+    if (b.id) {
+      const { error } = await sb.from("bundles").update(payload).eq("id", b.id);
+      if (error) throw error;
+    } else {
+      const { error } = await sb.from("bundles").insert(payload);
+      if (error) throw error;
+    }
+    return true;
+  };
+
+  DB.admin.deleteBundle = async function (id) {
+    if (!LIVE) {
+      const d = demoLoad();
+      d.bundles = (d.bundles || []).filter(b => b.id !== id);
+      demoSave(d); return;
+    }
+    const { error } = await sb.from("bundles").delete().eq("id", id);
+    if (error) throw error;
+  };
+
+  DB.admin.bundleRequests = async function () {
+    if (!LIVE) {
+      const d = demoLoad();
+      return (d.bundle_access || []).map(a => Object.assign({}, a, {
+        student: d.profiles.find(p => p.id === a.student_id),
+        bundle: (d.bundles || []).find(b => b.id === a.bundle_id)
+      }));
+    }
+    const { data, error } = await sb.from("bundle_access")
+      .select("*, profiles(id,full_name,phone,email), bundles(id,title,price,grade,term)")
+      .order("started_at", { ascending: false });
+    if (error) throw error;
+    return (data || []).map(a => Object.assign({}, a, { student: a.profiles, bundle: a.bundles }));
+  };
+
+  DB.admin.setBundleAccess = async function (id, status) {
+    if (!LIVE) {
+      const d = demoLoad();
+      const a = (d.bundle_access || []).find(x => x.id === id);
+      if (a) {
+        a.status = status;
+        if (status === "active") { a.activated_at = new Date().toISOString();
+          a.expires_at = a.expires_at || new Date(Date.now() + 180 * 864e5).toISOString(); }
+      }
+      demoSave(d); return true;
+    }
+    const { data, error } = await sb.rpc("admin_set_bundle_access", { p_id: id, p_status: status });
+    if (error) throw error;
+    return data;
   };
 
   window.DB = DB;

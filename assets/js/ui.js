@@ -36,10 +36,12 @@
     cap: '<path d="m3 9 9-4 9 4-9 4-9-4Z"/><path d="M7 11v4c0 1.5 2.2 3 5 3s5-1.5 5-3v-4"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
     trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
     edit: '<path d="M4 20h4L20 8l-4-4L4 16v4Z"/><path d="m14 6 4 4"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
-    card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>'
+    card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',
+    quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.7.4-1.2 1-1.2 1.8v.3"/><path d="M12 17h.01"/>'
   };
 
   function icon(name, cls) {
@@ -56,6 +58,32 @@
     return el;
   }
 
+  /* ---------- روابط مقروءة (slug) للكورسات والباقات والحصص ---------- */
+  const AR_SLUG = {
+    "ا":"a","أ":"a","إ":"i","آ":"a","ب":"b","ت":"t","ث":"th","ج":"j","ح":"h","خ":"kh",
+    "د":"d","ذ":"dh","ر":"r","ز":"z","س":"s","ش":"sh","ص":"s","ض":"d","ط":"t","ظ":"z",
+    "ع":"a","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","ة":"h",
+    "و":"w","ؤ":"w","ي":"y","ئ":"y","ى":"a","ء":"","ﻻ":"la","لا":"la",
+    "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9"
+  };
+  /* اسم عربي → سلَج لاتيني مقروء: الدراسات الاجتماعية → aldrasat-alajtmaayh */
+  function slugify(str) {
+    return String(str || "")
+      .replace(/[\u064B-\u0652\u0640]/g, "")          /* تشكيل وتطويل */
+      .split("").map(ch => (AR_SLUG[ch] != null ? AR_SLUG[ch] : ch)).join("")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 70) || "item";
+  }
+  /* مسار الصفحة الثابتة للعنصر: c/<slug> للكورس، b/<slug> للباقة، l/<slug> للحصة */
+  function slugPath(kind, item) {
+    if (!item) return "";
+    const slug = item.slug || slugify(item.title || item.name || "");
+    const dir = kind === "bundle" ? "b" : kind === "lesson" ? "l" : "c";
+    return dir + "/" + slug;
+  }
+
   function seo(pageTitle, opts) {
     opts = opts || {};
     const C = window.SITE_CONFIG;
@@ -63,13 +91,27 @@
     const teacher = C.TEACHER_NAME || "";
     const site = C.SITE_NAME || "";
     const base = String(C.SITE_URL || "").replace(/\/+$/, "");
-    const path = location.pathname.replace(/index\.html$/, "").replace(/^\/+/, "");
-    const canonical = base ? base + "/" + path : "";
 
-    const fullTitle = pageTitle ? `${pageTitle} | ${site}` : site;
+    /* الرابط الأساسي (canonical) — بيعرف يتعامل مع مجلد GitHub Pages */
+    const relPath = location.pathname.replace(/index\.html$/, "");
+    let basePath = "";
+    try { basePath = base ? new URL(base).pathname.replace(/\/+$/, "") : ""; } catch (e) { basePath = ""; }
+    let rel = relPath;
+    if (basePath && rel.indexOf(basePath) === 0) rel = rel.slice(basePath.length) || "/";
+    if (opts.canonicalPath) rel = "/" + String(opts.canonicalPath).replace(/^\/+/, "");
+    const canonical = base ? base + (rel === "/" ? "/" : rel) : location.origin + rel;
+
+    const fullTitle = opts.fullTitle || (pageTitle ? `${pageTitle} | ${site}` : `${site} | دراسات اجتماعية وتاريخ`);
+
+    /* الوصف لازم يذكر الاسمين صريح: منصة الوالي + منصة مستر محمد صبحي + المادة */
     let desc = String(opts.description || C.SITE_DESCRIPTION || "").trim();
+    if (desc.indexOf("منصة الوالي") === -1 || desc.indexOf("منصة مستر محمد صبحي") === -1) {
+      desc += " — منصة الوالي (منصة مستر محمد صبحي)";
+    }
+    if (desc.indexOf("دراسات") === -1 || desc.indexOf("تاريخ") === -1) {
+      desc += " — دراسات اجتماعية وتاريخ للمرحلة الإعدادية والثانوية والابتدائي";
+    }
     if (brandName && desc.indexOf(brandName) === -1) desc += ` — ${brandName}`;
-    if (teacher && desc.indexOf(teacher) === -1) desc += ` — ${teacher}، ${C.TEACHER_TITLE}`;
     const image = base ? base + "/assets/img/og.png" : "assets/img/og.png";
 
     document.title = fullTitle;
@@ -77,7 +119,7 @@
     const meta = (attr, key, val) => ensureTag("meta", { [attr]: key, content: val });
     meta("name", "description", desc);
     meta("name", "author", `${teacher} — ${site}`);
-    meta("name", "keywords", `${brandName}, ${teacher}, منصة الوالي, ${C.TEACHER_TITLE}, دراسات اجتماعية, تاريخ, جغرافيا, كورسات اونلاين, ابتدائي, إعدادي, ثانوي`);
+    meta("name", "keywords", `منصة الوالي, منصة مستر محمد صبحي, ${brandName}, ${teacher}, ${C.TEACHER_TITLE}, دراسات اجتماعية, تاريخ, جغرافيا, كورسات اونلاين, ابتدائي, إعدادي, ثانوي`);
     const robotsEl = document.head.querySelector('meta[name="robots"]');
     const pageNoindex = robotsEl && /noindex/i.test(robotsEl.getAttribute("content") || "");
     meta("name", "robots", (opts.noindex || pageNoindex) ? "noindex,nofollow" : "index,follow");
@@ -89,79 +131,23 @@
     meta("property", "og:image", image);
     meta("property", "og:image:width", "1200");
     meta("property", "og:image:height", "630");
+    meta("property", "og:image:alt", site);
     meta("property", "og:locale", "ar_EG");
-    if (canonical) meta("property", "og:url", canonical);
+    meta("property", "og:url", canonical);
 
     meta("name", "twitter:card", "summary_large_image");
     meta("name", "twitter:title", fullTitle);
     meta("name", "twitter:description", desc);
     meta("name", "twitter:image", image);
 
-    if (canonical) ensureTag("link", { rel: "canonical", href: canonical });
-
-    /* JSON-LD */
-    const orgId = (base || "https://site.local") + "/#org";
-    const graph = [
-      {
-        "@type": "EducationalOrganization",
-        "@id": orgId,
-        name: site,
-        alternateName: [brandName, teacher].filter(Boolean),
-        description: C.SITE_DESCRIPTION || desc,
-        ...(base ? { url: base + "/", logo: base + "/assets/img/og.png" } : {}),
-        founder: { "@type": "Person", name: teacher, jobTitle: C.TEACHER_TITLE },
-        areaServed: "EG",
-        inLanguage: "ar"
-      },
-      {
-        "@type": "Person",
-        "@id": (base || "https://site.local") + "/#teacher",
-        name: teacher,
-        alternateName: brandName,
-        jobTitle: C.TEACHER_TITLE,
-        worksFor: { "@id": orgId },
-        knowsAbout: ["التاريخ", "الجغرافيا", "الدراسات الاجتماعية"]
-      },
-      {
-        "@type": "WebSite",
-        "@id": (base || "https://site.local") + "/#website",
-        name: site,
-        alternateName: brandName,
-        inLanguage: "ar",
-        publisher: { "@id": orgId },
-        ...(base ? { url: base + "/" } : {})
-      }
-    ];
-
-    if (opts.course && opts.course.title) {
-      const c = opts.course;
-      graph.push({
-        "@type": "Course",
-        name: c.title,
-        description: c.description || "",
-        inLanguage: "ar",
-        provider: { "@id": orgId },
-        ...(c.stage ? { educationalLevel: DB.stageName(c.stage) } : {}),
-        ...(Number(c.price) ? {
-          offers: {
-            "@type": "Offer",
-            price: String(c.price),
-            priceCurrency: "EGP",
-            availability: "https://schema.org/InStock",
-            category: "Paid"
-          }
-        } : {})
-      });
-    }
-
-    let ld = document.getElementById("ld-json");
-    if (!ld) { ld = document.createElement("script"); ld.type = "application/ld+json"; ld.id = "ld-json"; document.head.appendChild(ld); }
-    ld.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": graph });
-
-    return { title: fullTitle, description: desc, canonical };
+    const link = document.createElement("link");
+    link.rel = "canonical";
+    link.href = canonical;
+    const old = document.head.querySelector('link[rel="canonical"]');
+    if (old) old.remove();
+    document.head.appendChild(link);
   }
 
-  /* ---------- البراند (كله من config.js) ---------- */
   function brand(pageTitle, opts) {
     const C = window.SITE_CONFIG;
     seo(pageTitle, opts);
@@ -211,6 +197,7 @@
     { href: "index.html", key: "nav.home", label: "الرئيسية" },
     { href: "index.html#stages", key: "nav.stages", label: "الصفوف" },
     { href: "index.html#courses", key: "nav.courses", label: "الكورسات" },
+    { href: "bundles.html", key: "nav.bundles", label: "الباقات" },
     { href: "index.html#why", key: "nav.why", label: "ليه معانا؟" },
     { href: "index.html#contact", key: "nav.contact", label: "تواصل" }
   ];
@@ -276,6 +263,23 @@
   }
 
   /* ---------- الفوتر ---------- */
+  /* الاسم في آخر الفوتر: لينك أزرق بيفتح فيسبوك صاحب المنصة في تاب جديد.
+     اللينك بيتظبط من مكان واحد بس: مفتاح المحتوى footer.author_url
+     (لوحة التحكم → محتوى الموقع)، وأصله في assets/js/content.js.
+     نص السطر زي ما هو (footer.made) — بنستبدل الاسم اللي جواه باللينك بس. */
+  function madeLine() {
+    const raw = t("footer.made") || "";
+    const name = t("footer.author_name") || "";
+    const url = (t("footer.author_url") || "").trim();
+    if (!name) return esc(raw);
+    const inner = url
+      ? `<a class="author-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>`
+      : `<span class="author-name" data-todo="footer.author_url">${esc(name)}</span>`;
+    const i = raw.indexOf(name);
+    if (i > -1) return esc(raw.slice(0, i)) + inner + esc(raw.slice(i + name.length));
+    return (raw ? esc(raw) + " " : "") + inner;
+  }
+
   function footer() {
     const host = document.getElementById("site-footer");
     if (!host) return;
@@ -316,8 +320,8 @@
             </div>
           </div>
           <div class="copyright">
-            <span>© ${new Date().getFullYear()} ${esc(C.BRAND_NAME || C.SITE_NAME)} — <span data-edit="footer.rights">كل الحقوق محفوظة.</span></span>
-            <span data-edit="footer.made">صُنع بـ ☕ وذاكرة حلوة</span>
+            <span>© ${new Date().getFullYear()} ${esc(C.BRAND_NAME || C.SITE_NAME)} — <span data-edit="footer.rights">${esc(t("footer.rights") || "كل الحقوق محفوظة.")}</span></span>
+            <span data-edit="footer.made" data-edit-skip>${madeLine()}</span>
           </div>
         </div>
       </footer>`;
@@ -325,19 +329,51 @@
 
   /* ---------- غلاف الكورس ---------- */
   function cover(c) {
-    const badge = `<span class="stage-badge">${DB.stageName(c.stage)}</span>`;
-    if (c.cover_url) return badge + `<img src="${esc(c.cover_url)}" alt="" loading="lazy">`;
-    /* غلاف بديل لما مفيش صورة: تدرّج من الباليت + اسم الكورس + الشعار */
+    /* الغلاف: صورة الكورس بس. لو مفيش صورة: لون صافي واحد + الشعار — من غير أي نص */
+    if (c.cover_url) return `<img src="${esc(c.cover_url)}" alt="" loading="lazy">`;
     const logo = contentMap["image.logo"];
     const seed = String(c.id || c.title || "").split("").reduce((a, ch) => a + ch.charCodeAt(0), 0);
     const v = seed % 4;
     const mark = logo
       ? `<img class="cover-logo" src="${esc(logo)}" alt="" loading="lazy">`
       : `<span class="cover-mark">${icon(c.stage === "secondary" ? "pyramid" : c.stage === "prep" ? "map" : "cap")}</span>`;
-    return badge + `<span class="cover-art" data-v="${v}">
-        ${mark}
-        <span class="cover-title">${esc(c.title)}</span>
-      </span>`;
+    return `<span class="cover-art" data-v="${v}">${mark}</span>`;
+  }
+
+  /* ---------- كارت الكورس (مكوّن واحد مشترك لكل الكورسات) ---------- */
+  function courseCard(c) {
+    const upd = c.updated_at || c.created_at;
+    const oldP = c.old_price && Number(c.old_price) > Number(c.price);
+    return `
+      <article class="course-card reveal" data-course-id="${esc(c.id)}">
+        <a class="course-cover" href="course.html?id=${esc(c.id)}" aria-label="${esc(c.title)}">${cover(c)}</a>
+        <div class="course-body">
+          <h3 class="course-title"><a href="course.html?id=${esc(c.id)}">${esc(c.title)}</a></h3>
+          <div class="course-price">
+            <b>${DB.money(c.price)}</b><small>جنيه</small>
+            ${oldP ? `<s>${DB.money(c.old_price)}</s>` : ""}
+          </div>
+          <p class="course-desc">${esc(c.description || "")}</p>
+          <a class="course-more" href="course.html?id=${esc(c.id)}">عرض باقي التفاصيل</a>
+          <div class="course-foot">
+            <ul class="course-info">
+              <li>${icon("calendar")}<span>${num(c.lesson_count || 0)} دروس</span></li>
+              ${upd ? `<li>${icon("clock")}<span>${dateShort(upd)}</span></li>` : ""}
+            </ul>
+            <div class="course-actions">
+              <a class="btn btn-ghost btn-sm" href="course.html?id=${esc(c.id)}">الدخول للكورس</a>
+              <a class="btn btn-primary btn-sm" href="course.html?id=${esc(c.id)}#subscribe">الاشتراك في الكورس!</a>
+            </div>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  function dateShort(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
   }
 
   /* ---------- حركة الظهور ---------- */
@@ -379,6 +415,7 @@
   function applyContent(root) {
     const scope = root || document;
     scope.querySelectorAll("[data-edit]").forEach(el => {
+      if (el.hasAttribute("data-edit-skip")) return;
       const k = el.getAttribute("data-edit");
       const v = (contentMap[k] != null && contentMap[k] !== "") ? contentMap[k] : SC.defaults[k];
       if (v != null) el.textContent = v;
@@ -456,8 +493,15 @@
   }
 
   /* ---------- إقلاع ---------- */
-  window.UI = { icon, esc, param, dur, num, waLink, ytId, toast, reveal, applyTheme, brand,
-                t, applyContent, cover, seo, content: () => contentMap };
+  const GRADES = (window.SITE_CONFIG && window.SITE_CONFIG.GRADES) || [];
+  const gradeName = k => {
+    const g = GRADES.find(x => x.k === k);
+    if (g) return g.n;
+    return ({ primary: "ابتدائي", prep: "إعدادي", secondary: "ثانوي" })[k] || k || "";
+  };
+
+  window.UI = { icon, esc, param, dur, num, waLink, ytId, toast, reveal, applyTheme, brand, gradeName,
+                t, applyContent, cover, courseCard, dateShort, seo, slugify, slugPath, content: () => contentMap };
 
   window.UI.boot = async function (opts) {
     opts = opts || {};

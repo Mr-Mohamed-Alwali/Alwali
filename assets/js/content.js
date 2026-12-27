@@ -35,6 +35,33 @@
       ]
     },
     {
+      id: "avatar", title: "أفاتار المستر (بيطلّ ويقول جملة)",
+      note: "لكل لحظة صورتها وجملتها. لو لحظة معندهاش صورة، بياخد الصورة الافتراضية؛ ولو مفيش صورة افتراضية كمان، اللحظة دي مش هتظهر. كل جملة بتظهر مرة واحدة في الجلسة، وبتختفي لوحدها بعد ٦ ثواني أو أول ما الطالب يدوس عليها.",
+      items: [
+        { k: "avatar.enabled", label: "تشغيل الأفاتار", type: "toggle", def: "1",
+          note: "اقفلها لو مش عايزه يظهر خالص." },
+        { k: "image.avatar", label: "الصورة الافتراضية (لأي لحظة مفيهاش صورة خاصة)", def: "assets/img/avatar/avatar-default.png" },
+        { k: "image.avatar.welcome", label: "١) أول ما يفتح المنصة — الصورة", def: "assets/img/avatar/avatar-welcome.png" },
+        { k: "avatar.line.welcome", label: "١) أول ما يفتح المنصة — الجملة", def: "أهلا بك يا بطل" },
+        { k: "image.avatar.subscribe", label: "٢) لما يروح يشترك في كورس — الصورة", def: "assets/img/avatar/avatar-subscribe.png" },
+        { k: "avatar.line.subscribe", label: "٢) لما يروح يشترك في كورس — الجملة", def: "تمام، انت كده في الخطوة الصح" },
+        { k: "image.avatar.joined", label: "٣) بعد ما الاشتراك يتأكد — الصورة", def: "assets/img/avatar/avatar-joined.png" },
+        { k: "avatar.line.joined", label: "٣) بعد ما الاشتراك يتأكد — الجملة", def: "أهلا بيك في عيلتنا" },
+        { k: "image.avatar.lesson_open", label: "٤) أول ما يفتح درس — الصورة", def: "assets/img/avatar/avatar-lesson.png" },
+        { k: "avatar.line.lesson_open", label: "٤) أول ما يفتح درس — الجملة", def: "اسمع بتركيز عشان في امتحان" },
+        { k: "image.avatar.wrong", label: "٥) لما يجاوب غلط — الصورة", def: "assets/img/avatar/avatar-wrong.png" },
+        { k: "avatar.line.wrong", label: "٥) لما يجاوب غلط — الجملة", def: "ركز" },
+        { k: "image.avatar.right", label: "٦) لما يجاوب صح — الصورة", def: "assets/img/avatar/avatar-right.png" },
+        { k: "avatar.line.right", label: "٦) لما يجاوب صح — الجملة", def: "برافو، كده تمام" },
+        { k: "image.avatar.lesson_done", label: "٧) لما يخلّص درس — الصورة", def: "assets/img/avatar/avatar-lesson_done.png" },
+        { k: "avatar.line.lesson_done", label: "٧) لما يخلّص درس — الجملة", def: "خلاص كده، الدرس ده تمام" },
+        { k: "image.avatar.pass", label: "٨) لما ينجح في الامتحان — الصورة", def: "assets/img/avatar/avatar-pass.png" },
+        { k: "avatar.line.exam_pass", label: "٨) لما ينجح في الامتحان — الجملة", def: "مبروك يا بطل" },
+        { k: "image.avatar.fail", label: "٩) لما مينجحش في الامتحان — الصورة", def: "assets/img/avatar/avatar-fail.png" },
+        { k: "avatar.line.exam_fail", label: "٩) لما مينجحش في الامتحان — الجملة", def: "متزعلش، راجع تاني" },
+      ]
+    },
+    {
       id: "nav", title: "لينكات القائمة",
       items: [
         { k: "nav.home", label: "الرئيسية", def: "الرئيسية" },
@@ -113,7 +140,7 @@
         { k: "home.steps.1.t", label: "الخطوة ١ — العنوان", def: "اعمل حسابك" },
         { k: "home.steps.1.x", label: "الخطوة ١ — الوصف", type: "area", def: "إيميل وباسورد واسمك ورقمك — دقيقة واحدة، ومجاني." },
         { k: "home.steps.2.t", label: "الخطوة ٢ — العنوان", def: "اختار كورسك واشترك" },
-        { k: "home.steps.2.x", label: "الخطوة ٢ — الوصف", type: "area", def: "حوّل على فودافون كاش وابعت رقم العملية في فورم الاشتراك، والتفعيل بيتم في دقايق." },
+        { k: "home.steps.2.x", label: "الخطوة ٢ — الوصف", type: "area", def: "حوّل على فودافون كاش، وابعت صورة التحويل ورقم اللي حوّلت منه في فورم الاشتراك، والتفعيل بيتم في دقايق." },
         { k: "home.steps.3.t", label: "الخطوة ٣ — العنوان", def: "اتفرّج ونزّل الملازم" },
         { k: "home.steps.3.x", label: "الخطوة ٣ — الوصف", type: "area", def: "كل الدروس بتفتح على حسابك، ومعاها ملزمة PDF لكل درس." },
         { k: "home.steps.4.t", label: "الخطوة ٤ — العنوان", def: "امتحن واتأكد إنك فهمت" },
@@ -166,7 +193,17 @@
         { k: "lesson.pdf_sub", label: "تحت اسم الملزمة", def: "نزّلها وذاكر منها" },
         { k: "lesson.prev", label: "زرار الدرس السابق", def: "→ الدرس السابق" },
         { k: "lesson.next", label: "زرار الدرس اللي بعده", def: "الدرس اللي بعده ←" },
-        { k: "lesson.all", label: "زرار كل دروس الكورس", def: "كل دروس الكورس" }
+        { k: "lesson.all", label: "زرار كل دروس الكورس", def: "كل دروس الكورس" },
+        { k: "lesson.sec.explain", label: "اسم القسم ١ (الشرح)", def: "الشرح" },
+        { k: "lesson.sec.practice", label: "اسم القسم ٢ (التطبيق)", def: "التطبيق التفاعلي" },
+        { k: "lesson.sec.homework", label: "اسم القسم ٣ (الواجب)", def: "تسليم الواجب" },
+        { k: "lesson.sec.exam", label: "اسم القسم ٤ (الامتحان)", def: "الامتحان" },
+        { k: "lesson.sec_empty", label: "نص القسم الفاضي", def: "مفيش عناصر في القسم ده لسه." },
+        { k: "lesson.video_item", label: "اسم عنصر الفيديو التلقائي", def: "فيديو الشرح" },
+        { k: "lesson.pdf_item", label: "اسم عنصر الملزمة التلقائي", def: "ملزمة الدرس (PDF)" },
+        { k: "lesson.items_locked_title", label: "عنوان قفل عناصر الدرس", def: "عناصر الدرس بتفتح مع الاشتراك" },
+        { k: "lesson.items_locked_text", label: "وصف قفل عناصر الدرس", type: "area",
+          def: "الشرح والتطبيق والواجب والامتحان — كلهم على حسابك بعد تفعيل الاشتراك." }
       ]
     },
     {
@@ -193,11 +230,15 @@
     {
       id: "footer", title: "الفوتر",
       items: [
+        { k: "support.problems", label: "أنواع مشاكل الدعم (بينهم فاصلة)", def: "مشكلة في الاشتراك, مشكلة في الفيديو, مشكلة في الامتحان, مشكلة في الحساب, حاجة تانية" },
         { k: "footer.about", label: "الوصف تحت الشعار", type: "area", def: "منصة مستر محمد صبحي - الوالي — شرح الدراسات الاجتماعية والتاريخ لطلاب الابتدائي والإعدادي والثانوي: فيديوهات، ملازم، وامتحانات على كل درس." },
         { k: "footer.pages", label: "عنوان عمود الصفحات", def: "الصفحات" },
         { k: "footer.subs", label: "عنوان عمود الاشتراك", def: "الاشتراك" },
-        { k: "footer.rights", label: "سطر الحقوق", def: "كل الحقوق محفوظة." },
-        { k: "footer.made", label: "السطر الأخير", def: "صُنع بـ ☕ وذاكرة حلوة" }
+        { k: "footer.rights", label: "سطر الحقوق", def: "كل الحقوق محفوظة.  All rights reserved." },
+        { k: "footer.made", label: "السطر الأخير", def: "made by:" },
+        { k: "footer.author_name", label: "الاسم في آخر الفوتر (بيبقى لينك فيسبوك)", def: "eng/abdulrahman waleed" },
+        { k: "footer.author_url", label: "لينك فيسبوك صاحب المنصة", dir: "ltr", def: "https://www.facebook.com/share/1HmaxBBcZX/",
+          note: "ده اللينك اللي الاسم في آخر الفوتر بيفتحه. غيّره من هنا وبس." }
       ]
     }
   ];

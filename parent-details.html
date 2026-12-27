@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تفاصيل متابعة الطالب — منصة مستر محمد صبحي - الوالي</title>
+<meta name="description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta name="author" content="محمد صبحي — منصة مستر محمد صبحي - الوالي">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="منصة مستر محمد صبحي - الوالي">
+<meta property="og:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
+<meta property="og:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta property="og:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
+<meta name="twitter:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta name="twitter:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
+
+<link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
+<script>(function(){try{var s=localStorage.getItem("sobhy_theme");var t=s||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body data-title="تفاصيل متابعة الطالب">
+<div id="site-header"></div>
+
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <div class="crumbs"><a href="index.html">الرئيسية</a><span>/</span><a href="#" id="back-crumb">متابعة الطالب</a><span>/</span><span>التفاصيل</span></div>
+      <h1 id="who">تفاصيل متابعة الطالب</h1>
+      <p class="muted" id="who-sub">كل امتحان بدرجته، كل واجب سلّمه ولا لأ، وكل درس شافه ولا لأ.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:6px">
+    <div class="wrap" style="max-width:820px">
+      <div id="pv"></div>
+      <p class="muted" style="font-size:.78rem; margin-top:18px; text-align:center">
+        الصفحة دي للقراءة بس — مفيش أي تعديل منها.
+      </p>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/parent.js"></script>
+<script>
+(async function () {
+  await UI.boot();
+  const t = UI.param("t") || "";
+  const back = document.getElementById("back-crumb");
+  if (back) back.href = "parent.html" + (t ? "?t=" + encodeURIComponent(t) : "");
+  const box = document.getElementById("pv");
+  if (!t) {
+    box.innerHTML = `<div class="empty">اللينك ناقص — لازم يبقى فيه كود ولي الأمر في آخر الرابط.</div>`;
+    return;
+  }
+  try {
+    const data = await DB.parentSummary(t);
+    if (data && data.ok) {
+      document.getElementById("who").textContent = data.student.name;
+      const g = data.student.scope ? UI.gradeName(data.student.scope) : "";
+      document.getElementById("who-sub").textContent = g
+        ? `متابعة ${data.student.name} — ${g}. آخر تحديث بيتحدّث لوحده مع كل درس وامتحان.`
+        : `متابعة ${data.student.name}. آخر تحديث بيتحدّث لوحده مع كل درس وامتحان.`;
+      UI.brand("متابعة " + data.student.name, { description: "ملخص متابعة الطالب لولي الأمر." });
+    }
+    ParentView.render(box, data, { token: t, full: true });
+  } catch (e) {
+    box.innerHTML = `<div class="empty">حصلت مشكلة في تحميل الملخص: ${UI.esc(e.message || "")}</div>`;
+  }
+})();
+</script>
+</body>
+</html>

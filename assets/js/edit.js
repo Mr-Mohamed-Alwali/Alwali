@@ -280,6 +280,159 @@
         btn.disabled = false; btn.textContent = "حفظ الدرس";
       }
     });
+
+    /* عناصر الدرس تحت بيانات الدرس */
+    const bodyEl = m.wrap.querySelector(".edit-modal-body");
+    if (bodyEl) bodyEl.appendChild(itemsEditor(l.id));
+  }
+
+  /* ---------- محرر عناصر الدرس (٤ أقسام) ---------- */
+  const L_SECS = [
+    { k: "explain", label: "الشرح" },
+    { k: "practice", label: "التطبيق التفاعلي" },
+    { k: "homework", label: "تسليم الواجب" },
+    { k: "exam", label: "الامتحان" }
+  ];
+  const L_KINDS = [["video", "فيديو"], ["file", "ملف"], ["link", "لينك"], ["quiz", "اختبار"]];
+
+  /* أسئلة الاختبار: كل سطر = سؤال | اختيار | اختيار | رقم الاختيار الصح (يبدأ من ١) */
+  function parseQs(text) {
+    return String(text || "").split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+      const parts = l.split("|").map(x => x.trim()).filter(Boolean);
+      const q = parts.shift() || "";
+      let a = 0;
+      if (parts.length > 2 && /^\d+$/.test(parts[parts.length - 1])) a = Number(parts.pop()) - 1;
+      if (a < 0 || a >= parts.length) a = 0;
+      return { q, opts: parts, a };
+    }).filter(x => x.q && x.opts.length >= 2);
+  }
+  function qsToText(qs) {
+    return (Array.isArray(qs) ? qs : []).map(x => [x.q].concat(x.opts || [], [Number(x.a || 0) + 1]).join(" | ")).join("\n");
+  }
+
+  function itemsEditor(lessonId) {
+    const box = document.createElement("div");
+    box.className = "edit-items";
+    box.innerHTML = '<div class="edit-items-head">عناصر الدرس <small>الأربع أقسام</small></div><div class="edit-items-body">بيحمّل…</div>';
+    const body = box.querySelector(".edit-items-body");
+
+    async function render() {
+      let items = [];
+      try { items = await DB.admin.itemsOfLesson(lessonId); }
+      catch (e) { body.innerHTML = '<div class="muted">مش قادر أجيب العناصر: ' + esc(e.message || "") + "</div>"; return; }
+
+      body.innerHTML = L_SECS.map(sec => {
+        const list = items.filter(i => i.section === sec.k).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+        const rows = list.map((it, idx) => `
+          <div class="edit-item-row">
+            <span class="ei-t">${esc(it.title)}</span>
+            <span class="ei-k">${esc((L_KINDS.find(k => k[0] === it.kind) || ["", it.kind])[1])}</span>
+            <span class="ei-acts">
+              <button type="button" class="mini-btn" data-up="${esc(it.id)}" ${idx === 0 ? "disabled" : ""} title="فوق">↑</button>
+              <button type="button" class="mini-btn" data-down="${esc(it.id)}" ${idx === list.length - 1 ? "disabled" : ""} title="تحت">↓</button>
+              <button type="button" class="mini-btn" data-ei="${esc(it.id)}">تعديل</button>
+              <button type="button" class="mini-btn danger" data-del="${esc(it.id)}">حذف</button>
+            </span>
+          </div>`).join("");
+        return `<div class="edit-sec" data-sec="${sec.k}">
+          <div class="edit-sec-head">
+            <b>${esc(sec.label)}</b>
+            <button type="button" class="mini-btn" data-add="${sec.k}">+ أضف عنصر</button>
+          </div>
+          <div class="edit-sec-body">${rows || '<div class="ei-empty">مفيش عناصر في القسم ده.</div>'}</div>
+        </div>`;
+      }).join("");
+
+      body.querySelectorAll("[data-add]").forEach(b => b.onclick = () => openForm(b.closest(".edit-sec"), b.dataset.add, null, items));
+      body.querySelectorAll("[data-ei]").forEach(b => b.onclick = () => {
+        const it = items.find(x => x.id === b.dataset.ei);
+        openForm(b.closest(".edit-sec"), it.section, it, items);
+      });
+      body.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+        if (!confirm("حذف العنصر ده؟")) return;
+        try { await DB.admin.deleteItem(b.dataset.del); render(); }
+        catch (e) { UI.toast(e.message || "مش قادر أحذف", "err"); }
+      });
+      body.querySelectorAll("[data-up],[data-down]").forEach(b => b.onclick = async () => {
+        const id = b.dataset.up || b.dataset.down;
+        const dir = b.dataset.up ? -1 : 1;
+        const it = items.find(x => x.id === id);
+        const sibs = items.filter(x => x.section === it.section).sort((a, c) => (a.sort_order || 0) - (c.sort_order || 0));
+        const i = sibs.findIndex(x => x.id === id);
+        const j = i + dir;
+        if (j < 0 || j >= sibs.length) return;
+        try {
+          await DB.admin.saveItem(Object.assign({}, sibs[i], { sort_order: j + 1 }));
+          await DB.admin.saveItem(Object.assign({}, sibs[j], { sort_order: i + 1 }));
+          render();
+        } catch (e) { UI.toast(e.message || "مش قادر أرتّب", "err"); }
+      });
+    }
+
+    function openForm(secEl, section, item, items) {
+      const old = secEl.querySelector(".edit-item-form");
+      if (old) old.remove();
+      const form = document.createElement("form");
+      form.className = "edit-item-form";
+      form.innerHTML =
+        '<input class="input" name="title" placeholder="عنوان العنصر (مثال: شرح الدرس)" value="' + esc(item ? item.title : "") + '" required>' +
+        '<select class="select" name="kind">' + L_KINDS.map(k => '<option value="' + k[0] + '"' + (item && item.kind === k[0] ? " selected" : "") + ">" + k[1] + "</option>").join("") + "</select>" +
+        '<input class="input" name="url" dir="ltr" placeholder="https://… (لينك الفيديو أو الملف)" value="' + esc(item ? item.url : "") + '">' +
+        '<textarea class="textarea" name="questions" rows="5" style="display:none" placeholder="كل سطر سؤال: السؤال | اختيار | اختيار | رقم الصح&#10;مثال: عاصمة مصر هي | القاهرة | أسوان | 1"></textarea>' +
+        '<div class="edit-item-form-row">' +
+          '<label class="mini-btn" style="cursor:pointer;margin:0">ارفع ملف<input type="file" name="file" style="display:none"></label>' +
+          '<button class="btn btn-primary btn-sm" type="submit">حفظ العنصر</button>' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-cancel>إلغاء</button>' +
+        "</div>";
+      secEl.appendChild(form);
+      const qsEl = form.querySelector('[name="questions"]');
+      qsEl.value = qsToText(item && item.questions);
+      const syncKind = () => { qsEl.style.display = form.kind.value === "quiz" ? "" : "none"; };
+      form.kind.onchange = syncKind;
+      syncKind();
+      form.querySelector("[data-cancel]").onclick = () => form.remove();
+      form.querySelector('[name="file"]').onchange = async e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const lbl = form.querySelector("label.mini-btn");
+        lbl.textContent = "بيرفع…";
+        try {
+          const url = await DB.admin.uploadFile(f, "lesson-files");
+          form.url.value = url;
+          lbl.textContent = "تم الرفع ✓";
+        } catch (err) { UI.toast(err.message || "مش قادر أرفع الملف", "err"); lbl.textContent = "ارفع ملف"; }
+      };
+      form.onsubmit = async e => {
+        e.preventDefault();
+        const title = form.title.value.trim();
+        const url = form.url.value.trim();
+        const kind = form.kind.value;
+        const qs = kind === "quiz" ? parseQs(qsEl.value) : null;
+        if (!title) return UI.toast("اكتب عنوان العنصر", "err");
+        if (!url && !(qs && qs.length)) return UI.toast("حط لينك أو ارفع ملف — أو اكتب أسئلة الاختبار", "err");
+        if (kind === "quiz" && qsEl.value.trim() && !qs.length) return UI.toast("صيغة الأسئلة مش مفهومة — كل سطر: السؤال | اختيار | اختيار | رقم الصح", "err");
+        const btn = form.querySelector('[type="submit"]');
+        btn.disabled = true; btn.textContent = "بيحفظ…";
+        try {
+          const sameSec = items.filter(x => x.section === section);
+          const sort = item ? (item.sort_order || 1) : sameSec.length + 1;
+          const payload = {
+            id: item ? item.id : null, lesson_id: lessonId, section,
+            title, kind, url, sort_order: sort
+          };
+          if (kind === "quiz") payload.questions = qs;
+          await DB.admin.saveItem(payload);
+          render();
+        } catch (err) {
+          UI.toast(err.message || "مش قادر أحفظ العنصر", "err");
+          btn.disabled = false; btn.textContent = "حفظ العنصر";
+        }
+      };
+      form.title.focus();
+    }
+
+    render();
+    return box;
   }
 
   /* ---------- أزرار «تعديل» على الكروت والدروس ---------- */

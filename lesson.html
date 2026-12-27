@@ -11,14 +11,14 @@
 <meta property="og:site_name" content="منصة مستر محمد صبحي - الوالي">
 <meta property="og:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
 <meta property="og:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
-<meta property="og:image" content="https://YOUR-DOMAIN/assets/img/og.png">
+<meta property="og:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ar_EG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
 <meta name="twitter:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
-<meta name="twitter:image" content="https://YOUR-DOMAIN/assets/img/og.png">
+<meta name="twitter:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
 
 <link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
 <script>(function(){try{var s=localStorage.getItem("sobhy_theme");var t=s||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
@@ -45,6 +45,8 @@
     <div class="wrap" style="display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:24px; align-items:start" id="layout">
       <div>
         <div class="player" id="player"></div>
+        <div class="lesson-sections" id="sections"></div>
+        <div class="done-row" id="done-row" hidden></div>
         <div style="display:flex; justify-content:space-between; gap:10px; margin-top:16px; flex-wrap:wrap" id="nav-btns"></div>
       </div>
       <aside id="aside">
@@ -68,15 +70,18 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/bundle.js"></script>
 <script src="assets/js/edit.js"></script>
+<script src="assets/js/avatar.js"></script>
+<script src="assets/js/support.js"></script>
 <script>
 (async function () {
   const me = await UI.boot();
   const { esc, icon } = UI;
-  const id = UI.param("id");
+  const id = UI.param("id") || window.__FIXED_ID || "";
   const player = document.getElementById("player");
   const layout = document.getElementById("layout");
-  if (innerWidth < 900) { layout.style.gridTemplateColumns = "1fr"; document.getElementById("aside").style.order = "-1"; }
+  if (innerWidth < 900) { layout.style.gridTemplateColumns = "1fr"; }
 
   if (!id) { document.getElementById("title").textContent = "الدرس مش موجود"; return; }
 
@@ -84,7 +89,11 @@
     const lesson = await DB.getLesson(id);
     if (!lesson) { document.getElementById("title").textContent = "الدرس مش موجود"; player.innerHTML = ""; return; }
     const course = lesson.courses || {};
-    UI.brand(lesson.title, { description: "درس " + lesson.title + " — منصة مستر محمد صبحي - الوالي، للدراسات الاجتماعية والتاريخ." });
+    UI.brand(lesson.title, {
+      description: "درس " + lesson.title + " — منصة الوالي (منصة مستر محمد صبحي)، دراسات اجتماعية وتاريخ" + (course.title ? " — " + course.title : "") + ".",
+      type: "article",
+      canonicalPath: UI.slugPath("lesson", lesson)
+    });
     document.getElementById("title").textContent = lesson.title;
     document.getElementById("meta").innerHTML =
       `${esc(course.title || "")} · ${icon("clock")} ${UI.dur(lesson.duration_minutes)} ${lesson.is_free ? '· <span class="badge badge-free">مجاني</span>' : ""}`;
@@ -100,7 +109,7 @@
     if (media && vid) {
       if (!DB.live && vid.indexOf("DEMO_") === 0) {
         /* وضع المعاينة: مكان الفيديو الحقيقي */
-        player.innerHTML = `<div class="player-locked" style="background:linear-gradient(160deg,var(--olive-700),#05080E)">
+        player.innerHTML = `<div class="player-locked" style="background:var(--olive-900)">
           <div>
             <div class="lock-ic" style="background:rgba(0,128,255,.14); border-color:rgba(0,128,255,.4); color:var(--brand)">${icon("play")}</div>
             <h3>${esc(lesson.title)}</h3>
@@ -151,6 +160,213 @@
           ${me ? "" : `<a class="btn btn-ghost" href="login.html?next=${encodeURIComponent("lesson.html?id=" + id)}">تسجيل الدخول</a>`}
         </div>
       </div></div>`;
+    }
+
+    /* ============ أقسام الدرس الأربعة ============ */
+    const SECTIONS = [
+      { k: "explain",  t: UI.t("lesson.sec.explain")  || "الشرح",            ic: "play" },
+      { k: "practice", t: UI.t("lesson.sec.practice") || "التطبيق التفاعلي",  ic: "spark" },
+      { k: "homework", t: UI.t("lesson.sec.homework") || "تسليم الواجب",      ic: "edit" },
+      { k: "exam",     t: UI.t("lesson.sec.exam")     || "الامتحان",          ic: "scroll" }
+    ];
+    const KIND_IC = { video: "play", file: "file", link: "globe", quiz: "quiz" };
+    const KIND_NAME = { video: "فيديو", file: "ملف", link: "لينك", quiz: "اختبار" };
+    const sectionsEl = document.getElementById("sections");
+    const QUIZ = {};
+    const say = (m, o) => { try { if (window.Avatar) Avatar.say(m, o); } catch (e) {} };
+    function quizCard(it, qs, secKey) {
+      QUIZ[it.id] = qs;
+      const qHtml = qs.map((q, qi) => `
+        <div class="quiz-q">
+          <p>${UI.num(qi + 1)}. ${esc(q.q)}</p>
+          ${q.opts.map((o, oi) => `<label class="quiz-opt" data-o="${oi}">
+            <input type="radio" name="qz-${esc(it.id)}-${qi}" value="${oi}">
+            <span>${esc(o)}</span>
+          </label>`).join("")}
+        </div>`).join("");
+      return `<div class="quiz-card" data-quiz="${esc(it.id)}" data-sec="${esc(secKey)}">
+        <div class="quiz-top">${icon("quiz")}<b>${esc(it.title)}</b><small>${UI.num(qs.length)} أسئلة</small></div>
+        <div class="quiz-qs">${qHtml}</div>
+        <div class="quiz-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-qsubmit>صحّح الإجابات</button>
+          <span class="quiz-result"></span>
+        </div>
+      </div>`;
+    }
+    const canSee = !!me && (lesson.is_free || hasAccess);
+    /* لو الكورس جوه باقة ومقفول، الطالب مش محتاج يشترك — محتاج يكمّل اللي قبله */
+    let lockedGate = null;
+    if (me && !canSee) { try { lockedGate = await DB.bundleGate(lesson.course_id); } catch (e) {} }
+    const gateLocked = !!(lockedGate && lockedGate.row && lockedGate.row.state === "locked");
+
+    if (!canSee) {
+      sectionsEl.innerHTML = `<div class="sec-locked">
+        <div class="lock-ic">${icon("lock")}</div>
+        <div>
+          <b>${esc(UI.t("lesson.items_locked_title") || "عناصر الدرس بتفتح مع الاشتراك")}</b>
+          <p>${esc(UI.t("lesson.items_locked_text") || "الشرح والتطبيق والواجب والامتحان — كلهم على حسابك بعد تفعيل الاشتراك.")}</p>
+        </div>
+        <a class="btn btn-primary btn-sm" href="${!me ? "login.html?next=" + encodeURIComponent("lesson.html?id=" + id) : gateLocked ? "product.html?id=" + lockedGate.bundle.id : "course.html?id=" + lesson.course_id + "#subscribe"}">${!me ? "سجّل دخول الأول" : gateLocked ? "شوف المسار كله" : "اشترك وافتح الدرس"}</a>
+      </div>`;
+    } else {
+      /* عناصر جاية من الجدول، ولو فاضي بنولّد عناصر من الفيديو/الملزمة القديمة */
+      let items = (lesson.lesson_items || []).map(x => Object.assign({}, x));
+      if (media && media.youtube_url && !items.some(x => x.kind === "video")) {
+        items.push({ section: "explain", kind: "video", title: UI.t("lesson.video_item") || "فيديو الشرح", url: media.youtube_url, sort_order: 1 });
+      }
+      if (media && media.pdf_url && !items.some(x => x.kind === "file" && x.url === media.pdf_url)) {
+        items.push({ section: "explain", kind: "file", title: UI.t("lesson.pdf_item") || "ملزمة الدرس (PDF)", url: media.pdf_url, sort_order: 2 });
+      }
+
+      /* الباقة: الامتحان بيفتح بعد ما واجب الكورس يتسلّم */
+      let gate = null;
+      try { gate = await DB.bundleGate(lesson.course_id); } catch (e) { gate = null; }
+      const examLocked = !!(gate && gate.row && !gate.row.hw);
+      const examLockNote = () => `<div class="sec-empty" style="text-align:start; line-height:1.9">
+          <b style="display:block; margin-bottom:6px">الامتحان بيفتح بعد الواجب</b>
+          انت في باقة، والقاعدة إنك تسلّم واجب الكورس الأول. علّم على الواجب فوق في قسم «تسليم الواجب»،
+          وأول ما يتسجّل الامتحان بيفتح على طول.
+        </div>`;
+
+      sectionsEl.innerHTML = SECTIONS.map(sec => {
+        const list = items.filter(x => (x.section || "explain") === sec.k)
+          .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+        const body = (sec.k === "exam" && examLocked) ? examLockNote() : list.length ? list.map(it => {
+          const qs = Array.isArray(it.questions) ? it.questions.filter(q => q && q.q && Array.isArray(q.opts) && q.opts.length) : [];
+          if (it.kind === "quiz" && qs.length) return quizCard(it, qs, sec.k);
+          const ic = KIND_IC[it.kind] || "link";
+          const isVideo = it.kind === "video";
+          const tag = isVideo ? "button" : "a";
+          const attrs = isVideo
+            ? `type="button" data-play="${esc(it.url)}"`
+            : `href="${esc(it.url)}" target="_blank" rel="noopener"`;
+          const card = `<${tag} class="item-card ${isVideo ? "is-video" : ""}" ${attrs}>
+            <span class="item-ic">${icon(ic)}</span>
+            <span class="item-txt"><b>${esc(it.title)}</b><small>${esc(KIND_NAME[it.kind] || "")}</small></span>
+            <span class="item-go">${icon(isVideo ? "play" : "arrow")}</span>
+          </${tag}>`;
+          if (sec.k !== "homework") return card;
+          const hwDone = (() => { try { return !!localStorage.getItem("sobhy_hw_" + it.id); } catch (e) { return false; } })();
+          return `<div class="item-wrap">${card}
+            <button class="hw-btn ${hwDone ? "is-done" : ""}" type="button" data-hw="${esc(it.id)}">
+              ${icon("check")} ${hwDone ? "الواجب متسلّم" : "علّم إنك سلّمت الواجب"}</button></div>`;
+        }).join("") : `<div class="sec-empty">${esc(UI.t("lesson.sec_empty") || "مفيش عناصر في القسم ده لسه.")}</div>`;
+        return `<section class="sec-block ${list.length ? "" : "is-empty"}" data-sec="${sec.k}">
+          <button type="button" class="sec-head" aria-expanded="true">
+            <span class="sec-ic">${icon(sec.ic)}</span>
+            <span class="sec-title">${esc(sec.t)}</span>
+            <span class="sec-count">${list.length ? UI.num(list.length) + " عنصر" : ""}</span>
+            <span class="sec-toggle">إخفاء</span>
+            <span class="sec-chev">${icon("arrow")}</span>
+          </button>
+          <div class="sec-body">${body}</div>
+        </section>`;
+      }).join("");
+
+      /* فتح/قفل الأقسام */
+      sectionsEl.querySelectorAll(".sec-head").forEach(btn => {
+        btn.onclick = () => {
+          const box = btn.parentElement;
+          const open = box.classList.toggle("is-open");
+          btn.setAttribute("aria-expanded", String(open));
+          btn.querySelector(".sec-toggle").textContent = open ? "إخفاء" : "عرض";
+        };
+      });
+      sectionsEl.querySelectorAll(".sec-block").forEach(b => b.classList.add("is-open"));
+
+      /* تسليم الواجب */
+      sectionsEl.querySelectorAll("[data-hw]").forEach(b => b.onclick = async () => {
+        const itemId = b.dataset.hw;
+        try { localStorage.setItem("sobhy_hw_" + itemId, "1"); } catch (e) {}
+        b.classList.add("is-done");
+        b.innerHTML = `${icon("check")} الواجب متسلّم`;
+        await DB.saveProgress("homework", itemId, "submitted", { course_id: lesson.course_id });
+        say("right");
+        if (gate && gate.row && !gate.row.hw) {
+          gate.row.hw = true;
+          UI.toast("الواجب اتسجل ✓ الامتحان اتفتح", "ok");
+          setTimeout(() => location.reload(), 1100);
+          return;
+        }
+      });
+
+      /* تشغيل فيديو في المشغّل فوق */
+      sectionsEl.querySelectorAll("[data-play]").forEach(card => {
+        card.onclick = () => {
+          const url = card.getAttribute("data-play");
+          const vid = UI.ytId(url);
+          if (!vid) { window.open(url, "_blank", "noopener"); return; }
+          player.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vid}?rel=0&modestbranding=1"
+            title="${esc(lesson.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+          sectionsEl.querySelectorAll(".item-card.is-playing").forEach(x => x.classList.remove("is-playing"));
+          card.classList.add("is-playing");
+          player.scrollIntoView({ behavior: "smooth", block: "start" });
+        };
+      });
+
+      /* الاختبار: تصحيح فوري لكل سؤال */
+      sectionsEl.querySelectorAll(".quiz-card").forEach(card => {
+        const qs = QUIZ[card.dataset.quiz] || [];
+        const isExam = card.dataset.sec === "exam";
+        const btn = card.querySelector("[data-qsubmit]");
+        const res = card.querySelector(".quiz-result");
+        let right = 0, wrong = 0, answered = 0;
+        const total = qs.length;
+
+        card.querySelectorAll(".quiz-q").forEach((qEl, qi) => {
+          qEl.querySelectorAll("input").forEach(inp => {
+            inp.onchange = () => {
+              const correct = Number(qs[qi] && qs[qi].a);
+              const picked = Number(inp.value);
+              const ok = picked === correct;
+              qEl.querySelectorAll(".quiz-opt").forEach((opt, oi) => {
+                opt.classList.remove("is-right", "is-wrong");
+                if (oi === correct) opt.classList.add("is-right");
+                else if (oi === picked) opt.classList.add("is-wrong");
+              });
+              qEl.querySelectorAll("input").forEach(i => { i.disabled = true; });
+              answered++; if (ok) right++; else wrong++;
+              say(ok ? "right" : "wrong");
+              if (answered >= total) { btn.disabled = false; }
+            };
+          });
+        });
+
+        btn.disabled = true;
+        btn.onclick = () => {
+          const pass = right >= Math.ceil(total * 0.6);
+          res.textContent = `${UI.num(right)} من ${UI.num(total)} — ${pass ? "نجحت 🎉" : "محتاج تراجع الدرس تاني"}`;
+          res.className = "quiz-result " + (pass ? "ok" : "bad");
+          btn.disabled = true; btn.textContent = "خلصت ✓";
+          card.querySelectorAll("input").forEach(i => { i.disabled = true; });
+          if (isExam) {
+            say(pass ? "exam_pass" : "exam_fail");
+            DB.saveProgress("exam", it.id, pass ? "passed" : "failed",
+              { score: right, total: total, course_id: lesson.course_id });
+          }
+        };
+      });
+
+      /* زر «خلّصت الدرس» */
+      const doneRow = document.getElementById("done-row");
+      const DONE_KEY = "sobhy_done_" + id;
+      const isDone = () => { try { return !!localStorage.getItem(DONE_KEY); } catch (e) { return false; } };
+      function paintDone() {
+        doneRow.hidden = false;
+        doneRow.innerHTML = `<button type="button" class="done-btn ${isDone() ? "is-done" : ""}" id="done-btn">
+          ${icon("check")} ${isDone() ? "الدرس متعلّم كمخلّص" : "علّم إنك خلّصت الدرس"}</button>`;
+        document.getElementById("done-btn").onclick = () => {
+          const was = isDone();
+          try { localStorage.setItem(DONE_KEY, "1"); } catch (e) {}
+          paintDone();
+          DB.saveProgress("lesson", id, "done", { course_id: lesson.course_id });
+          if (!was) say("lesson_done");
+        };
+      }
+      paintDone();
+      if (!isDone()) DB.saveProgress("lesson", id, "opened", { course_id: lesson.course_id });
+      say("lesson_open", { dock: "#player" });   /* بيطل من رُكن الفيديو مش فوق الكارت */
     }
 
     /* الملفات */

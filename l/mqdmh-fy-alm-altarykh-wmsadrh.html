@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<base href="../">
+<script>window.__FIXED_ID="1e8f886a-f723-493a-8247-7173336a3e03";window.__FIXED_KIND="lesson";</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مقدمة في علم التاريخ ومصادره — درس | منصة الوالي</title>
+<meta name="description" content="درس مقدمة في علم التاريخ ومصادره على منصة الوالي (منصة مستر محمد صبحي)، دراسات اجتماعية وتاريخ — فيديو وملزمة وواجب وامتحان.">
+<meta name="author" content="محمد صبحي — منصة مستر محمد صبحي - الوالي">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="منصة مستر محمد صبحي - الوالي">
+<meta property="og:title" content="مقدمة في علم التاريخ ومصادره — درس | منصة الوالي">
+<meta property="og:description" content="درس مقدمة في علم التاريخ ومصادره على منصة الوالي (منصة مستر محمد صبحي)، دراسات اجتماعية وتاريخ — فيديو وملزمة وواجب وامتحان.">
+<meta property="og:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="مقدمة في علم التاريخ ومصادره — درس | منصة الوالي">
+<meta name="twitter:description" content="درس مقدمة في علم التاريخ ومصادره على منصة الوالي (منصة مستر محمد صبحي)، دراسات اجتماعية وتاريخ — فيديو وملزمة وواجب وامتحان.">
+<meta name="twitter:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
+
+<link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
+<script>(function(){try{var s=localStorage.getItem("sobhy_theme");var t=s||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="canonical" href="https://mr-mohamed-alwali.github.io/Alwali/l/mqdmh-fy-alm-altarykh-wmsadrh">
+</head>
+<body data-title="الباقات">
+<div id="site-header"></div>
+
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <div class="crumbs"><a href="index.html">الرئيسية</a><span>/</span><a href="bundles.html">الباقات</a><span>/</span><span id="crumb">—</span></div>
+      <span class="prod-kind" id="kind">—</span>
+      <h1 id="title">—</h1>
+      <p class="muted" id="desc"></p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:6px">
+    <div class="wrap" style="max-width:820px">
+      <div id="main-box"><div class="pv-empty">بيتحمّل…</div></div>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/bundle.js"></script>
+<script src="assets/js/avatar.js"></script>
+<script>
+(async function () {
+  await UI.boot();
+  const { esc } = UI;
+  const money = n => UI.num(n) + " جنيه";
+
+  function card(b, kind) {
+    const kindT = kind === "lesson" ? "باقة الحصة" : (b.kind === "month" ? "باقة الشهر" : "باقة الترم");
+    const grade = b.grade ? (UI.gradeName ? UI.gradeName(b.grade) : "") : "";
+    return `<div class="prod-card">
+      <span class="prod-kind">${esc(kindT)}${grade ? " · " + esc(grade) : ""}</span>
+      <h3 class="prod-title">${esc(b.title)}</h3>
+      <p class="prod-desc">${esc(b.description || "")}</p>
+      <div class="prod-price">${b.price ? money(b.price) : "—"}${b.old_price ? `<s>${money(b.old_price)}</s>` : ""}</div>
+      <a class="btn btn-brand btn-sm" href="product.html?id=${b.id}${kind === "lesson" ? "&kind=lesson" : ""}">شوف الباقة</a>
+    </div>`;
+  }
+
+  try {
+    const [terms, months, lessons] = await Promise.all([
+      DB.listBundles({ kind: "term" }), DB.listBundles({ kind: "month" }), DB.lessonProducts()
+    ]);
+    const empty = t => `<div class="empty" style="grid-column:1/-1">${esc(t)}</div>`;
+    document.getElementById("term-grid").innerHTML = terms.length ? terms.map(b => card(b)).join("") : empty("مفيش باقات ترم متاحة دلوقتي.");
+    document.getElementById("month-grid").innerHTML = months.length ? months.map(b => card(b)).join("") : empty("مفيش باقات شهر متاحة دلوقتي.");
+    document.getElementById("lesson-grid").innerHTML = lessons.length
+      ? lessons.map(l => card({ id: l.id, title: l.title, description: (l.course ? l.course.title + " — " : "") + (l.description || ""), price: l.price, grade: l.course && l.course.grade }, "lesson")).join("")
+      : empty("مفيش دروس بتتباع لوحدها دلوقتي.");
+    UI.reveal();
+  } catch (e) {
+    document.getElementById("term-grid").innerHTML = `<div class="empty">مش قادرين نجيب الباقات: ${esc(e.message || "")}</div>`;
+  }
+})();
+</script>
+</body>
+</html>
+<script>
+(async function () {
+  await UI.boot();
+  const { esc } = UI;
+  const money = n => UI.num(n) + " جنيه";
+  const id = UI.param("id") || window.__FIXED_ID || "";
+  const isLesson = (UI.param("kind") || "") === "lesson" || window.__FIXED_KIND === "lesson";
+  const box = document.getElementById("main-box");
+  const me = DB.me();
+
+  if (!id) { box.innerHTML = `<div class="empty">مفيش باقة محددة في الرابط.</div>`; return; }
+
+  function buyForm(kindWord, price, onSubmit) {
+    return `
+      <div class="card-panel" style="margin-top:18px">
+        <div class="price" style="margin-bottom:4px"><b>${money(price)}</b></div>
+        <p class="muted" style="font-size:.84rem; margin-bottom:16px">حوّل على فودافون كاش، وابعت الطلب — المستر بيتأكد من التحويل ويفعّله.</p>
+        <form id="buy-form" class="stack" novalidate>
+          <div class="field"><label for="bf-sender">رقم الموبايل اللي حوّلت منه</label>
+            <input class="input" id="bf-sender" type="tel" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx" required>
+            <span class="hint">نفس الرقم اللي بعت منه التحويل.</span></div>
+          <div class="field"><label for="bf-receipt">صورة التحويل (اختياري)</label>
+            <input class="hide" id="bf-receipt" type="file" accept="image/*">
+            <label class="file-btn" for="bf-receipt" id="bf-receipt-btn">اختار صورة من جهازك</label>
+            <img id="bf-receipt-preview" class="receipt-preview hide" alt="صورة التحويل">
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" id="bf-submit">ابعت طلب ${esc(kindWord)}</button>
+          <div class="form-msg" id="bf-msg"></div>
+        </form>
+      </div>`;
+  }
+
+  function wire(formHost, onSubmit) {
+    const form = formHost.querySelector("#buy-form");
+    if (!form) return;
+    if (me) form.querySelector("#bf-sender").value = me.phone || "";
+    const fileEl = formHost.querySelector("#bf-receipt");
+    const prev = formHost.querySelector("#bf-receipt-preview");
+    const btn = formHost.querySelector("#bf-receipt-btn");
+    if (fileEl) fileEl.onchange = () => {
+      const f = fileEl.files && fileEl.files[0];
+      if (!f) return;
+      btn.textContent = f.name;
+      prev.src = URL.createObjectURL(f); prev.classList.remove("hide");
+    };
+    form.onsubmit = async ev => {
+      ev.preventDefault();
+      const msg = formHost.querySelector("#bf-msg");
+      const sub = formHost.querySelector("#bf-submit");
+      const sender = (formHost.querySelector("#bf-sender").value || "").trim();
+      if (!/^01[0-9]{9}$/.test(sender)) { msg.className = "form-msg is-bad"; msg.textContent = "اكتب رقم موبايل صحيح (١١ رقم يبدأ بـ 01)."; return; }
+      sub.disabled = true; msg.className = "form-msg"; msg.textContent = "بنبعت…";
+      try {
+        const f = fileEl && fileEl.files && fileEl.files[0];
+        const receipt = f ? await DB.uploadReceipt(f) : null;
+        await onSubmit(sender, receipt);
+        msg.className = "form-msg is-ok";
+        msg.textContent = "وصل طلبك ✅ المستر هيتأكد من التحويل ويفعّله، وبعدها الصفحة دي بتفتح على طول.";
+        sub.textContent = "اتبعث ✓";
+        setTimeout(() => location.reload(), 1400);
+      } catch (e) {
+        msg.className = "form-msg is-bad"; msg.textContent = e.message || "حصلت مشكلة، جرب تاني.";
+        sub.disabled = false;
+      }
+    };
+  }
+
+  function notLogged() {
+    return `<div class="card-panel" style="margin-top:18px">
+      <p style="margin:0 0 12px">سجّل دخول الأول عشان الطلب يتسجل على حسابك.</p>
+      <a class="btn btn-brand btn-sm" href="login.html">تسجيل الدخول</a>
+      <a class="btn btn-ghost btn-sm" href="login.html#register">حساب جديد</a>
+    </div>`;
+  }
+
+  try {
+    if (isLesson) {
+      /* ---------- باقة الحصة: درس واحد ---------- */
+      const l = await DB.getLesson(id);
+      if (!l) { box.innerHTML = `<div class="empty">الدرس ده مش موجود.</div>`; return; }
+      const course = l.courses || {};
+      document.getElementById("kind").textContent = "باقة الحصة · درس واحد";
+      document.getElementById("title").textContent = l.title;
+      document.getElementById("crumb").textContent = l.title;
+      document.getElementById("desc").textContent = (course.title ? course.title + " — " : "") + (l.description || "");
+      UI.brand(l.title, {
+        description: "باقة الحصة: " + l.title + " — حصة واحدة بتتباع لوحدها على منصة الوالي (منصة مستر محمد صبحي)، دراسات اجتماعية وتاريخ.",
+        type: "product",
+        canonicalPath: UI.slugPath("lesson", l)
+      });
+
+      const owned = me ? await DB.hasLessonAccess(id) : false;
+      if (owned) {
+        box.innerHTML = `<div class="path-strip is-ok"><div class="path-strip-head">
+            <span class="path-strip-kind">مفتوح على حسابك</span>
+            <span class="path-strip-name">${esc(l.title)}</span></div>
+            <p class="path-strip-msg">الدرس ده اتشرى لوحده — مالوش علاقة بترتيب أي باقة.</p>
+            <a class="btn btn-brand btn-sm" style="margin-top:10px" href="lesson.html?id=${l.id}">افتح الدرس</a></div>`;
+        return;
+      }
+      const backLink = `<a class="path-strip-link" style="margin-bottom:12px; display:inline-block" href="lesson-pack.html">‹ رجوع لكل الحصص</a>`;
+      if (!me) { box.innerHTML = backLink + notLogged(); return; }
+      box.innerHTML = backLink + `
+        <div class="card-panel" style="margin-top:6px">
+          <p style="margin:0 0 6px; font-weight:700">الدرس ده بيتباع لوحده</p>
+          <p class="muted" style="font-size:.86rem; margin:0">الفيديو والمذكرة والواجب والامتحان بتاع الدرس ده بس. مفيش ترتيب ولا كورس كامل.</p>
+        </div>` + buyForm("الدرس", l.price || 0);
+      wire(box, (sender, receipt) => DB.requestLesson({ lesson_id: id, sender_phone: sender, receipt_path: receipt }));
+      return;
+    }
+
+    /* ---------- باقة ترم / شهر ---------- */
+    const b = await DB.getBundle(id);
+    if (!b) { box.innerHTML = `<div class="empty">الباقة دي مش موجودة.</div>`; return; }
+    const kindT = b.kind === "month" ? "باقة الشهر" : "باقة الترم";
+    document.getElementById("kind").textContent = kindT;
+    document.getElementById("title").textContent = b.title;
+    document.getElementById("crumb").textContent = b.title;
+    document.getElementById("desc").textContent = b.description || "";
+    UI.brand(b.title, {
+      description: (b.description ? b.description + " — " : "") + kindT + " على منصة الوالي (منصة مستر محمد صبحي)، دراسات اجتماعية وتاريخ.",
+      type: "product",
+      canonicalPath: UI.slugPath("bundle", b)
+    });
+
+    const path = me ? await DB.bundlePath(id) : null;
+
+    if (path && path.owned) {
+      const done = (path.rows || []).filter(r => r.done).length;
+      box.innerHTML = `
+        <div class="path-top" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap">
+          <span class="path-chip is-ok">الباقة مفعّلة على حسابك</span>
+          <span class="muted" style="font-size:.82rem">${done} من ${(path.rows || []).length} خلصتهم</span>
+        </div>
+        ${BundleUI.pathHTML(path.rows, id)}
+        <p class="muted" style="font-size:.8rem; margin-top:16px">القاعدة: واجب الكورس لازم يتسلّم، وبعده الامتحان، وعشان كده اللي بعده بيفتح.</p>`;
+      return;
+    }
+
+    const acc = path && path.access;
+    const pendingNote = acc && acc.status === "pending"
+      ? `<div class="path-strip is-mid"><div class="path-strip-head">
+           <span class="path-strip-kind">الطلب وصل</span><span class="path-strip-name">مستني تأكيد المستر</span></div>
+           <p class="path-strip-msg">بعته يوم ${acc.started_at ? new Date(acc.started_at).toLocaleDateString("ar-EG") : "—"}. أول ما يتفعّل، الكورسات بتفتح بالترتيب من هنا.</p></div>`
+      : "";
+
+    const list = (b.courses || []).map((c, i) => `
+      <div class="path-step">
+        <div class="path-num">${UI.num(i + 1)}</div>
+        <div class="path-body">
+          <div class="path-head"><span class="path-title">${esc(c.title)}</span></div>
+          <div class="path-meta"><span>خطوة ${UI.num(i + 1)} من ${UI.num((b.courses || []).length)}</span></div>
+        </div>
+      </div>`).join("");
+
+    box.innerHTML = `
+      ${pendingNote}
+      <p class="muted" style="font-size:.88rem; line-height:1.9; margin:0 0 14px">
+        الباقة فيها ${UI.num((b.courses || []).length)} كورسات بالترتيب. أول كورس بيفتح على طول،
+        وكل كورس بيفتح بعد ما تسلّم واجب اللي قبله وتعمل امتحانه — كده مفيش حاجة بتفوتك.
+      </p>
+      <div class="path-list">${list}</div>
+      ${me ? buyForm(kindT, b.price || 0) : notLogged()}`;
+    if (me) wire(box, (sender, receipt) => DB.requestBundle({ bundle_id: id, sender_phone: sender, receipt_path: receipt }));
+  } catch (e) {
+    box.innerHTML = `<div class="empty">حصلت مشكلة: ${esc(e.message || "")}</div>`;
+  }
+})();
+</script>
+</body>
+</html>
