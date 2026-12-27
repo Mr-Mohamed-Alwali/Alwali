@@ -327,7 +327,17 @@
   function cover(c) {
     const badge = `<span class="stage-badge">${DB.stageName(c.stage)}</span>`;
     if (c.cover_url) return badge + `<img src="${esc(c.cover_url)}" alt="" loading="lazy">`;
-    return badge + icon(c.stage === "secondary" ? "pyramid" : c.stage === "prep" ? "map" : "cap");
+    /* غلاف بديل لما مفيش صورة: تدرّج من الباليت + اسم الكورس + الشعار */
+    const logo = contentMap["image.logo"];
+    const seed = String(c.id || c.title || "").split("").reduce((a, ch) => a + ch.charCodeAt(0), 0);
+    const v = seed % 4;
+    const mark = logo
+      ? `<img class="cover-logo" src="${esc(logo)}" alt="" loading="lazy">`
+      : `<span class="cover-mark">${icon(c.stage === "secondary" ? "pyramid" : c.stage === "prep" ? "map" : "cap")}</span>`;
+    return badge + `<span class="cover-art" data-v="${v}">
+        ${mark}
+        <span class="cover-title">${esc(c.title)}</span>
+      </span>`;
   }
 
   /* ---------- حركة الظهور ---------- */
@@ -396,11 +406,38 @@
     const logo = contentMap["image.logo"];
     const fav = document.querySelector('link[rel="icon"]');
     if (logo && fav) fav.setAttribute("href", logo);
+    // الشعار في الهيدر والفوتر: بدل أيقونة البوصلة، ومن غير تكرار مع اسم البراند
+    document.querySelectorAll(".brand .brand-mark").forEach(mark => {
+      const brand = mark.closest(".brand");
+      if (logo) {
+        mark.classList.add("has-logo");
+        mark.innerHTML = `<img src="${esc(logo)}" alt="${esc(C.BRAND_NAME || C.SITE_NAME)}">`;
+        if (brand) brand.classList.add("has-logo");
+      } else {
+        mark.classList.remove("has-logo");
+        mark.innerHTML = icon("compass");
+        if (brand) brand.classList.remove("has-logo");
+      }
+    });
+    // شعار قائمة الموبايل
+    const menuTop = document.querySelector(".mobile-menu-top");
+    if (menuTop) {
+      const prev = menuTop.querySelector(".menu-logo");
+      if (prev) prev.remove();
+      menuTop.classList.toggle("has-logo", !!logo);
+      if (logo) {
+        const img = document.createElement("img");
+        img.className = "menu-logo";
+        img.src = logo;
+        img.alt = "";
+        menuTop.insertBefore(img, menuTop.firstChild);
+      }
+    }
     const heroBg = contentMap["image.hero"];
     const hero = document.querySelector(".hero");
     if (hero) {
-      if (heroBg) { hero.style.backgroundImage = `linear-gradient(180deg, rgba(8,12,4,.55), rgba(8,12,4,.85)), url("${heroBg}")`; hero.style.backgroundSize = "cover"; hero.style.backgroundPosition = "center"; }
-      else { hero.style.backgroundImage = ""; }
+      if (heroBg) hero.style.setProperty("--hero-img", `url("${heroBg}")`);
+      else hero.style.removeProperty("--hero-img");
     }
   }
 

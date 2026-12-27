@@ -54,6 +54,7 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/edit.js"></script>
 <script>
 (async function () {
   await UI.boot();
@@ -75,7 +76,7 @@
 
   function card(c) {
     return `
-      <article class="course-card reveal">
+      <article class="course-card reveal" data-course-id="${c.id}">
         <a class="course-cover" href="course.html?id=${c.id}">
           ${UI.cover(c)}
         </a>

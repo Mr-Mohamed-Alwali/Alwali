@@ -68,6 +68,7 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/edit.js"></script>
 <script>
 (async function () {
   const me = await UI.boot();
@@ -99,9 +100,9 @@
     if (media && vid) {
       if (!DB.live && vid.indexOf("DEMO_") === 0) {
         /* وضع المعاينة: مكان الفيديو الحقيقي */
-        player.innerHTML = `<div class="player-locked" style="background:linear-gradient(160deg,var(--olive-700),#0a0f06)">
+        player.innerHTML = `<div class="player-locked" style="background:linear-gradient(160deg,var(--olive-700),#05080E)">
           <div>
-            <div class="lock-ic" style="background:rgba(201,227,94,.14); border-color:rgba(201,227,94,.4); color:var(--brand)">${icon("play")}</div>
+            <div class="lock-ic" style="background:rgba(0,128,255,.14); border-color:rgba(0,128,255,.4); color:var(--brand)">${icon("play")}</div>
             <h3>${esc(lesson.title)}</h3>
             <p>الفيديو الحقيقي بيتحط من لوحة التحكم — ده وضع معاينة.</p>
           </div></div>`;
@@ -120,7 +121,7 @@
     } else if (!me && lesson.is_free) {
       /* زائر على درس مجاني: مفيش مشاهدة قبل تسجيل الحساب */
       player.innerHTML = `<div class="player-locked"><div>
-        <div class="lock-ic" style="background:rgba(196,154,69,.16); border-color:rgba(196,154,69,.45); color:var(--brand-text)">${icon("user")}</div>
+        <div class="lock-ic" style="background:rgba(0,128,255,.14); border-color:rgba(0,128,255,.42); color:var(--brand-text)">${icon("user")}</div>
         <h3>${esc(UI.t("lesson.login_title"))}</h3>
         <p>${esc(UI.t("lesson.login_text"))}</p>
         <div class="btn-row" style="justify-content:center">
@@ -131,7 +132,7 @@
     } else if (hasAccess) {
       /* المستخدم مشترك/أدمن، بس مفيش فيديو مرفوع للدرس لسه */
       player.innerHTML = `<div class="player-locked"><div>
-        <div class="lock-ic" style="background:rgba(196,154,69,.16); border-color:rgba(196,154,69,.45); color:var(--brand-text)">${icon("clock")}</div>
+        <div class="lock-ic" style="background:rgba(0,128,255,.14); border-color:rgba(0,128,255,.42); color:var(--brand-text)">${icon("clock")}</div>
         <h3>${esc(UI.t("lesson.no_video_title"))}</h3>
         <p>${esc(UI.t("lesson.no_video_text"))}</p>
         <div class="btn-row" style="justify-content:center">

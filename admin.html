@@ -25,6 +25,7 @@
         </div>
       </div>
       <div class="btn-row">
+        <a class="btn btn-primary btn-sm" href="index.html?edit=1" target="_blank" rel="noopener" title="عدّل النصوص والصور والصفحة زي ما هي قدامك">عدّل الموقع</a>
         <a class="btn btn-ghost btn-sm" href="index.html" target="_blank">شوف الموقع</a>
         <button class="btn btn-ghost btn-sm" id="logout">خروج</button>
       </div>
@@ -150,8 +151,13 @@
         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
           <button class="btn btn-primary btn-sm" id="content-save">حفظ التعديلات</button>
           <span class="muted" style="font-size:.82rem" id="content-status">مفيش تعديلات لسه</span>
+          <a class="btn btn-primary btn-sm" href="index.html?edit=1" target="_blank" rel="noopener">عدّل الموقع بنفسك</a>
           <a class="btn btn-ghost btn-sm" href="index.html" target="_blank">شوف الموقع</a>
         </div>
+        <p class="muted" style="font-size:.8rem; margin:12px 0 0">
+          «عدّل الموقع» بيفتح الصفحة الرئيسية في وضع التعديل: دوس على أي نص واكتب مكانه، أو على أي صورة وارفع غيرها،
+          وكل التعديلات بتتحفظ مرة واحدة بزر «حفظ». كروت الكورسات فيها زرار «تعديل الكورس» بيفتح الاسم والسعر والغلاف.
+        </p>
       </div>
       <div id="content-groups"></div>
     </section>
@@ -232,6 +238,7 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/edit.js"></script>
 <script>
 (async function () {
   const me = await UI.boot({ guard: "admin" });

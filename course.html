@@ -114,6 +114,7 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/edit.js"></script>
 <script>
 (async function () {
   const me = await UI.boot();
@@ -255,7 +256,7 @@
         : hasVideo ? `<span class="badge badge-active">مفتوح</span>`
         : `<span class="badge badge-pending">${icon("clock")} ${esc(UI.t("lesson.no_video_title"))}</span>`;
       return `
-        <div class="lesson-row ${l.is_free ? "is-free" : ""} ${unlocked ? "" : "is-locked"}">
+        <div class="lesson-row ${l.is_free ? "is-free" : ""} ${unlocked ? "" : "is-locked"}" data-lesson-id="${l.id}">
           <div class="lesson-num">${i + 1}</div>
           <div class="lesson-main">
             <h4>${esc(l.title)}</h4>

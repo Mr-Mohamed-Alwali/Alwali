@@ -195,6 +195,7 @@
   <!-- ============ الخط الزمني ============ -->
   <section class="section" style="padding-top:0">
     <div class="wrap">
+      <div class="steps-layout">
       <div class="section-head reveal">
         <div>
           <span class="kicker" data-edit="home.steps.kicker">خط سير الطالب</span>
@@ -202,11 +203,31 @@
           <p data-edit="home.steps.text">أربع خطوات بس، وكل واحدة أقل من خمس دقايق.</p>
         </div>
       </div>
-      <div class="timeline">
-        <div class="tl-item reveal"><div class="tl-dot">١</div><h3 data-edit="home.steps.1.t">اعمل حسابك</h3><p data-edit="home.steps.1.x">إيميل وباسورد واسمك ورقمك — دقيقة واحدة، ومجاني.</p></div>
-        <div class="tl-item reveal"><div class="tl-dot">٢</div><h3 data-edit="home.steps.2.t">اختار كورسك واشترك</h3><p data-edit="home.steps.2.x">حوّل على فودافون كاش وابعت رقم العملية في فورم الاشتراك، والتفعيل بيتم في دقايق.</p></div>
-        <div class="tl-item reveal"><div class="tl-dot">٣</div><h3 data-edit="home.steps.3.t">اتفرّج ونزّل الملازم</h3><p data-edit="home.steps.3.x">كل الدروس بتفتح على حسابك، ومعاها ملزمة PDF لكل درس.</p></div>
-        <div class="tl-item reveal"><div class="tl-dot">٤</div><h3 data-edit="home.steps.4.t">امتحن واتأكد إنك فهمت</h3><p data-edit="home.steps.4.x">امتحان بعد كل وحدة، ومراجعات قبل الامتحان النهائي.</p></div>
+      <div class="step-card reveal">
+        <div class="step-card-head">
+          <h3 data-edit="home.steps.card_title">خطتك للبداية</h3>
+          <p data-edit="home.steps.card_sub">أربع خطوات مرتبة — من أول حساب لأول امتحان.</p>
+        </div>
+        <ul class="step-list">
+          <li class="step-row">
+            <span class="step-num">١</span>
+            <span class="step-txt"><b data-edit="home.steps.1.t">اعمل حسابك</b><span data-edit="home.steps.1.x">إيميل وباسورد واسمك ورقمك — دقيقة واحدة، ومجاني.</span></span>
+          </li>
+          <li class="step-row">
+            <span class="step-num">٢</span>
+            <span class="step-txt"><b data-edit="home.steps.2.t">اختار كورسك واشترك</b><span data-edit="home.steps.2.x">حوّل على فودافون كاش وابعت رقم العملية في فورم الاشتراك، والتفعيل بيتم في دقايق.</span></span>
+          </li>
+          <li class="step-row">
+            <span class="step-num">٣</span>
+            <span class="step-txt"><b data-edit="home.steps.3.t">اتفرّج ونزّل الملازم</b><span data-edit="home.steps.3.x">كل الدروس بتفتح على حسابك، ومعاها ملزمة PDF لكل درس.</span></span>
+          </li>
+          <li class="step-row is-last">
+            <span class="step-num">٤</span>
+            <span class="step-txt"><b data-edit="home.steps.4.t">امتحن واتأكد إنك فهمت</b><span data-edit="home.steps.4.x">امتحان بعد كل وحدة، ومراجعات قبل الامتحان النهائي.</span></span>
+          </li>
+        </ul>
+        <p class="step-caption" data-edit="home.steps.caption">نموذج توضيحي لخط سير الطالب على المنصة.</p>
+      </div>
       </div>
     </div>
   </section>
@@ -239,6 +260,7 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/edit.js"></script>
 <script>
 (async function () {
   await UI.boot();
@@ -265,7 +287,7 @@
   /* الكورسات */
   function courseCard(c) {
     return `
-      <article class="course-card reveal">
+      <article class="course-card reveal" data-course-id="${c.id}">
         <a class="course-cover" href="course.html?id=${c.id}">${UI.cover(c)}</a>
         <div class="course-body">
           <h3><a href="course.html?id=${c.id}">${esc(c.title)}</a></h3>
