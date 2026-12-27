@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ</title>
+<meta name="description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta name="author" content="محمد صبحي — منصة مستر محمد صبحي - الوالي">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="منصة مستر محمد صبحي - الوالي">
+<meta property="og:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
+<meta property="og:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta property="og:image" content="https://YOUR-DOMAIN/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
+<meta name="twitter:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta name="twitter:image" content="https://YOUR-DOMAIN/assets/img/og.png">
+
+<link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
+<script>(function(){try{var s=localStorage.getItem("sobhy_theme");var t=s||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body data-title="تسجيل الدخول">
+<div id="site-header"></div>
+
+<main class="auth-wrap">
+  <div class="auth-card card-panel">
+    <h1 id="auth-title">تسجيل الدخول</h1>
+    <p class="muted" style="font-size:.88rem; margin-bottom:18px" id="auth-sub">ادخل على حسابك وكمّل من الدرس اللي وقفت عنده.</p>
+
+    <div class="auth-tabs">
+      <button data-tab="login" class="is-active">دخول</button>
+      <button data-tab="register">حساب جديد</button>
+    </div>
+
+    <div class="form-msg" id="msg"></div>
+
+    <form id="form" novalidate>
+      <div class="field" data-only="register">
+        <label for="full_name">الاسم بالكامل</label>
+        <input class="input" id="full_name" name="full_name" autocomplete="name" placeholder="مثال: أحمد محمد علي">
+      </div>
+      <div class="field">
+        <label for="email">الإيميل</label>
+        <input class="input" id="email" name="email" type="email" dir="ltr" autocomplete="email" placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label for="password">الباسورد</label>
+        <input class="input" id="password" name="password" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••" required minlength="6">
+        <span class="hint" data-only="register">٦ حروف على الأقل.</span>
+      </div>
+      <div class="field" data-only="register">
+        <label for="phone">رقم الموبايل (واتساب)</label>
+        <input class="input" id="phone" name="phone" type="tel" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx">
+        <span class="hint">هنستخدمه في التفعيل والتواصل بس.</span>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit" id="submit-btn">دخول</button>
+    </form>
+
+    <div id="demo-box" class="hide" style="margin-top:20px; border-top:1px dashed var(--line); padding-top:16px">
+      <p class="muted" style="font-size:.8rem; margin-bottom:10px">وضع المعاينة — ادخل بحساب تجريبي:</p>
+      <div class="btn-row">
+        <button class="btn btn-ghost btn-sm" data-demo="student">طالب (سارة)</button>
+        <button class="btn btn-ghost btn-sm" data-demo="admin">أدمن (عبدالرحمن)</button>
+      </div>
+    </div>
+
+    <p class="muted" style="font-size:.8rem; margin:18px 0 0; text-align:center">
+      بالدخول انت موافق على إن بياناتك بتتحفظ علشان تفتح الدروس اللي مشترك فيها بس.
+    </p>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+(async function () {
+  await UI.boot();
+  const { esc } = UI;
+  const next = UI.param("next") || "dashboard.html";
+  let mode = location.hash === "#register" ? "register" : "login";
+
+  const form = document.getElementById("form");
+  const msg = document.getElementById("msg");
+  const btn = document.getElementById("submit-btn");
+
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("is-active", b.dataset.tab === m));
+    document.querySelectorAll("[data-only=register]").forEach(el => el.classList.toggle("hide", m !== "register"));
+    document.getElementById("auth-title").textContent = m === "register" ? UI.t("login.register_title") : UI.t("login.title");
+    document.getElementById("auth-sub").textContent = m === "register" ? UI.t("login.register_sub") : UI.t("login.sub");
+    btn.textContent = m === "register" ? UI.t("login.btn_register") : UI.t("login.btn_login");
+    document.getElementById("password").autocomplete = m === "register" ? "new-password" : "current-password";
+    msg.className = "form-msg";
+    history.replaceState(null, "", "#" + m);
+  }
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => setMode(b.dataset.tab));
+  setMode(mode);
+
+  const show = (text, kind) => { msg.textContent = text; msg.className = "form-msg is-" + kind; };
+
+  form.onsubmit = async e => {
+    e.preventDefault();
+    msg.className = "form-msg";
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    if (!email || !password) return show("اكتب الإيميل والباسورد.", "error");
+    if (mode === "register" && password.length < 6) return show("الباسورد لازم ٦ حروف على الأقل.", "error");
+    btn.disabled = true;
+    btn.textContent = "لحظة…";
+    try {
+      if (mode === "register") {
+        const full_name = document.getElementById("full_name").value.trim();
+        const phone = document.getElementById("phone").value.trim();
+        if (!full_name) throw new Error("اكتب اسمك بالكامل.");
+        await DB.signUp({ email, password, full_name, phone });
+        show("تمام! حسابك اتعمل.", "ok");
+      } else {
+        await DB.signIn(email, password);
+        show("أهلاً بيك 👋", "ok");
+      }
+      setTimeout(() => location.href = next, 600);
+    } catch (err) {
+      show(err.message || "حصلت مشكلة، جرب تاني.", err.needsConfirm ? "ok" : "error");
+      btn.disabled = false;
+      btn.textContent = mode === "register" ? UI.t("login.btn_register") : UI.t("login.btn_login");
+    }
+  };
+
+  /* أزرار المعاينة */
+  if (!DB.live) {
+    document.getElementById("demo-box").classList.remove("hide");
+    document.querySelectorAll("[data-demo]").forEach(b => b.onclick = async () => {
+      const isAdmin = b.dataset.demo === "admin";
+      document.getElementById("email").value = isAdmin ? "admin@demo.com" : "sara@demo.com";
+      document.getElementById("password").value = "123456";
+      setMode("login");
+      try { await DB.signIn(isAdmin ? "admin@demo.com" : "sara@demo.com", "123456"); location.href = isAdmin ? "admin.html" : next; }
+      catch (e) { show(e.message, "error"); }
+    });
+  }
+
+  /* لو داخل بالفعل */
+  if (DB.me()) { const p = DB.me(); show(`انت داخل بالفعل كـ ${p.full_name || p.email}`, "info"); }
+})();
+</script>
+</body>
+</html>

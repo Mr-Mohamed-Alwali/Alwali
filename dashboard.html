@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحتي</title>
+<link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
+<script>(function(){try{var s=localStorage.getItem("sobhy_theme");var t=s||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body data-title="لوحتي">
+<div id="site-header"></div>
+
+<main class="section" style="padding-top:26px">
+  <div class="wrap">
+    <div class="dash-head">
+      <div class="dash-identity">
+        <div class="dash-avatar" id="avatar">—</div>
+        <div>
+          <h1 id="hello">أهلاً بيك</h1>
+          <p id="hello-sub">دي لوحتك: كورساتك، حالة الاشتراك، والدروس المقفولة.</p>
+        </div>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-ghost btn-sm" href="index.html#courses">كل الكورسات</a>
+        <button class="btn btn-ghost btn-sm" id="logout">خروج</button>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat is-brand"><span>كورسات مفعّلة</span><b id="st-active">—</b></div>
+      <div class="stat"><span>دروس متاحة ليك</span><b id="st-lessons">—</b></div>
+      <div class="stat"><span>اشتراكات مستنية التفعيل</span><b id="st-pending">—</b></div>
+    </div>
+
+    <div class="card-panel" style="margin-bottom:26px">
+      <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end">
+        <div style="flex:1 1 240px">
+          <h3 style="font-size:1rem; margin:0 0 4px" data-edit="dashboard.code_title">طالب سنتر؟</h3>
+          <p class="muted" style="font-size:.84rem; margin:0; line-height:1.65" data-edit="dashboard.code_text">لو دفعت في السنتر، اكتب الكود اللي المستر اداهولك، وهيفتحلك كل الكورسات على حسابك من غير ما تدفع تاني.</p>
+        </div>
+        <form id="code-form" style="display:flex; gap:8px; flex:1 1 300px">
+          <input class="input code-input" id="cf-code" dir="ltr" placeholder="SNTR-XXXX-XXXX"
+                 autocomplete="off" spellcheck="false" autocapitalize="characters" style="max-width:220px">
+          <button class="btn btn-primary" type="submit" id="cf-submit">دخّل الكود</button>
+        </form>
+      </div>
+      <div class="form-msg" id="cf-msg"></div>
+    </div>
+
+    <div class="section-head" style="margin-bottom:14px">
+      <div><h2 style="font-size:1.25rem; margin:0">كورساتي</h2></div>
+    </div>
+    <div id="mine" class="stack" style="margin-bottom:34px"></div>
+
+    <div class="section-head" style="margin-bottom:14px">
+      <div><h2 style="font-size:1.25rem; margin:0">مقفول لحد ما تشترك</h2></div>
+      <span class="muted" style="font-size:.82rem" data-edit="dashboard.locked_hint">الدروس بتفتح أول ما الاشتراك يتفعّل</span>
+    </div>
+    <div id="locked" class="course-grid"></div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+(async function () {
+  const me = await UI.boot({ guard: "auth" });
+  if (!me) return;
+  const { esc, icon } = UI;
+
+  document.getElementById("logout").onclick = async () => { await DB.signOut(); location.href = "index.html"; };
+  /* كود السنتر */
+  document.getElementById("code-form").onsubmit = async e => {
+    e.preventDefault();
+    const inp = document.getElementById("cf-code");
+    const btn = document.getElementById("cf-submit");
+    const msg = document.getElementById("cf-msg");
+    if (!inp.value.trim()) { msg.className = "form-msg is-error"; msg.textContent = "اكتب الكود الأول."; return; }
+    btn.disabled = true; btn.textContent = "بيتحقق…";
+    try {
+      const r = await DB.redeemCode(inp.value);
+      msg.className = "form-msg is-ok";
+      msg.textContent = r.already
+        ? "الكود ده مستخدم على حسابك قبل كده ✅"
+        : (r.all_courses ? "تم ✅ كل الكورسات اتفتحت على حسابك، بنحدّث الصفحة…" : "تم ✅ اتفتح الكورس، بنحدّث الصفحة…");
+      setTimeout(() => location.reload(), 900);
+    } catch (err) {
+      msg.className = "form-msg is-error";
+      msg.textContent = err.message || "الكود مش شغال، جرب تاني.";
+      btn.disabled = false; btn.textContent = "دخّل الكود";
+    }
+  };
+
+  document.getElementById("hello").textContent = "أهلاً " + (me.full_name || "بيك");
+  document.getElementById("hello-sub").textContent = me.email + " · " + (me.role === "admin" ? "أدمن" : "طالب");
+  document.getElementById("avatar").textContent = (me.full_name || me.email || "؟").trim().charAt(0);
+
+  try {
+    const [subs, courses] = await Promise.all([DB.mySubs(), DB.listCourses({})]);
+    const active = DB.activeSubs(subs);
+    const pending = (subs || []).filter(s => s.status === "pending");
+    const activeIds = new Set(active.map(s => s.course_id));
+
+    /* إحصائيات */
+    let lessonCount = 0;
+    for (const s of active) {
+      try { lessonCount += (await DB.lessonsOf(s.course_id)).length; } catch (e) {}
+    }
+    document.getElementById("st-active").textContent = UI.num(active.length);
+    document.getElementById("st-lessons").textContent = UI.num(lessonCount);
+    document.getElementById("st-pending").textContent = UI.num(pending.length);
+
+    /* كورساتي */
+    const mineBox = document.getElementById("mine");
+    if (!active.length && !pending.length) {
+      mineBox.innerHTML = `<div class="empty">${icon("books")}
+        <div>لسه مفيش كورس مفعّل على حسابك.<br>اختار كورسك من تحت وابعت طلب الاشتراك من صفحته.</div>
+        <a class="btn btn-primary btn-sm" style="margin-top:14px" href="index.html#courses">اختار كورس</a></div>`;
+    } else {
+      mineBox.innerHTML = [...active.map(s => ({ s, state: "active" })), ...pending.map(s => ({ s, state: "pending" }))]
+        .map(({ s, state }) => {
+          const c = s.courses || courses.find(x => x.id === s.course_id) || {};
+          const exp = s.expires_at ? new Date(s.expires_at).toLocaleDateString("ar-EG") : null;
+          return `
+            <div class="sub-card">
+              <div>
+                <h4>${esc(c.title || "كورس")}</h4>
+                <div class="meta">
+                  <span>${DB.stageName(c.stage)}</span>
+                  ${state === "active"
+                    ? `<span class="badge badge-active">${icon("check")} مفعّل</span>`
+                    : `<span class="badge badge-pending">مستني التفعيل</span>`}
+                  ${exp ? `<span>ينتهي: ${exp}</span>` : ""}
+                  ${s.activated_at ? `<span>اتفعّل: ${new Date(s.activated_at).toLocaleDateString("ar-EG")}</span>` : ""}
+                  ${s.payment_ref ? `<span>رقم العملية: <b dir="ltr">${esc(s.payment_ref)}</b></span>` : ""}
+                  ${s.source === "code" ? `<span class="badge badge-free">كود سنتر</span>` : ""}
+                </div>
+              </div>
+              <div class="btn-row">
+                ${state === "active"
+                  ? `<a class="btn btn-brand btn-sm" href="course.html?id=${c.id || s.course_id}">ادخل الكورس</a>`
+                  : `<a class="btn btn-primary btn-sm" href="course.html?id=${c.id || s.course_id}#subscribe">كمّل الطلب</a>`}
+              </div>
+            </div>`;
+        }).join("");
+    }
+
+    /* المقفول */
+    const lockedCourses = courses.filter(c => !activeIds.has(c.id)).slice(0, 6);
+    document.getElementById("locked").innerHTML = lockedCourses.map(c => `
+      <article class="course-card reveal">
+        <a class="course-cover" href="course.html?id=${c.id}">${UI.cover(c)}</a>
+        <div class="course-body">
+          <h3><a href="course.html?id=${c.id}">${esc(c.title)}</a></h3>
+          <div class="course-meta">
+            <div class="price"><b>${DB.money(c.price)}</b><small>جنيه</small></div>
+            <span class="badge badge-lock">${icon("lock")} ${UI.num(c.lesson_count || 0)} درس</span>
+          </div>
+          <div class="course-actions"><a class="btn btn-primary btn-sm" href="course.html?id=${c.id}#subscribe">اشترك للمشاهدة</a></div>
+        </div>
+      </article>`).join("") || `<div class="empty">كل الكورسات مفعّلة على حسابك 🎉</div>`;
+    UI.reveal();
+  } catch (e) {
+    console.error(e);
+    UI.toast(e.message || "حصلت مشكلة في تحميل البيانات", "err");
+  }
+})();
+</script>
+</body>
+</html>

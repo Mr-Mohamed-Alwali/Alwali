@@ -1,0 +1,54 @@
+PASS | زائر يشوف الكورسات المنشورة | [{"n":4}]
+PASS | زائر ممنوع من lesson_media | permission denied for table lesson_media
+PASS | الطالب يشوف ميديا الدروس المجانية + المشترك فيها بس | صفوف ظاهرة=6 من 8
+PASS | درس مقفول: لينك اليوتيوب مش بيرجع | صفوف=0
+PASS | درس مجاني: اللينك بيرجع عادي | صفوف=1
+PASS | كورس مشترك فيه: كل الدروس راجعة بلينكات | 4/4
+PASS | كورس مش متفعّل: المقفول من غير لينك | —,—
+PASS | الطالب مش قادر يضيف كورس | new row violates row-level security policy for table "course
+PASS | الطالب مش قادر يفعّل اشتراكه بنفسه | اترفض بخطأ RLS
+PASS | الطالب مش قادر يرقّي نفسه أدمن | permission denied for table profiles
+PASS | الطالب يقدر يعدّل اسمه | [{"full_name":"سارة محمود"}]
+PASS | الطالب مش شايف بروفايل طالب تاني | صفوف=0
+PASS | الأدمن يشوف كل اللينكات | صفوف=8
+PASS | الأدمن يشوف كل الطلبة | صفوف=5
+PASS | الأدمن يقدر يضيف كورس | 
+PASS | بعد ما الأدمن فعّل: اللينك بقى ظاهر | صفوف=1
+PASS | بعد الإيقاف: اللينك اتقفل تاني | صفوف=0
+PASS | اشتراك منتهي: اللينك مقفول | صفوف=0
+PASS | الطالب يقدر يبعت طلب اشتراك (pending) | ok
+PASS | الطالب مش قادر يبعت طلب بحالة active | new row violates row-level security policy for table "subscr
+PASS | الطالب مش قادر يبعت طلب باسم طالب تاني | new row violates row-level security policy for table "subscr
+PASS | الطالب يعدّل رقم العملية وهو مستني | [{"payment_ref":"VF-222","status":"pending"}]
+PASS | الطالب مش قادر يفعّل طلبه بنفسه | new row violates row-level security policy for table "subscr
+PASS | قبل التفعيل: دروس الكورس المدفوعة مقفولة | صفوف=0
+PASS | الأدمن يشوف رقم العملية | [{"payment_ref":"VF-222"}]
+PASS | بعد تفعيل الأدمن: اللينكات بقت ظاهرة | صفوف=2
+PASS | الأدمن يقدر يولّد كود | ok
+PASS | الطالب مش شايف الأكواد خالص | صفوف=0
+PASS | الطالب مش قادر يضيف كود | new row violates row-level security policy for table "access
+PASS | الطالب مش قادر يكتب اشتراك active بحجة الكود | new row violates row-level security policy for table "subscr
+PASS | كود غلط: مرفوض | {"ok":false,"error":"not_found"}
+PASS | كود صح: الطالب اتفعّل | {"ok":true,"already":false,"course_id":"cc6e69c8-a501-42e1-be54-516f6e8bf9ee","all_courses":false,"course_title":"الدراسات الاجتماعية — الصف الثالث الإعدادي","courses_count":1}
+PASS | الاشتراك اتسجل active ومصدره كود | {"status":"active","source":"code","amount":"0.00","note":"كود سنتر: SNTR-ONE-0001"}
+PASS | بعد الكود: دروس الكورس بقت مفتوحة | صفوف=2
+PASS | كود كورس واحد: الكورسات التانية ما اتفتحتش | صفوف=0
+PASS | الكود اتعدّ استخدامه مرة واحدة | {"uses":1}
+PASS | الأدمن يقدر يولّد كود من غير كورس (كل الكورسات) | ok
+PASS | كود السنتر بيفتح كل الكورسات | {"ok":true,"already":false,"course_id":null,"all_courses":true,"course_title":null,"courses_count":5}
+PASS | اتعمل اشتراك active لكل كورس منشور | صفوف=5 من 5
+PASS | الطالب الجديد شايف لينكات كل الدروس المدفوعة | صفوف=4 من 4
+PASS | الكود اتعلّم إنه استُخدم | {"uses":1}
+PASS | نفس الطالب تاني: already بدون استهلاك | {"ok":true,"already":true,"course_id":null,"all_courses":true}
+PASS | كود طالب واحد: طالب تاني مرفوض | {"ok":false,"error":"used_up"}
+PASS | سجل مين دخّل بأنهي كود موجود | صفوف=2
+PASS | الطالب يشوف استخدامه هو بس | صفوف=1
+PASS | كود موقوف: مرفوض | {"ok":false,"error":"disabled"}
+PASS | كود منتهي: مرفوض | {"ok":false,"error":"expired"}
+PASS | زائر: الكود مرفوض من غير تسجيل دخول | {"ok":false,"error":"login"}
+PASS | الأدمن يقدر يوقف الكود | {"is_active":false}
+PASS | الأدمن يقدر يعدّل نص الموقع | ok
+PASS | الزائر يقرا نص الموقع المعدّل | [{"value":"التاريخ حكاية"}]
+PASS | الطالب مش قادر يعدّل نص الموقع | new row violates row-level security policy for table "site_c
+PASS | الطالب مش قادر يغيّر نص موجود | صفوف=0
+PASS | الأدمن يقدر يرجّع الافتراضي (حذف التعديل) | صفوف=0

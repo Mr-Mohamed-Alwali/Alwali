@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#c9e35e" stroke-width="1.6" opacity=".95">
+    <circle cx="100" cy="100" r="74" stroke-dasharray="2 7"/>
+    <circle cx="100" cy="100" r="60"/>
+    <!-- وردة البوصلة -->
+    <path d="M100 44 112 88 156 100 112 112 100 156 88 112 44 100 88 88Z"/>
+    <path d="M100 62 106 94 138 100 106 106 100 138 94 106 62 100 94 94Z" fill="#c9e35e" fill-opacity=".18"/>
+    <!-- هرم -->
+    <path d="M100 118 78 146h44z" fill="#f4a340" fill-opacity=".18" stroke="#f4a340"/>
+    <path d="M100 118v28"/>
+    <!-- أفق / خط زمني -->
+    <path d="M56 168h88" stroke="#c9e35e" stroke-opacity=".55"/>
+    <circle cx="72" cy="168" r="2.6" fill="#c9e35e" stroke="none"/>
+    <circle cx="100" cy="168" r="2.6" fill="#f4a340" stroke="none"/>
+    <circle cx="128" cy="168" r="2.6" fill="#c9e35e" stroke="none"/>
+    <!-- خطوط المخطوطة -->
+    <path d="M64 60c6-4 12-4 18 0M118 60c6-4 12-4 18 0" stroke-opacity=".6"/>
+  </g>
+</svg>

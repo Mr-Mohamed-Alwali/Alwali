@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة التحكم</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
+<script>(function(){try{var s=localStorage.getItem("sobhy_theme");var t=s||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body data-title="لوحة التحكم">
+<div id="site-header"></div>
+
+<main class="section" style="padding-top:26px">
+  <div class="wrap">
+    <div class="dash-head" style="margin-bottom:22px">
+      <div class="dash-identity">
+        <div class="dash-avatar">⚙</div>
+        <div>
+          <h1>لوحة التحكم</h1>
+          <p id="admin-sub">أضف الكورسات والدروس، وفعّل اشتراكات الطلبة.</p>
+        </div>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-ghost btn-sm" href="index.html" target="_blank">شوف الموقع</a>
+        <button class="btn btn-ghost btn-sm" id="logout">خروج</button>
+      </div>
+    </div>
+
+    <div class="admin-tabs">
+      <button data-panel="students" class="is-active">الطلاب والاشتراكات</button>
+      <button data-panel="courses">الكورسات</button>
+      <button data-panel="lessons">الدروس</button>
+      <button data-panel="content">محتوى الموقع</button>
+      <button data-panel="codes">أكواد السنتر</button>
+      <button data-panel="payments">المدفوعات</button>
+    </div>
+
+    <!-- ============ الطلاب ============ -->
+    <section data-view="students">
+      <div class="card-panel">
+        <div class="section-head" style="margin-bottom:16px">
+          <div><h2 style="font-size:1.15rem; margin:0">الطلاب</h2>
+            <p style="font-size:.84rem; margin:4px 0 0">دوس «فعّل» بعد ما تتأكد من التحويل على فودافون كاش.</p></div>
+          <input class="input" id="student-search" placeholder="ابحث بالاسم أو الإيميل أو الموبايل" style="max-width:280px">
+        </div>
+        <div id="students"></div>
+      </div>
+    </section>
+
+    <!-- ============ الكورسات ============ -->
+    <section data-view="courses" class="hide">
+      <div class="panel-grid">
+        <div class="card-panel">
+          <h2 style="font-size:1.15rem; margin-bottom:14px">الكورسات</h2>
+          <div id="courses-list"></div>
+        </div>
+        <div class="card-panel">
+          <h2 style="font-size:1.05rem; margin-bottom:14px" id="course-form-title">كورس جديد</h2>
+          <form id="course-form">
+            <input type="hidden" name="id">
+            <div class="field"><label>المرحلة</label>
+              <select class="select" name="stage" required>
+                <option value="primary">ابتدائي</option>
+                <option value="prep">إعدادي</option>
+                <option value="secondary">ثانوي</option>
+              </select>
+            </div>
+            <div class="field"><label>اسم الكورس</label>
+              <input class="input" name="title" required placeholder="مثال: الدراسات الاجتماعية — الصف الثالث الإعدادي">
+            </div>
+            <div class="field"><label>الوصف</label>
+              <textarea class="textarea" name="description" placeholder="سطرين عن الكورس بيشمل إيه"></textarea>
+            </div>
+            <div class="form-row">
+              <div class="field"><label>السعر (جنيه)</label><input class="input" name="price" type="number" min="0" step="1" value="0"></div>
+              <div class="field"><label>السعر قبل الخصم</label><input class="input" name="old_price" type="number" min="0" step="1" value="0"></div>
+            </div>
+            <div class="field"><label>صورة غلاف الكورس <span class="hint">(اختياري)</span></label>
+              <input class="input" name="cover_url" dir="ltr" placeholder="https://... أو ارفع صورة">
+              <label class="mini-btn" style="cursor:pointer; margin-top:8px; display:inline-block">
+                ارفع صورة من جهازك
+                <input type="file" accept="image/*" id="cover-file" style="display:none">
+              </label>
+            </div>
+            <div class="stack" style="margin-bottom:16px">
+              <label class="switch"><input type="checkbox" name="is_published" checked> منشور على الموقع</label>
+              <label class="switch"><input type="checkbox" name="is_featured"> يظهر في «الكورسات المقترحة»</label>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-block" type="submit">حفظ الكورس</button>
+              <button class="btn btn-ghost" type="button" id="course-reset">جديد</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ الدروس ============ -->
+    <section data-view="lessons" class="hide">
+      <div class="panel-grid">
+        <div class="card-panel">
+          <div class="section-head" style="margin-bottom:14px">
+            <div><h2 style="font-size:1.15rem; margin:0">الدروس</h2></div>
+            <select class="select" id="lesson-course" style="max-width:280px"></select>
+          </div>
+          <div id="lessons-list"></div>
+        </div>
+        <div class="card-panel">
+          <h2 style="font-size:1.05rem; margin-bottom:14px" id="lesson-form-title">درس جديد</h2>
+          <form id="lesson-form">
+            <input type="hidden" name="id">
+            <input type="hidden" name="course_id">
+            <div class="field"><label>اسم الدرس</label><input class="input" name="title" required></div>
+            <div class="field"><label>وصف قصير <span class="hint">(اختياري)</span></label><input class="input" name="description"></div>
+            <div class="form-row">
+              <div class="field"><label>المدة (دقيقة)</label><input class="input" name="duration_minutes" type="number" min="0" value="0"></div>
+              <div class="field"><label>الترتيب</label><input class="input" name="sort" type="number" min="1" value="1"></div>
+            </div>
+            <div class="field"><label>لينك اليوتيوب (Unlisted)</label>
+              <input class="input" name="youtube_url" dir="ltr" placeholder="https://www.youtube.com/watch?v=...">
+              <span class="hint">اللينك ده مش بيوصل للطالب غير لو مشترك أو الدرس مجاني.</span>
+            </div>
+            <div class="field"><label>لينك الملزمة PDF</label>
+              <input class="input" name="pdf_url" dir="ltr" placeholder="https://drive.google.com/...">
+            </div>
+            <label class="switch" style="margin-bottom:16px"><input type="checkbox" name="is_free"> درس مجاني (مفتوح للكل)</label>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-block" type="submit">حفظ الدرس</button>
+              <button class="btn btn-ghost" type="button" id="lesson-reset">جديد</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ محتوى الموقع ============ -->
+    <section data-view="content" class="hide">
+      <div class="card-panel" style="margin-bottom:16px">
+        <div class="section-head" style="margin-bottom:14px">
+          <div>
+            <h2 style="font-size:1.15rem; margin:0">محتوى الموقع</h2>
+            <p style="font-size:.84rem; margin:4px 0 0">عدّل أي نص أو صورة هنا، والتغيير بيظهر على الموقع على طول — من غير كود.</p>
+          </div>
+          <input class="input" id="content-search" placeholder="ابحث في النصوص…" style="max-width:240px">
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+          <button class="btn btn-primary btn-sm" id="content-save">حفظ التعديلات</button>
+          <span class="muted" style="font-size:.82rem" id="content-status">مفيش تعديلات لسه</span>
+          <a class="btn btn-ghost btn-sm" href="index.html" target="_blank">شوف الموقع</a>
+        </div>
+      </div>
+      <div id="content-groups"></div>
+    </section>
+
+    <!-- ============ أكواد السنتر ============ -->
+    <section data-view="codes" class="hide">
+      <div class="panel-grid">
+        <div class="card-panel">
+          <div class="section-head" style="margin-bottom:16px">
+            <div><h2 style="font-size:1.15rem; margin:0">أكواد السنتر</h2>
+              <p style="font-size:.84rem; margin:4px 0 0">طلاب السنتر اللي دفعوا هناك بيدخلوا الكود ويفتح الكورس من غير دفع.</p></div>
+          </div>
+          <div id="codes-list"></div>
+        </div>
+        <div class="card-panel">
+          <h2 style="font-size:1.05rem; margin-bottom:14px">كود جديد</h2>
+          <form id="code-form">
+            <div class="field"><label>الكود بيفتح إيه؟</label>
+              <select class="select" name="course_id" id="code-course"></select>
+              <span class="hint">«كل الكورسات» هو الافتراضي لطلاب السنتر.</span></div>
+            <div class="field"><label>الكود</label>
+              <div style="display:flex; gap:8px">
+                <input class="input" name="code" dir="ltr" placeholder="SNTR-XXXX-XXXX" required style="letter-spacing:.1em; text-transform:uppercase">
+                <button class="mini-btn" type="button" id="code-gen">ولّد</button>
+              </div>
+              <span class="hint">اكتبه بنفسك أو دوس «ولّد». حروف كبيرة وأرقام، من غير مسافات.</span></div>
+            <div class="form-row">
+              <div class="field"><label>عدد الاستخدامات</label>
+                <input class="input" name="max_uses" type="number" min="1" value="1"></div>
+              <div class="field"><label>ينتهي في <span class="hint">(اختياري)</span></label>
+                <input class="input" name="expires_at" type="date"></div>
+            </div>
+            <div class="field"><label>ملاحظات</label>
+              <input class="input" name="note" placeholder="اسم الطالب أو السنتر — مثلًا: نور الدين حسن"></div>
+            <button class="btn btn-primary btn-block" type="submit">حفظ الكود</button>
+          </form>
+          <div class="note" style="border-inline-start:3px solid var(--warn); background:color-mix(in srgb, var(--accent) 12%, transparent); padding:12px 14px; border-radius:10px; font-size:.82rem; margin-top:14px; line-height:1.65">
+            <b>الطريقة المفضّلة:</b> كود لكل طالب لوحده (عدد الاستخدامات = ١) بيفتح كل الكورسات — كده تعرف مين دخّل بكود ومين لأ.
+            ولو عايز كود واحد لمجموعة، زوّد العدد. لو الكود اتنسخ على جروب كبير، أوقفه من الزرار جنبه.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ المدفوعات ============ -->
+    <section data-view="payments" class="hide">
+      <div class="panel-grid">
+        <div class="card-panel">
+          <h2 style="font-size:1.15rem; margin-bottom:14px">مين دفع إمتى</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>الطالب</th><th>الكورس</th><th>المبلغ</th><th>المرجع</th><th>تاريخ الدفع</th></tr></thead>
+              <tbody id="payments-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card-panel">
+          <h2 style="font-size:1.05rem; margin-bottom:14px">سجّل دفعة</h2>
+          <form id="payment-form">
+            <div class="field"><label>الطالب</label><select class="select" name="student_id" required id="pay-student"></select></div>
+            <div class="field"><label>الكورس</label><select class="select" name="course_id" required id="pay-course"></select></div>
+            <div class="form-row">
+              <div class="field"><label>المبلغ</label><input class="input" name="amount" type="number" min="0" value="0"></div>
+              <div class="field"><label>رقم عملية فودافون كاش</label><input class="input" name="reference" dir="ltr" placeholder="VF-..."></div>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">تسجيل الدفعة</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+(async function () {
+  const me = await UI.boot({ guard: "admin" });
+  if (!me) return;
+  const { esc, icon, toast } = UI;
+  document.getElementById("logout").onclick = async () => { await DB.signOut(); location.href = "index.html"; };
+
+  let courses = [], students = [];
+  const STATUS = { active: ["مفعّل", "badge-active"], pending: ["مستني", "badge-pending"], suspended: ["موقوف", "badge-off"] };
+
+  /* ---------- تبويبات ---------- */
+  document.querySelectorAll("[data-panel]").forEach(b => b.onclick = () => {
+    document.querySelectorAll("[data-panel]").forEach(x => x.classList.toggle("is-active", x === b));
+    document.querySelectorAll("[data-view]").forEach(v => v.classList.toggle("hide", v.dataset.view !== b.dataset.panel));
+    if (b.dataset.panel === "content") loadContentEditor().catch(e => toast(e.message, "err"));
+  });
+
+  /* ---------- تحميل ---------- */
+  async function loadCourses() {
+    courses = await DB.listCourses({});
+    const opts = courses.map(c => `<option value="${c.id}">${esc(c.title)}</option>`).join("");
+    document.getElementById("lesson-course").innerHTML = opts;
+    document.getElementById("pay-course").innerHTML = opts;
+    document.getElementById("code-course").innerHTML = `<option value="">كل الكورسات (الافتراضي)</option>` + opts;
+    document.getElementById("courses-list").innerHTML = courses.length ? courses.map(c => `
+      <div class="admin-item">
+        <div class="t">
+          <h4>${esc(c.title)}</h4>
+          <div class="s">${DB.stageName(c.stage)} · ${DB.money(c.price)} جنيه · ${c.lesson_count || 0} درس
+            ${c.is_published ? "" : " · <span class='badge badge-off'>مخفي</span>"}
+            ${c.is_featured ? " · <span class='badge badge-free'>مقترح</span>" : ""}</div>
+        </div>
+        <div class="row-actions">
+          <button class="mini-btn" data-edit-course="${c.id}">تعديل</button>
+          <button class="mini-btn" data-lessons-course="${c.id}">دروسه</button>
+          <button class="mini-btn danger" data-del-course="${c.id}">حذف</button>
+        </div>
+      </div>`).join("") : `<div class="empty">مفيش كورسات — ابدأ بإضافة كورس من الفورم.</div>`;
+
+    document.querySelectorAll("[data-edit-course]").forEach(b => b.onclick = () => {
+      const c = courses.find(x => x.id === b.dataset.editCourse);
+      const f = document.getElementById("course-form");
+      f.id.value = c.id; f.stage.value = c.stage; f.title.value = c.title;
+      f.description.value = c.description || ""; f.price.value = c.price; f.old_price.value = c.old_price || 0;
+      f.cover_url.value = c.cover_url || ""; f.is_published.checked = c.is_published; f.is_featured.checked = c.is_featured;
+      document.getElementById("course-form-title").textContent = "تعديل: " + c.title;
+      document.querySelector("[data-panel=courses]").click();
+      f.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    document.querySelectorAll("[data-del-course]").forEach(b => b.onclick = async () => {
+      if (!confirm("حذف الكورس وكل دروسه؟ مفيش رجوع.")) return;
+      try { await DB.admin.deleteCourse(b.dataset.delCourse); toast("اتحذف", "ok"); await refresh(); }
+      catch (e) { toast(e.message, "err"); }
+    });
+    document.querySelectorAll("[data-lessons-course]").forEach(b => b.onclick = () => {
+      document.querySelector("[data-panel=lessons]").click();
+      document.getElementById("lesson-course").value = b.dataset.lessonsCourse;
+      loadLessons();
+    });
+  }
+
+  async function loadStudents() {
+    students = await DB.admin.students();
+    const q = (document.getElementById("student-search").value || "").trim().toLowerCase();
+    const list = students.filter(s => !q || [s.full_name, s.email, s.phone].join(" ").toLowerCase().includes(q));
+    document.getElementById("pay-student").innerHTML = students
+      .filter(s => s.role !== "admin")
+      .map(s => `<option value="${s.id}">${esc(s.full_name || s.email)}</option>`).join("");
+
+    document.getElementById("students").innerHTML = list.length ? list.map(s => {
+      const subs = s.subscriptions || [];
+      return `
+        <div class="admin-item student-row">
+          <div style="display:flex; gap:12px; align-items:center">
+            <div class="dash-avatar" style="width:40px;height:40px;font-size:.95rem">${esc((s.full_name || "؟").charAt(0))}</div>
+            <div class="t">
+              <h4>${esc(s.full_name || "بدون اسم")} ${s.role === "admin" ? `<span class="badge badge-free">أدمن</span>` : ""}</h4>
+              <div class="s">${esc(s.email || "")} ${s.phone ? "· " + esc(s.phone) : ""} · انضم ${new Date(s.created_at).toLocaleDateString("ar-EG")}</div>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px">
+            ${subs.length ? subs.map(sub => {
+              const [label, cls] = STATUS[sub.status] || ["—", "badge-lock"];
+              return `<span class="badge ${cls}" style="gap:8px; padding:6px 10px">
+                ${esc((sub.courses && sub.courses.title) || "كورس")}${sub.source === "code" ? " · كود" : ""}
+                <button class="mini-btn" data-toggle="${s.id}|${sub.course_id}|${sub.status}">${sub.status === "active" ? "إيقاف" : "تفعيل"}</button>
+              </span>`;
+            }).join("") : `<span class="muted" style="font-size:.82rem">مفيش اشتراكات لسه</span>`}
+          </div>
+          ${subs.filter(x => x.status === "pending").map(x => `
+            <div style="font-size:.76rem; color:var(--muted); border-inline-start:2px solid var(--warn); padding-inline-start:8px">
+              طلب: <b style="color:var(--text)">${esc((x.courses && x.courses.title) || "كورس")}</b>
+              ${x.payment_ref ? `· رقم العملية <b dir="ltr" style="color:var(--brand)">${esc(x.payment_ref)}</b>` : "· مفيش رقم عملية"}
+              ${x.note ? `· ${esc(x.note)}` : ""}
+              ${x.started_at ? `· ${new Date(x.started_at).toLocaleDateString("ar-EG")}` : ""}
+            </div>`).join("")}
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <select class="select" data-addsub="${s.id}" style="max-width:260px">
+              <option value="">اختار كورس للتفعيل…</option>
+              ${courses.map(c => `<option value="${c.id}">${esc(c.title)}</option>`).join("")}
+            </select>
+            <button class="mini-btn" data-activate="${s.id}">فعّل الكورس</button>
+            <a class="mini-btn" target="_blank" rel="noopener" href="${UI.waLink("أهلاً " + (s.full_name || "") + "، اشتراكك في المنصة اتفعّل ✅")}">واتساب</a>
+          </div>
+        </div>`;
+    }).join("") : `<div class="empty">مفيش طلبة مسجلين لسه.</div>`;
+
+    document.querySelectorAll("[data-toggle]").forEach(b => b.onclick = async () => {
+      const [student_id, course_id, status] = b.dataset.toggle.split("|");
+      const next = status === "active" ? "suspended" : "active";
+      b.disabled = true;
+      try { await DB.admin.setSub({ student_id, course_id, status: next }); toast(next === "active" ? "اتفعّل ✅" : "اتوقف", "ok"); await refresh(); }
+      catch (e) { toast(e.message, "err"); b.disabled = false; }
+    });
+    document.querySelectorAll("[data-activate]").forEach(b => b.onclick = async () => {
+      const sel = document.querySelector(`[data-addsub="${b.dataset.activate}"]`);
+      if (!sel.value) return toast("اختار كورس الأول", "err");
+      try { await DB.admin.setSub({ student_id: b.dataset.activate, course_id: sel.value, status: "active" }); toast("اتفعّل ✅", "ok"); await refresh(); }
+      catch (e) { toast(e.message, "err"); }
+    });
+  }
+
+  async function loadLessons() {
+    const courseId = document.getElementById("lesson-course").value;
+    const box = document.getElementById("lessons-list");
+    if (!courseId) { box.innerHTML = `<div class="empty">أضف كورس الأول.</div>`; return; }
+    const lessons = await DB.lessonsOf(courseId);
+    document.getElementById("lesson-form").course_id.value = courseId;
+    box.innerHTML = lessons.length ? lessons.map((l, i) => {
+      const m = (l.lesson_media && l.lesson_media[0]) || {};
+      return `<div class="admin-item">
+        <div class="lesson-num">${i + 1}</div>
+        <div class="t"><h4>${esc(l.title)}</h4>
+          <div class="s">${UI.dur(l.duration_minutes)} ${l.is_free ? "· مجاني" : "· مدفوع"} ${m.youtube_url ? "· فيديو ✓" : "· <span style='color:var(--danger)'>مفيش فيديو</span>"} ${m.pdf_url ? "· PDF ✓" : ""}</div>
+        </div>
+        <div class="row-actions">
+          <button class="mini-btn" data-edit-lesson="${l.id}">تعديل</button>
+          <button class="mini-btn danger" data-del-lesson="${l.id}">حذف</button>
+        </div>
+      </div>`;
+    }).join("") : `<div class="empty">مفيش دروس في الكورس ده — ضيف أول درس من الفورم.</div>`;
+
+    document.querySelectorAll("[data-edit-lesson]").forEach(b => b.onclick = async () => {
+      const l = await DB.getLesson(b.dataset.editLesson);
+      const m = (l.lesson_media && l.lesson_media[0]) || {};
+      const f = document.getElementById("lesson-form");
+      f.id.value = l.id; f.course_id.value = l.course_id; f.title.value = l.title;
+      f.description.value = l.description || ""; f.duration_minutes.value = l.duration_minutes;
+      f.sort.value = l.sort; f.youtube_url.value = m.youtube_url || ""; f.pdf_url.value = m.pdf_url || "";
+      f.is_free.checked = l.is_free;
+      document.getElementById("lesson-form-title").textContent = "تعديل: " + l.title;
+      f.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    document.querySelectorAll("[data-del-lesson]").forEach(b => b.onclick = async () => {
+      if (!confirm("حذف الدرس؟")) return;
+      try { await DB.admin.deleteLesson(b.dataset.delLesson); toast("اتحذف", "ok"); await loadLessons(); }
+      catch (e) { toast(e.message, "err"); }
+    });
+  }
+
+  async function loadCodes() {
+    const rows = await DB.admin.codes();
+    const box = document.getElementById("codes-list");
+    box.innerHTML = rows.length ? rows.map(k => {
+      const full = k.uses >= k.max_uses;
+      const dead = !k.is_active || full || (k.expires_at && new Date(k.expires_at) <= new Date());
+      const exp = k.expires_at ? new Date(k.expires_at).toLocaleDateString("ar-EG") : "مفتوح";
+      return `
+        <div class="admin-item">
+          <div class="t">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+              <span class="code-chip">${esc(k.code)}</span>
+              <button class="mini-btn" data-copy="${esc(k.code)}">نسخ</button>
+              ${dead ? `<span class="badge badge-off">${k.is_active ? "خلص" : "موقوف"}</span>` : `<span class="badge badge-active">شغال</span>`}
+            </div>
+            <div class="s" style="margin-top:6px">
+              ${k.course_id ? esc((k.courses && k.courses.title) || "كورس") : "كل الكورسات"}
+              · استُخدم <b>${UI.num(k.uses)}</b> من ${UI.num(k.max_uses)}
+              · ينتهي: ${exp}
+              ${k.note ? "· " + esc(k.note) : ""}
+            </div>
+            ${(k.code_redemptions || []).length ? `<div class="s" style="margin-top:4px; font-size:.74rem">
+              دخّله: ${k.code_redemptions.map(r => esc((r.profiles && r.profiles.full_name) || "طالب")).join(" · ")}
+            </div>` : ""}
+          </div>
+          <div class="row-actions">
+            <button class="mini-btn" data-toggle-code="${k.id}|${k.is_active ? "0" : "1"}">${k.is_active ? "إيقاف" : "تشغيل"}</button>
+            <button class="mini-btn danger" data-del-code="${k.id}">حذف</button>
+          </div>
+        </div>`;
+    }).join("") : `<div class="empty">مفيش أكواد لسه — ولّد أول كود من الفورم.</div>`;
+
+    box.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy); toast("اتنسخ ✅", "ok"); }
+      catch (e) { toast("انسخه بإيدك: " + b.dataset.copy, "err"); }
+    });
+    box.querySelectorAll("[data-toggle-code]").forEach(b => b.onclick = async () => {
+      const [id, next] = b.dataset.toggleCode.split("|");
+      try { await DB.admin.toggleCode(id, next === "1"); toast("اتحفظ ✅", "ok"); await loadCodes(); }
+      catch (e) { toast(e.message, "err"); }
+    });
+    box.querySelectorAll("[data-del-code]").forEach(b => b.onclick = async () => {
+      if (!confirm("حذف الكود؟ الطلبة اللي دخلوه مش هيتأثروا.")) return;
+      try { await DB.admin.deleteCode(b.dataset.delCode); toast("اتحذف", "ok"); await loadCodes(); }
+      catch (e) { toast(e.message, "err"); }
+    });
+  }
+
+  function newCode() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const part = n => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    return "SNTR-" + part(4) + "-" + part(4);
+  }
+
+  async function loadPayments() {
+    const rows = await DB.admin.payments();
+    document.getElementById("payments-body").innerHTML = rows.length ? rows.map(p => `
+      <tr>
+        <td>${esc((p.profiles && p.profiles.full_name) || "—")}</td>
+        <td>${esc((p.courses && p.courses.title) || "—")}</td>
+        <td><b>${DB.money(p.amount)}</b> جنيه</td>
+        <td dir="ltr" style="font-size:.8rem">${esc(p.reference || "—")}</td>
+        <td>${p.paid_at ? new Date(p.paid_at).toLocaleDateString("ar-EG") : "—"}</td>
+      </tr>`).join("") : `<tr><td colspan="5" class="muted" style="text-align:center; padding:24px">مفيش مدفوعات مسجلة.</td></tr>`;
+  }
+
+  async function refresh() { await loadCourses(); await loadStudents(); await loadLessons(); await loadPayments(); await loadCodes(); }
+
+  /* ---------- فورم الكورس ---------- */
+  document.getElementById("course-form").onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target;
+    const data = {
+      id: f.id.value || null, stage: f.stage.value, title: f.title.value.trim(),
+      description: f.description.value.trim(), price: f.price.value, old_price: f.old_price.value,
+      cover_url: f.cover_url.value.trim(), is_published: f.is_published.checked, is_featured: f.is_featured.checked
+    };
+    if (!data.title) return toast("اكتب اسم الكورس", "err");
+    try { await DB.admin.saveCourse(data); toast("اتحفظ ✅", "ok"); resetCourse(); await refresh(); }
+    catch (err) { toast(err.message, "err"); }
+  };
+  function resetCourse() {
+    const f = document.getElementById("course-form");
+    f.reset(); f.id.value = ""; f.is_published.checked = true;
+    document.getElementById("course-form-title").textContent = "كورس جديد";
+  }
+  document.getElementById("course-reset").onclick = resetCourse;
+
+  document.getElementById("cover-file").onchange = async e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      toast("بيرفع الصورة…", "ok");
+      const url = await DB.admin.uploadImage(file);
+      document.querySelector('#course-form [name="cover_url"]').value = url;
+      toast("اترفعت ✅ — دوس «حفظ الكورس»", "ok");
+    } catch (err) { toast(err.message, "err"); }
+    e.target.value = "";
+  };
+
+  /* ---------- فورم الدرس ---------- */
+  document.getElementById("lesson-form").onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target;
+    const data = {
+      id: f.id.value || null, course_id: f.course_id.value || document.getElementById("lesson-course").value,
+      title: f.title.value.trim(), description: f.description.value.trim(),
+      duration_minutes: f.duration_minutes.value, sort: f.sort.value, is_free: f.is_free.checked,
+      youtube_url: f.youtube_url.value.trim(), pdf_url: f.pdf_url.value.trim()
+    };
+    if (!data.title) return toast("اكتب اسم الدرس", "err");
+    try { await DB.admin.saveLesson(data); toast("اتحفظ ✅", "ok"); resetLesson(); await loadLessons(); }
+    catch (err) { toast(err.message, "err"); }
+  };
+  function resetLesson() {
+    const f = document.getElementById("lesson-form");
+    const cid = document.getElementById("lesson-course").value;
+    f.reset(); f.id.value = ""; f.course_id.value = cid;
+    document.getElementById("lesson-form-title").textContent = "درس جديد";
+  }
+  document.getElementById("lesson-reset").onclick = resetLesson;
+  document.getElementById("lesson-course").onchange = () => { resetLesson(); loadLessons(); };
+
+  /* ---------- محرر المحتوى ---------- */
+  const SC = window.SITE_CONTENT || { groups: [], defaults: {} };
+  let savedContent = {};      // اللي متخزن فعلًا
+  let draft = {};             // التعديلات اللي لسه متحفظتش
+  let contentLoaded = false;
+
+  const isDirty = () => Object.keys(draft).length > 0;
+
+  function setStatus() {
+    const n = Object.keys(draft).length;
+    const el = document.getElementById("content-status");
+    el.textContent = n ? `${UI.num(n)} تعديل مش متحفظ` : "مفيش تعديلات لسه";
+    el.style.color = n ? "var(--warn)" : "";
+  }
+
+  function fieldHtml(it) {
+    const base = savedContent[it.k] !== undefined ? savedContent[it.k] : (SC.defaults[it.k] || "");
+    const val = draft[it.k] !== undefined ? draft[it.k] : base;
+    const isImg = it.k.indexOf("image.") === 0;
+    const changed = draft[it.k] !== undefined || savedContent[it.k] !== undefined;
+
+    if (isImg) {
+      const shown = val || SC.defaults[it.k] || "";
+      return `
+        <div class="content-field" data-k="${it.k}">
+          <label>${esc(it.label)}</label>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+            <div class="img-prev">${shown ? `<img src="${esc(shown)}" alt="">` : `<span>مفيش صورة</span>`}</div>
+            <label class="mini-btn" style="cursor:pointer; margin:0">
+              ارفع صورة
+              <input type="file" accept="image/*" data-upload="${it.k}" style="display:none">
+            </label>
+            ${changed ? `<button type="button" class="mini-btn danger" data-reset="${it.k}">رجّع الأصل</button>` : ""}
+            <span class="muted" style="font-size:.76rem" data-upload-msg="${it.k}"></span>
+          </div>
+        </div>`;
+    }
+
+    const tag = it.type === "area" ? "textarea" : "input";
+    const input = it.type === "area"
+      ? `<textarea class="textarea" rows="3" data-field="${it.k}">${esc(val)}</textarea>`
+      : `<input class="input" data-field="${it.k}" value="${esc(val)}" ${it.dir ? `dir="${it.dir}"` : ""}>`;
+    return `
+      <div class="content-field" data-k="${it.k}">
+        <label>${esc(it.label)}${changed ? ` <span class="badge badge-pending" style="font-size:.66rem">معدّل</span>` : ""}</label>
+        ${input}
+        ${changed ? `<button type="button" class="mini-btn danger" data-reset="${it.k}" style="margin-top:6px">رجّع الافتراضي</button>` : ""}
+      </div>`;
+  }
+
+  function renderContent(filter) {
+    const q = (filter || "").trim().toLowerCase();
+    const box = document.getElementById("content-groups");
+    box.innerHTML = SC.groups.map(g => {
+      const items = g.items.filter(it => !q ||
+        (it.label || "").toLowerCase().includes(q) ||
+        (SC.defaults[it.k] || "").toLowerCase().includes(q) ||
+        (savedContent[it.k] || "").toLowerCase().includes(q) ||
+        (draft[it.k] || "").toLowerCase().includes(q));
+      if (!items.length) return "";
+      return `
+        <details class="content-group" ${q || g.type === "images" || g.id === "brand" ? "open" : ""}>
+          <summary>
+            <span>${esc(g.title)}</span>
+            <span class="muted" style="font-size:.76rem">${UI.num(items.length)} خانة</span>
+          </summary>
+          ${g.note ? `<p class="muted" style="font-size:.8rem; margin:6px 0 12px">${esc(g.note)}</p>` : ""}
+          <div class="content-grid">${items.map(fieldHtml).join("")}</div>
+        </details>`;
+    }).join("") || `<div class="empty">مفيش نتايج للبحث ده.</div>`;
+
+    box.querySelectorAll("[data-field]").forEach(el => {
+      el.oninput = () => {
+        const k = el.dataset.field;
+        const base = savedContent[k] !== undefined ? savedContent[k] : (SC.defaults[k] || "");
+        if (el.value === base) delete draft[k];
+        else draft[k] = el.value;
+        setStatus();
+      };
+    });
+
+    box.querySelectorAll("[data-reset]").forEach(b => b.onclick = async () => {
+      const k = b.dataset.reset;
+      try {
+        await DB.admin.resetContent([k]);
+        delete savedContent[k];
+        delete draft[k];
+        toast("رجّع الافتراضي ✅", "ok");
+        await loadContentEditor(true);
+      } catch (e) { toast(e.message, "err"); }
+    });
+
+    box.querySelectorAll("[data-upload]").forEach(inp => inp.onchange = async () => {
+      const file = inp.files && inp.files[0];
+      if (!file) return;
+      const k = inp.dataset.upload;
+      const msgEl = box.querySelector(`[data-upload-msg="${k}"]`);
+      if (msgEl) msgEl.textContent = "بيرفع…";
+      try {
+        const url = await DB.admin.uploadImage(file);
+        draft[k] = url;
+        setStatus();
+        toast("الصورة اترفعت — دوس «حفظ التعديلات» ✅", "ok");
+        renderContent(document.getElementById("content-search").value);
+      } catch (e) {
+        if (msgEl) msgEl.textContent = "";
+        toast(e.message, "err");
+      }
+    });
+  }
+
+  async function loadContentEditor(force) {
+    if (!contentLoaded || force) {
+      savedContent = (await DB.content()) || {};
+      contentLoaded = true;
+    }
+    renderContent(document.getElementById("content-search").value);
+    setStatus();
+  }
+
+  document.getElementById("content-search").oninput = e => renderContent(e.target.value);
+
+  document.getElementById("content-save").onclick = async () => {
+    if (!isDirty()) return toast("مفيش تعديلات", "err");
+    const btn = document.getElementById("content-save");
+    btn.disabled = true; btn.textContent = "بيحفظ…";
+    try {
+      await DB.admin.saveContent(draft);
+      savedContent = Object.assign({}, savedContent, draft);
+      draft = {};
+      setStatus();
+      toast("اتحفظ ✅ — افتح الموقع وشوف", "ok");
+      await loadContentEditor(true);
+    } catch (e) {
+      toast(e.message, "err");
+    } finally {
+      btn.disabled = false; btn.textContent = "حفظ التعديلات";
+    }
+  };
+
+  /* ---------- فورم كود السنتر ---------- */
+  document.getElementById("code-gen").onclick = () => {
+    document.querySelector("#code-form [name=code]").value = newCode();
+  };
+  document.getElementById("code-form").onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target;
+    const code = f.code.value.trim();
+    if (!code) return toast("اكتب الكود أو دوس «ولّد»", "err");
+    try {
+      await DB.admin.createCode({
+        course_id: f.course_id.value || null, code,
+        max_uses: f.max_uses.value, note: f.note.value.trim(),
+        expires_at: f.expires_at.value ? new Date(f.expires_at.value + "T23:59:59").toISOString() : null
+      });
+      toast("اتحفظ ✅", "ok");
+      f.code.value = ""; f.note.value = ""; f.expires_at.value = "";
+      await loadCodes();
+    } catch (err) { toast(err.message, "err"); }
+  };
+
+  /* ---------- فورم الدفعة ---------- */
+  document.getElementById("payment-form").onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target;
+    if (!f.student_id.value || !f.course_id.value) return toast("اختار الطالب والكورس", "err");
+    try {
+      await DB.admin.addPayment({ student_id: f.student_id.value, course_id: f.course_id.value, amount: f.amount.value, reference: f.reference.value.trim() });
+      toast("اتسجلت ✅", "ok"); f.amount.value = 0; f.reference.value = ""; await loadPayments();
+    } catch (err) { toast(err.message, "err"); }
+  };
+
+  document.getElementById("student-search").oninput = loadStudents;
+
+  await refresh();
+  const wantTab = new URLSearchParams(location.search).get("tab");
+  if (wantTab) document.querySelector(`[data-panel="${wantTab}"]`).click();
+})();
+</script>
+</body>
+</html>

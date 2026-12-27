@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+# صفحات مش للفهرسة
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /_shot.html
+
+Sitemap: https://YOUR-DOMAIN/sitemap.xml

@@ -1,0 +1,430 @@
+/* =========================================================
+   واجهة مشتركة: أيقونات · هيدر · فوتر · أدوات صغيرة
+   ========================================================= */
+(function () {
+  const C = window.SITE_CONFIG;
+
+  /* ---------- أيقونات (خط ٢٤) ---------- */
+  const P = {
+    compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+    map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/>',
+    scroll: '<path d="M6 3h11a2 2 0 0 1 2 2v13a3 3 0 0 0 3 3H8a2 2 0 0 1-2-2V3Z"/><path d="M9 7h7M9 11h7M9 15h4"/>',
+    pyramid: '<path d="M12 3 3 20h18L12 3Z"/><path d="M12 3v17M7.5 11.5h9"/>',
+    hourglass: '<path d="M7 3h10M7 21h10"/><path d="M17 3c0 4-5 5-5 9s5 5 5 9M7 3c0 4 5 5 5 9s-5 5-5 9"/>',
+    books: '<path d="M4 4h5v16H4zM9 4h5v16H9z"/><path d="m14 5 4-1 3 15-4 1z"/>',
+    timeline: '<path d="M4 12h16"/><circle cx="7" cy="12" r="2"/><circle cx="17" cy="12" r="2"/><path d="M7 10V6M17 14v4"/>',
+    archive: '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/>',
+    lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+    play: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/>',
+    file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 21c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 21c0-2.4-.7-4-2-5"/>',
+    logout: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 12h10M15 8l4 4-4 4"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M18.4 5.6l1.4-1.4M4.2 19.8l1.4-1.4"/>',
+    arrow: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    check: '<path d="m4 12 5 5L20 6"/>',
+    whatsapp: '<path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Z"/><path d="M8.8 8.4c.3-.6.6-.6.9-.6h.6c.2 0 .5 0 .7.5l.7 1.6c.1.3 0 .5-.2.7l-.5.6c-.2.2-.3.3-.1.6.5.8 1.2 1.4 2 1.8.3.2.5.1.6-.1l.5-.6c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .5-.3 1.2-.6 1.4-.4.3-1 .5-1.7.4-1.4-.3-3-1.2-4.3-2.4-1-1-1.9-2.2-2.1-3.3-.1-.7 0-1.4.4-1.8Z"/>',
+    youtube: '<rect x="2.5" y="6" width="19" height="12" rx="4"/><path d="m10 9.5 5 2.5-5 2.5v-5Z"/>',
+    facebook: '<path d="M14 8h2.5V5H14c-2 0-3.5 1.5-3.5 3.5V11H8v3h2.5v7h3v-7H16l.5-3h-3V8.8c0-.5.3-.8.8-.8Z"/>',
+    instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1"/>',
+    phone: '<path d="M7 3h3l2 5-2.5 1.5a11 11 0 0 0 5 5L16 12l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 5 5a2 2 0 0 1 2-2Z"/>',
+    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.8 2.8M14.9 14.9l2.8 2.8M17.7 6.3l-2.8 2.8M9.1 14.9l-2.8 2.8"/>',
+    cap: '<path d="m3 9 9-4 9 4-9 4-9-4Z"/><path d="M7 11v4c0 1.5 2.2 3 5 3s5-1.5 5-3v-4"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    edit: '<path d="M4 20h4L20 8l-4-4L4 16v4Z"/><path d="m14 6 4 4"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>'
+  };
+
+  function icon(name, cls) {
+    const d = P[name] || P.spark;
+    return `<svg class="${cls || ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  }
+
+  /* ---------- SEO ---------- */
+  function ensureTag(tag, attrs) {
+    const sel = Object.keys(attrs).filter(k => k !== "content").map(k => `[${k}="${attrs[k]}"]`).join("");
+    let el = document.head.querySelector(tag + sel);
+    if (!el) { el = document.createElement(tag); document.head.appendChild(el); }
+    Object.keys(attrs).forEach(k => el.setAttribute(k, attrs[k]));
+    return el;
+  }
+
+  function seo(pageTitle, opts) {
+    opts = opts || {};
+    const C = window.SITE_CONFIG;
+    const brandName = C.BRAND_NAME || C.TEACHER_NAME || "";
+    const teacher = C.TEACHER_NAME || "";
+    const site = C.SITE_NAME || "";
+    const base = String(C.SITE_URL || "").replace(/\/+$/, "");
+    const path = location.pathname.replace(/index\.html$/, "").replace(/^\/+/, "");
+    const canonical = base ? base + "/" + path : "";
+
+    const fullTitle = pageTitle ? `${pageTitle} | ${site}` : site;
+    let desc = String(opts.description || C.SITE_DESCRIPTION || "").trim();
+    if (brandName && desc.indexOf(brandName) === -1) desc += ` — ${brandName}`;
+    if (teacher && desc.indexOf(teacher) === -1) desc += ` — ${teacher}، ${C.TEACHER_TITLE}`;
+    const image = base ? base + "/assets/img/og.png" : "assets/img/og.png";
+
+    document.title = fullTitle;
+
+    const meta = (attr, key, val) => ensureTag("meta", { [attr]: key, content: val });
+    meta("name", "description", desc);
+    meta("name", "author", `${teacher} — ${site}`);
+    meta("name", "keywords", `${brandName}, ${teacher}, منصة الوالي, ${C.TEACHER_TITLE}, دراسات اجتماعية, تاريخ, جغرافيا, كورسات اونلاين, ابتدائي, إعدادي, ثانوي`);
+    const robotsEl = document.head.querySelector('meta[name="robots"]');
+    const pageNoindex = robotsEl && /noindex/i.test(robotsEl.getAttribute("content") || "");
+    meta("name", "robots", (opts.noindex || pageNoindex) ? "noindex,nofollow" : "index,follow");
+
+    meta("property", "og:type", opts.type || "website");
+    meta("property", "og:site_name", site);
+    meta("property", "og:title", fullTitle);
+    meta("property", "og:description", desc);
+    meta("property", "og:image", image);
+    meta("property", "og:image:width", "1200");
+    meta("property", "og:image:height", "630");
+    meta("property", "og:locale", "ar_EG");
+    if (canonical) meta("property", "og:url", canonical);
+
+    meta("name", "twitter:card", "summary_large_image");
+    meta("name", "twitter:title", fullTitle);
+    meta("name", "twitter:description", desc);
+    meta("name", "twitter:image", image);
+
+    if (canonical) ensureTag("link", { rel: "canonical", href: canonical });
+
+    /* JSON-LD */
+    const orgId = (base || "https://site.local") + "/#org";
+    const graph = [
+      {
+        "@type": "EducationalOrganization",
+        "@id": orgId,
+        name: site,
+        alternateName: [brandName, teacher].filter(Boolean),
+        description: C.SITE_DESCRIPTION || desc,
+        ...(base ? { url: base + "/", logo: base + "/assets/img/og.png" } : {}),
+        founder: { "@type": "Person", name: teacher, jobTitle: C.TEACHER_TITLE },
+        areaServed: "EG",
+        inLanguage: "ar"
+      },
+      {
+        "@type": "Person",
+        "@id": (base || "https://site.local") + "/#teacher",
+        name: teacher,
+        alternateName: brandName,
+        jobTitle: C.TEACHER_TITLE,
+        worksFor: { "@id": orgId },
+        knowsAbout: ["التاريخ", "الجغرافيا", "الدراسات الاجتماعية"]
+      },
+      {
+        "@type": "WebSite",
+        "@id": (base || "https://site.local") + "/#website",
+        name: site,
+        alternateName: brandName,
+        inLanguage: "ar",
+        publisher: { "@id": orgId },
+        ...(base ? { url: base + "/" } : {})
+      }
+    ];
+
+    if (opts.course && opts.course.title) {
+      const c = opts.course;
+      graph.push({
+        "@type": "Course",
+        name: c.title,
+        description: c.description || "",
+        inLanguage: "ar",
+        provider: { "@id": orgId },
+        ...(c.stage ? { educationalLevel: DB.stageName(c.stage) } : {}),
+        ...(Number(c.price) ? {
+          offers: {
+            "@type": "Offer",
+            price: String(c.price),
+            priceCurrency: "EGP",
+            availability: "https://schema.org/InStock",
+            category: "Paid"
+          }
+        } : {})
+      });
+    }
+
+    let ld = document.getElementById("ld-json");
+    if (!ld) { ld = document.createElement("script"); ld.type = "application/ld+json"; ld.id = "ld-json"; document.head.appendChild(ld); }
+    ld.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": graph });
+
+    return { title: fullTitle, description: desc, canonical };
+  }
+
+  /* ---------- البراند (كله من config.js) ---------- */
+  function brand(pageTitle, opts) {
+    const C = window.SITE_CONFIG;
+    seo(pageTitle, opts);
+    document.querySelectorAll('[data-brand="site"]').forEach(e => e.textContent = C.SITE_NAME);
+    document.querySelectorAll('[data-brand="brand"]').forEach(e => e.textContent = C.BRAND_NAME || C.TEACHER_NAME);
+    document.querySelectorAll('[data-brand="teacher"]').forEach(e => e.textContent = C.TEACHER_NAME);
+    document.querySelectorAll('[data-brand="teacher-line"]').forEach(e => e.textContent = "مستر / " + (C.BRAND_NAME || C.TEACHER_NAME));
+    document.querySelectorAll('[data-brand="tagline"]').forEach(e => e.textContent = C.SITE_TAGLINE || "");
+    document.querySelectorAll('[data-brand="title"]').forEach(e => e.textContent = C.TEACHER_TITLE || "");
+  }
+
+  /* ---------- أدوات ---------- */
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const param = k => new URLSearchParams(location.search).get(k);
+  const num = n => Number(n || 0).toLocaleString("ar-EG");
+  const dur = m => { m = Number(m) || 0; return m >= 60 ? `${Math.floor(m / 60)} س ${m % 60 ? (m % 60) + " د" : ""}`.trim() : `${m} د`; };
+  const waLink = txt => `https://wa.me/${C.WHATSAPP_NUMBER}?text=${encodeURIComponent(txt || "")}`;
+
+  function ytId(url) {
+    if (!url) return "";
+    const m = String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
+    return m ? m[1] : (/^[A-Za-z0-9_-]{8,}$/.test(url) ? url : "");
+  }
+
+  function toast(msg, kind) {
+    let t = document.querySelector(".toast");
+    if (!t) { t = document.createElement("div"); t.className = "toast"; document.body.appendChild(t); }
+    t.className = "toast " + (kind || "");
+    t.textContent = msg;
+    requestAnimationFrame(() => t.classList.add("show"));
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => t.classList.remove("show"), 3200);
+  }
+
+  /* ---------- الوضع الليلي ---------- */
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    localStorage.setItem("sobhy_theme", t);
+    const b = document.querySelector("[data-theme-toggle]");
+    if (b) b.innerHTML = icon(t === "dark" ? "sun" : "moon");
+  }
+  const currentTheme = () => document.documentElement.getAttribute("data-theme") ||
+    (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+
+  /* ---------- الهيدر ---------- */
+  const NAV = [
+    { href: "index.html", key: "nav.home", label: "الرئيسية" },
+    { href: "index.html#stages", key: "nav.stages", label: "الصفوف" },
+    { href: "index.html#courses", key: "nav.courses", label: "الكورسات" },
+    { href: "index.html#why", key: "nav.why", label: "ليه معانا؟" },
+    { href: "index.html#contact", key: "nav.contact", label: "تواصل" }
+  ];
+
+  function header() {
+    const host = document.getElementById("site-header");
+    if (!host) return;
+    const p = DB.me();
+    const here = location.pathname.split("/").pop() || "index.html";
+    const links = NAV.map(n =>
+      `<a href="${n.href}" class="${n.href === here ? "is-active" : ""}" data-edit="${n.key}">${n.label}</a>`).join("");
+
+    const actions = p
+      ? `<a class="btn btn-ghost btn-sm" href="dashboard.html">${icon("user")} لوحتي</a>
+         ${p.role === "admin" ? `<a class="btn btn-brand btn-sm" href="admin.html">${icon("cap")} لوحة التحكم</a>` : ""}
+         <button class="icon-btn" data-logout title="خروج">${icon("logout")}</button>`
+      : `<a class="btn btn-brand btn-sm" href="login.html#register">حساب جديد</a>
+         <a class="btn btn-outline-brand btn-sm" href="login.html">تسجيل الدخول</a>`;
+
+    host.innerHTML = `
+      ${DB.live ? "" : `<div class="demo-bar">وضع المعاينة: بيانات وهمية على متصفحك — مش مربوطة بـ Supabase لسه. <a href="guide.html">خطوات التشغيل</a></div>`}
+      <header class="site-header">
+        <div class="wrap nav">
+          <a class="brand" href="index.html">
+            <span class="brand-mark">${icon("compass")}</span>
+            <span class="brand-text">
+              <span class="brand-name">${esc(C.BRAND_NAME || C.SITE_NAME)}</span>
+              <span class="brand-sub">${esc(C.SITE_TAGLINE || C.TEACHER_TITLE)}</span>
+            </span>
+          </a>
+          <nav class="nav-links">${links}</nav>
+          <div class="nav-actions">
+            <button class="icon-btn" data-theme-toggle title="الوضع الليلي/النهاري"></button>
+            ${actions}
+            <button class="icon-btn menu-btn" data-menu-open title="القائمة">${icon("menu")}</button>
+          </div>
+        </div>
+      </header>
+      <div class="mobile-menu" data-menu>
+        <div class="mobile-menu-top">
+          <span class="brand-name script">${esc(C.BRAND_NAME || C.SITE_NAME)}</span>
+          <button class="icon-btn" data-menu-close>${icon("close")}</button>
+        </div>
+        <nav>${NAV.map(n => `<a href="${n.href}" data-edit="${n.key}">${n.label}</a>`).join("")}
+          ${p ? `<a href="dashboard.html">لوحتي</a>${p.role === "admin" ? `<a href="admin.html">لوحة التحكم</a>` : ""}` : ""}
+        </nav>
+        ${p ? `<button class="btn btn-ghost btn-block" data-logout>خروج</button>`
+            : `<a class="btn btn-brand" href="login.html#register">حساب جديد</a><a class="btn btn-ghost" href="login.html">تسجيل الدخول</a>`}
+      </div>`;
+
+    applyTheme(currentTheme());
+    document.querySelectorAll("[data-theme-toggle]").forEach(b => b.onclick = () =>
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+    document.querySelectorAll("[data-logout]").forEach(b => b.onclick = async () => {
+      await DB.signOut(); location.href = "index.html";
+    });
+    const menu = host.querySelector("[data-menu]");
+    host.querySelector("[data-menu-open]").onclick = () => menu.classList.add("is-open");
+    host.querySelector("[data-menu-close]").onclick = () => menu.classList.remove("is-open");
+
+    const hdr = host.querySelector(".site-header");
+    addEventListener("scroll", () => hdr.classList.toggle("is-stuck", scrollY > 8), { passive: true });
+  }
+
+  /* ---------- الفوتر ---------- */
+  function footer() {
+    const host = document.getElementById("site-footer");
+    if (!host) return;
+    host.innerHTML = `
+      <footer class="site-footer">
+        <div class="wrap">
+          <div class="footer-grid">
+            <div>
+              <div class="brand" style="margin:0 0 12px">
+                <span class="brand-mark">${icon("compass")}</span>
+                <span class="brand-text">
+                  <span class="brand-name">${esc(C.BRAND_NAME || C.SITE_NAME)}</span>
+                  <span class="brand-sub">${esc(C.SITE_TAGLINE || C.TEACHER_TITLE)}</span>
+                </span>
+              </div>
+              <p class="muted" style="font-size:.88rem; max-width:34ch" data-edit="footer.about">منصة شرح للدراسات الاجتماعية والتاريخ لطلاب الابتدائي والإعدادي والثانوي — فيديوهات، ملازم، وامتحانات على كل درس.</p>
+              <div class="socials">
+                <a href="${waLink("السلام عليكم، عندي سؤال عن المنصة")}" target="_blank" rel="noopener" title="واتساب">${icon("whatsapp")}</a>
+                <a href="#" title="يوتيوب">${icon("youtube")}</a>
+                <a href="#" title="فيسبوك">${icon("facebook")}</a>
+                <a href="#" title="انستجرام">${icon("instagram")}</a>
+              </div>
+            </div>
+            <div>
+              <h4 data-edit="footer.pages">الصفحات</h4>
+              <a href="index.html">الرئيسية</a>
+              <a href="stage.html?stage=primary">ابتدائي</a>
+              <a href="stage.html?stage=prep">إعدادي</a>
+              <a href="stage.html?stage=secondary">ثانوي</a>
+              <a href="dashboard.html">لوحة الطالب</a>
+            </div>
+            <div>
+              <h4 data-edit="footer.subs">الاشتراك</h4>
+              <a href="index.html#contact">طرق الدفع</a>
+              <a href="${waLink("عايز أشترك، ممكن التفاصيل؟")}" target="_blank" rel="noopener">كلّمنا على واتساب</a>
+              <a href="login.html">تسجيل الدخول</a>
+              <a href="guide.html">دليل التشغيل</a>
+            </div>
+          </div>
+          <div class="copyright">
+            <span>© ${new Date().getFullYear()} ${esc(C.BRAND_NAME || C.SITE_NAME)} — <span data-edit="footer.rights">كل الحقوق محفوظة.</span></span>
+            <span data-edit="footer.made">صُنع بـ ☕ وذاكرة حلوة</span>
+          </div>
+        </div>
+      </footer>`;
+  }
+
+  /* ---------- غلاف الكورس ---------- */
+  function cover(c) {
+    const badge = `<span class="stage-badge">${DB.stageName(c.stage)}</span>`;
+    if (c.cover_url) return badge + `<img src="${esc(c.cover_url)}" alt="" loading="lazy">`;
+    return badge + icon(c.stage === "secondary" ? "pyramid" : c.stage === "prep" ? "map" : "cap");
+  }
+
+  /* ---------- حركة الظهور ---------- */
+  function reveal() {
+    const items = document.querySelectorAll(".reveal");
+    if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      items.forEach(i => i.classList.add("in")); return;
+    }
+    /* أي عنصر ظاهر في الشاشة دلوقتي يبان على طول */
+    const showNow = (factor) => items.forEach(i => {
+      const r = i.getBoundingClientRect();
+      if (r.top < innerHeight * factor && r.bottom > 0) i.classList.add("in");
+    });
+    requestAnimationFrame(() => showNow(1.6));
+    setTimeout(() => showNow(1.6), 300);
+    setTimeout(() => showNow(4), 1200);
+
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }), { rootMargin: "-40px 0px -60px" });
+    items.forEach((i, idx) => { i.style.transitionDelay = Math.min(idx % 4, 3) * 70 + "ms"; io.observe(i); });
+  }
+
+  /* ---------- محتوى الموقع ---------- */
+  const SC = window.SITE_CONTENT || { groups: [], defaults: {} };
+  let contentMap = {};
+
+  const SETTINGS_MAP = {
+    "site.name": "SITE_NAME",
+    "site.brand_name": "BRAND_NAME",
+    "site.teacher_name": "TEACHER_NAME",
+    "site.teacher_title": "TEACHER_TITLE",
+    "site.tagline": "SITE_TAGLINE",
+    "site.description": "SITE_DESCRIPTION",
+    "contact.whatsapp": "WHATSAPP_NUMBER",
+    "contact.vodafone_cash": "VODAFONE_CASH"
+  };
+
+  function applyContent(root) {
+    const scope = root || document;
+    scope.querySelectorAll("[data-edit]").forEach(el => {
+      const k = el.getAttribute("data-edit");
+      const v = (contentMap[k] != null && contentMap[k] !== "") ? contentMap[k] : SC.defaults[k];
+      if (v != null) el.textContent = v;
+    });
+    scope.querySelectorAll("[data-edit-src]").forEach(el => {
+      const k = el.getAttribute("data-edit-src");
+      const v = contentMap[k];
+      const fb = el.getAttribute("data-src-default");
+      if (v) el.setAttribute("src", v);
+      else if (fb) el.setAttribute("src", fb);
+    });
+    const photo = contentMap["image.teacher"];
+    const photoEl = document.querySelector('[data-edit-src="image.teacher"]');
+    const crestEl = document.querySelector(".hero-arch .crest");
+    if (photoEl) {
+      photoEl.classList.toggle("hide", !photo);
+      if (crestEl) crestEl.classList.toggle("hide", !!photo);
+    }
+    const logo = contentMap["image.logo"];
+    const fav = document.querySelector('link[rel="icon"]');
+    if (logo && fav) fav.setAttribute("href", logo);
+    const heroBg = contentMap["image.hero"];
+    const hero = document.querySelector(".hero");
+    if (hero) {
+      if (heroBg) { hero.style.backgroundImage = `linear-gradient(180deg, rgba(8,12,4,.55), rgba(8,12,4,.85)), url("${heroBg}")`; hero.style.backgroundSize = "cover"; hero.style.backgroundPosition = "center"; }
+      else { hero.style.backgroundImage = ""; }
+    }
+  }
+
+  function t(key, vars) {
+    let v = (contentMap[key] != null && contentMap[key] !== "") ? contentMap[key] : (SC.defaults[key] || "");
+    if (vars) Object.keys(vars).forEach(x => { v = String(v).split("{" + x + "}").join(vars[x]); });
+    return v;
+  }
+
+  async function loadContent() {
+    try { contentMap = (await DB.content()) || {}; } catch (e) { contentMap = {}; }
+    Object.keys(SETTINGS_MAP).forEach(k => {
+      const v = contentMap[k];
+      if (v) C[SETTINGS_MAP[k]] = v;
+    });
+  }
+
+  /* ---------- إقلاع ---------- */
+  window.UI = { icon, esc, param, dur, num, waLink, ytId, toast, reveal, applyTheme, brand,
+                t, applyContent, cover, seo, content: () => contentMap };
+
+  window.UI.boot = async function (opts) {
+    opts = opts || {};
+    await DB.loadProfile();
+    await loadContent();
+    brand(document.body.dataset.title || "");
+    header(); footer(); reveal();
+    applyContent();
+    if (opts.guard === "auth" && !DB.me()) { location.href = "login.html?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.search); return null; }
+    if (opts.guard === "admin" && !DB.isAdmin()) { location.href = DB.me() ? "dashboard.html" : "login.html"; return null; }
+    return DB.me();
+  };
+})();

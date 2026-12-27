@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ</title>
+<meta name="description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta name="author" content="محمد صبحي — منصة مستر محمد صبحي - الوالي">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="منصة مستر محمد صبحي - الوالي">
+<meta property="og:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
+<meta property="og:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta property="og:image" content="https://YOUR-DOMAIN/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
+<meta name="twitter:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta name="twitter:image" content="https://YOUR-DOMAIN/assets/img/og.png">
+
+<link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
+<script>(function(){try{var s=localStorage.getItem("sobhy_theme");var t=s||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body data-title="الدرس">
+<div id="site-header"></div>
+
+<main>
+  <section class="page-head" style="padding-bottom:18px">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="index.html">الرئيسية</a><span>/</span>
+        <a href="#" id="crumb-course">الكورس</a><span>/</span><span>الدرس</span>
+      </div>
+      <h1 id="title" style="font-size:clamp(1.4rem,3.2vw,2rem)">جاري التحميل…</h1>
+      <p id="meta" class="muted" style="font-size:.86rem"></p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap" style="display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:24px; align-items:start" id="layout">
+      <div>
+        <div class="player" id="player"></div>
+        <div style="display:flex; justify-content:space-between; gap:10px; margin-top:16px; flex-wrap:wrap" id="nav-btns"></div>
+      </div>
+      <aside id="aside">
+        <div class="lesson-side" style="position:sticky; top:92px">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/></svg> <span data-edit="lesson.files_title">المذكرة والملفات</span></h3>
+          <div id="files" class="stack"></div>
+          <div style="margin-top:18px; border-top:1px dashed var(--line); padding-top:14px">
+            <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-4 9 4-9 4-9-4Z"/><path d="M7 11v4c0 1.5 2.2 3 5 3s5-1.5 5-3v-4"/></svg> <span data-edit="lesson.more_title">باقي دروس الكورس</span></h3>
+            <div id="siblings" class="stack" style="font-size:.85rem"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+(async function () {
+  const me = await UI.boot();
+  const { esc, icon } = UI;
+  const id = UI.param("id");
+  const player = document.getElementById("player");
+  const layout = document.getElementById("layout");
+  if (innerWidth < 900) { layout.style.gridTemplateColumns = "1fr"; document.getElementById("aside").style.order = "-1"; }
+
+  if (!id) { document.getElementById("title").textContent = "الدرس مش موجود"; return; }
+
+  try {
+    const lesson = await DB.getLesson(id);
+    if (!lesson) { document.getElementById("title").textContent = "الدرس مش موجود"; player.innerHTML = ""; return; }
+    const course = lesson.courses || {};
+    UI.brand(lesson.title, { description: "درس " + lesson.title + " — منصة مستر محمد صبحي - الوالي، للدراسات الاجتماعية والتاريخ." });
+    document.getElementById("title").textContent = lesson.title;
+    document.getElementById("meta").innerHTML =
+      `${esc(course.title || "")} · ${icon("clock")} ${UI.dur(lesson.duration_minutes)} ${lesson.is_free ? '· <span class="badge badge-free">مجاني</span>' : ""}`;
+    const cc = document.getElementById("crumb-course");
+    cc.textContent = course.title || "الكورس";
+    cc.href = "course.html?id=" + lesson.course_id;
+
+    const media = (lesson.lesson_media && lesson.lesson_media[0]) || null;
+    const vid = media ? UI.ytId(media.youtube_url) : "";
+
+    if (media && vid) {
+      if (!DB.live && vid.indexOf("DEMO_") === 0) {
+        /* وضع المعاينة: مكان الفيديو الحقيقي */
+        player.innerHTML = `<div class="player-locked" style="background:linear-gradient(160deg,var(--olive-700),#0a0f06)">
+          <div>
+            <div class="lock-ic" style="background:rgba(201,227,94,.14); border-color:rgba(201,227,94,.4); color:var(--brand)">${icon("play")}</div>
+            <h3>${esc(lesson.title)}</h3>
+            <p>الفيديو الحقيقي بيتحط من لوحة التحكم — ده وضع معاينة.</p>
+          </div></div>`;
+      } else {
+        player.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vid}?rel=0&modestbranding=1"
+        title="${esc(lesson.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      }
+    } else if (media && media.youtube_url) {
+      player.innerHTML = `<div class="player-locked"><div>
+        <div class="lock-ic">${icon("play")}</div>
+        <h3>الفيديو جاهز على يوتيوب</h3>
+        <p>اللينك متسجّل عندنا بشكل صحيح، بس مش صيغة رابط يوتيوب معروفة.</p>
+        <a class="btn btn-primary" href="${esc(media.youtube_url)}" target="_blank" rel="noopener">افتح الفيديو</a>
+      </div></div>`;
+    } else {
+      /* الدرس مقفول: مفيش ميديا راجعة من قاعدة البيانات */
+      player.innerHTML = `<div class="player-locked"><div>
+        <div class="lock-ic">${icon("lock")}</div>
+        <h3>${esc(UI.t("lesson.locked_title"))}</h3>
+        <p>${esc(UI.t("lesson.locked_text", { course: course.title || "" }))}</p>
+        <div class="btn-row" style="justify-content:center">
+          <a class="btn btn-primary" href="course.html?id=${lesson.course_id}#subscribe">${esc(UI.t("lesson.locked_cta"))}</a>
+          ${me ? "" : `<a class="btn btn-ghost" href="login.html?next=${encodeURIComponent("lesson.html?id=" + id)}">تسجيل الدخول</a>`}
+        </div>
+      </div></div>`;
+    }
+
+    /* الملفات */
+    const files = document.getElementById("files");
+    if (media && media.pdf_url) {
+      files.innerHTML = `<a class="pdf-link" href="${esc(media.pdf_url)}" target="_blank" rel="noopener">
+        ${icon("file")}<div>${esc(UI.t("lesson.pdf"))}<small>${esc(UI.t("lesson.pdf_sub"))}</small></div></a>`;
+    } else {
+      files.innerHTML = `<div class="muted" style="font-size:.85rem">${media ? "مفيش ملزمة مرفوعة للدرس ده." : "الملزمة بتفتح مع الاشتراك."}</div>`;
+    }
+
+    /* باقي الدروس */
+    const siblings = await DB.lessonsOf(lesson.course_id);
+    const idx = siblings.findIndex(l => l.id === id);
+    document.getElementById("siblings").innerHTML = siblings.map((l, i) => {
+      const open = l.is_free || (l.lesson_media && l.lesson_media.length);
+      return `<a href="lesson.html?id=${l.id}" style="display:flex; gap:8px; align-items:center; padding:7px 0; border-bottom:1px solid var(--line); ${l.id === id ? "color:var(--brand);font-weight:700" : "color:var(--muted)"}">
+        <span style="min-width:18px">${i + 1}</span>
+        <span style="flex:1">${esc(l.title)}</span>
+        ${open ? "" : icon("lock")}
+      </a>`;
+    }).join("");
+
+    const prev = siblings[idx - 1], next = siblings[idx + 1];
+    document.getElementById("nav-btns").innerHTML = `
+      ${prev ? `<a class="btn btn-ghost btn-sm" href="lesson.html?id=${prev.id}">${esc(UI.t("lesson.prev"))}</a>` : "<span></span>"}
+      <a class="btn btn-ghost btn-sm" href="course.html?id=${lesson.course_id}">${esc(UI.t("lesson.all"))}</a>
+      ${next ? `<a class="btn btn-outline-brand btn-sm" href="lesson.html?id=${next.id}">${esc(UI.t("lesson.next"))}</a>` : "<span></span>"}`;
+  } catch (e) {
+    console.error(e);
+    document.getElementById("title").textContent = "حصلت مشكلة في تحميل الدرس";
+    player.innerHTML = `<div class="player-locked"><div><p>${esc(e.message || "")}</p></div></div>`;
+  }
+})();
+</script>
+</body>
+</html>

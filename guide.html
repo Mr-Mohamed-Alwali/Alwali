@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>دليل التشغيل</title>
+<link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
+<script>(function(){try{var s=localStorage.getItem("sobhy_theme");var t=s||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<style>
+  .guide{max-width:860px; margin-inline:auto}
+  .guide h2{margin-top:0}
+  .step{border:1px solid var(--line); border-radius:var(--r-lg); background:var(--surface); padding:clamp(18px,3vw,28px); margin-bottom:16px}
+  .step-n{display:inline-grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--brand); color:var(--brand-ink); font-weight:800; margin-inline-end:10px}
+  .step h2{font-size:1.25rem; display:flex; align-items:center; margin-bottom:12px}
+  .guide p,.guide li{font-size:.94rem}
+  .guide ol,.guide ul{padding-inline-start:20px; display:grid; gap:8px; margin:0 0 12px}
+  .guide ol{list-style:decimal}
+  .guide ul{list-style:disc}
+  code{background:var(--surface-2); padding:2px 7px; border-radius:6px; font-size:.85em; direction:ltr; display:inline-block; font-family:ui-monospace,monospace}
+  pre{background:#0B1220; border:1px solid var(--line); border-radius:12px; padding:14px 16px; overflow:auto; direction:ltr; text-align:left; font-size:.82rem; line-height:1.7}
+  pre code{background:none; padding:0; display:block; color:#E9DCBE}
+  .note{border-inline-start:3px solid var(--accent); background:color-mix(in srgb, var(--accent) 12%, transparent); padding:12px 16px; border-radius:10px; font-size:.88rem; margin:12px 0}
+  .ok{border-inline-start:3px solid var(--brand); background:color-mix(in srgb, var(--brand) 14%, transparent); padding:12px 16px; border-radius:10px; font-size:.88rem; margin:12px 0}
+  .toc{display:grid; gap:6px; font-size:.9rem}
+  .toc a{color:var(--muted)} .toc a:hover{color:var(--brand)}
+</style>
+</head>
+<body data-title="دليل التشغيل">
+<div id="site-header"></div>
+
+<main class="section">
+  <div class="wrap guide">
+    <div class="page-head" style="padding-top:0">
+      <div class="crumbs"><a href="index.html">الرئيسية</a><span>/</span><span>دليل التشغيل</span></div>
+      <h1>تشغيل المنصة من الصفر</h1>
+      <p>الدليل ده بيوديك من ملفات فاضية على جهازك لمنصة شغالة على النت بحسابات واشتراكات — في حدود ٣٠ دقيقة، ومجاني بالكامل.</p>
+    </div>
+
+    <div class="card-panel" style="margin-bottom:16px">
+      <h3 style="font-size:1rem; margin-bottom:10px">اللي هتحتاجه</h3>
+      <div class="toc">
+        <span>• إيميل + حساب GitHub (مجاني) — لاستضافة الموقع</span>
+        <span>• حساب Supabase (مجاني) — للحسابات وقاعدة البيانات</span>
+        <span>• ملفات الموقع (اللي جوه الـ zip) وملف <code>schema.sql</code></span>
+        <span>• رقم فودافون كاش اللي الطلبة هتحوّل عليه</span>
+      </div>
+    </div>
+
+    <!-- ١ -->
+    <section class="step" id="s1">
+      <h2><span class="step-n">١</span> اعمل مشروع Supabase</h2>
+      <ol>
+        <li>افتح <code>supabase.com</code> واضغط <b>Start your project</b>، وسجّل بحساب GitHub أو بالإيميل.</li>
+        <li><b>New project</b> → اختار اسم (مثلًا <code>al-wali-platform</code>)، واكتب باسورد قوي لقاعدة البيانات واحفظه عندك.</li>
+        <li>Region: اختار <b>Frankfurt (eu-central-1)</b> — أقرب وأسرع لمصر.</li>
+        <li>استنى دقيقة لحد ما المشروع يخلص تجهيز.</li>
+      </ol>
+      <div class="note">الحساب المجاني كفاية جدًا لبداية: قاعدة بيانات ٥٠٠ ميجا، و٥٠ ألف مستخدم شهريًا، ومفيش كارت مطلوب.</div>
+    </section>
+
+    <!-- ٢ -->
+    <section class="step" id="s2">
+      <h2><span class="step-n">٢</span> شغّل ملف الـ SQL</h2>
+      <ol>
+        <li>من القائمة الجانبية: <b>SQL Editor</b> → <b>New query</b>.</li>
+        <li>افتح ملف <code>sql/schema.sql</code> وانسخ محتواه كله، والصقه في المحرر.</li>
+        <li>اضغط <b>Run</b> (أو Ctrl+Enter).</li>
+        <li>لازم تشوف <b>Success. No rows returned</b>. كده الجداول والصلاحيات اتعملت.</li>
+      </ol>
+      <div class="ok">
+        <b>ليه الخطوة دي أهم خطوة؟</b> الملف بيعمل الجداول + <b>Row Level Security</b>، وده اللي بيخلي لينك اليوتيوب ميتبعتش للطالب اللي مش مشترك أصلًا — مش مجرد إخفاء في الشاشة.
+      </div>
+      <div class="note">الملف فيه ٤ كورسات تجريبية عشان تشوف الشكل. امسحها من لوحة التحكم بعد ما تضيف كورساتك الحقيقية.</div>
+    </section>
+
+    <!-- ٣ -->
+    <section class="step" id="s3">
+      <h2><span class="step-n">٣</span> حط المفاتيح في ملف الإعدادات</h2>
+      <ol>
+        <li>من المشروع: <b>Project Settings</b> → <b>API Keys</b> (أو زرار <b>Connect</b> فوق).</li>
+        <li>خُد <b>Project URL</b> و <b>Publishable key</b> (بيبدأ بـ <code>sb_publishable_</code>).</li>
+        <li>افتح ملف <code>assets/js/config.js</code> والصقهم:</li>
+      </ol>
+      <pre><code>window.SITE_CONFIG = {
+  SUPABASE_URL: "https://xxxxxxxxxxxx.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_xxxxxxxxxxxxxxxxxxxx",
+  TEACHER_NAME: "اسم المدرس",
+  WHATSAPP_NUMBER: "201093814693",
+  VODAFONE_CASH: "0100 000 0000",
+  ...
+};</code></pre>
+      <ul>
+        <li><code>WHATSAPP_NUMBER</code>: بصيغة دولية بدون <code>+</code> وبدون مسافات (مثال: <code>201093814693</code>).</li>
+        <li><code>VODAFONE_CASH</code>: الرقم اللي بيتكتب في صفحة الكورس.</li>
+      </ul>
+      <div class="note"><b>مهم:</b> الـ <b>publishable key</b> (اللي بيبدأ بـ <code>sb_publishable_</code>) مفتاح عام ومسموح يبقى في الفرونت. اللي <b>ممنوع</b> تمامًا هو <b>secret key</b> (بيبدأ بـ <code>sb_secret_</code>) أو <code>service_role</code> القديم — لو حطيتهم في الموقع أي حد يقدر يقرا كل حاجة ويكتب. متحطهمش في الفرونت نهائي.</div>
+    </section>
+
+    <!-- ٤ -->
+    <section class="step" id="s4">
+      <h2><span class="step-n">٤</span> اعمل حسابك وخلّيه أدمن</h2>
+      <ol>
+        <li>افتح الموقع → <b>حساب جديد</b> → سجّل بإيميلك.</li>
+        <li>لو Supabase طلب تأكيد الإيميل، افتح الإيميل واضغط اللينك (أو اقفل الخيار من <b>Authentication → Providers → Email → Confirm email</b> قبل ما تسجل).</li>
+        <li>ارجع لـ <b>SQL Editor</b> وشغّل:</li>
+      </ol>
+      <pre><code>update public.profiles
+set role = 'admin'
+where email = 'your-email@example.com';</code></pre>
+      <p>سجّل خروج ودخول تاني — هتلاقي زرار <b>لوحة التحكم</b> ظهر في الهيدر.</p>
+      <div class="ok">مفيش حد تاني يقدر يعمل ده: أي طالب بيحاول يغيّر صلاحيته بنفسه، قاعدة البيانات بترفض العملية.</div>
+    </section>
+
+    <!-- ٥ -->
+    <section class="step" id="s5">
+      <h2><span class="step-n">٥</span> ارفع الموقع على النت (مجانًا)</h2>
+      <p><b>الطريقة الأسهل — GitHub Pages:</b></p>
+      <ol>
+        <li>اعمل ريبو جديد على GitHub (مثلًا <code>al-wali-platform</code>) ويكون <b>Public</b>.</li>
+        <li>ارفع كل ملفات الموقع (كل حاجة جوه فولدر الموقع، من غير مجلد <code>sql</code> لو مش عايزه).</li>
+        <li><b>Settings → Pages → Source: Deploy from a branch → main / (root) → Save</b>.</li>
+        <li>بعد دقيقة هيطلعلك لينك زي <code>https://username.github.io/al-wali-platform/</code>.</li>
+      </ol>
+      <p><b>أو Vercel:</b> اعمل حساب، <b>Add New → Project</b>، وارفع الفولدر — بيطلع لينك على طول.</p>
+      <div class="note">بعد ما اللينك يطلع، ارجع لـ Supabase: <b>Authentication → URL Configuration</b> وحط اللينك في <b>Site URL</b>، وضيفه في <b>Redirect URLs</b>. من غير الخطوة دي تسجيل الدخول من الموقع المنشور ممكن يفشل.</div>
+    </section>
+
+    <!-- ٦ -->
+    <section class="step" id="s6">
+      <h2><span class="step-n">٦</span> أول ٣ حاجات اعملها بالترتيب</h2>
+      <ol>
+        <li><b>ضيف كورس واحد:</b> لوحة التحكم → الكورسات → اختار المرحلة، اكتب الاسم والسعر → حفظ.</li>
+        <li><b>ضيف درس جواه:</b> تبويب الدروس → اختار الكورس → اسم الدرس + لينك اليوتيوب (Unlisted) + لينك الملزمة → حفظ. واعمل درس واحد <b>«مجاني»</b> عشان الطالب يجرب الأسلوب.</li>
+        <li><b>جرّب بنفسك كطالب:</b> سجّل حساب تاني بإيميل مختلف، افتح الكورس وابعت طلب اشتراك من الفورم (أي رقم عملية للتجربة)، افتح الدرس المدفوع → لازم تلاقي «اشترك للمشاهدة» مش الفيديو. بعدها من حسابك الأدمن فعّل الاشتراك → افتح نفس الدرس تاني → لازم الفيديو يشتغل.</li>
+      </ol>
+      <div class="ok">لو الخطوة التالتة نجحت، معناها إن الحماية شغالة صح. لو الدرس بان مفتوح قبل التفعيل، ارجع خطوة ٢ وتأكد إن الـ SQL اشتغل كامل.</div>
+    </section>
+
+    <!-- ٧ -->
+    <section class="step" id="s7">
+      <h2><span class="step-n">٧</span> طلاب السنتر (كود لكل طالب بدل الدفع)</h2>
+      <p>طالب السنتر دفع خلاص في السنتر، فمش منطقي يدفع تاني على الموقع. عشان كده كل طالب بياخد <b>كود خاص بيه</b>، والكود بيفتحله <b>كل الكورسات</b>.</p>
+      <ol>
+        <li>من لوحة التحكم افتح تبويب <b>أكواد السنتر</b>.</li>
+        <li>سيب «الكود بيفتح إيه؟» على <b>كل الكورسات</b>، واضغط <b>ولّد</b> — هيطلعلك كود زي <code>SNTR-7K3M-9QXB</code>.</li>
+        <li>سيب <b>عدد الاستخدامات</b> = ١، واكتب اسم الطالب في الملاحظات عشان تعرف الكود ده لمين.</li>
+        <li>ابعت الكود للطالب، وهو يعمل حساب على الموقع ويكتبه في تبويب <b>كود سنتر</b> (من صفحة أي كورس أو من لوحة حسابه).</li>
+        <li>الكورسات كلها تفتح على حسابه على طول، والكود بيتعلّم إنه استُخدم ويظهر جنبه اسم الطالب.</li>
+      </ol>
+      <div class="ok">كود لكل طالب = تعرف بالظبط مين دخل بكود ومين لأ، ومحدش يقدر يشارك كوده مع غيره لأن عدد استخداماته ١.</div>
+      <div class="note"><b>لو عايز كود لمجموعة كاملة:</b> زوّد «عدد الاستخدامات» لعدد الطلبة، وسيبه على «كل الكورسات». ولو الكود اتنسخ على جروب كبير، اضغط <b>إيقاف</b> جنبه فورًا — اللي دخلوا قبل كده بيفضلوا مفتوحين.</div>
+    </section>
+
+    <!-- ٨ -->
+    <section class="step" id="s8">
+      <h2><span class="step-n">٨</span> عدّل نصوص وصور الموقع من لوحة التحكم</h2>
+      <p>مش هتحتاج تفتح كود ولا تكلم حد. كل نص ظاهر على الموقع ليه خانة في تبويب <b>محتوى الموقع</b>.</p>
+      <ol>
+        <li>لوحة التحكم → <b>محتوى الموقع</b>.</li>
+        <li>كل قسم في صفحة منفصلة: اسم المنصة والمدرس والأرقام، الصور والشعار، القائمة، أول شاشة، الصفوف، الكورسات، ليه معانا، خط سير الطالب، التواصل، صفحة الكورس، صفحة الدرس، الدخول، لوحة الطالب، الفوتر.</li>
+        <li>عدّل اللي عايزه (فيه خانة بحث فوق لو مش لاقي حاجة)، وبعدها دوس <b>حفظ التعديلات</b> — التغيير بيظهر على الموقع على طول، وأي خانة معدّلة بيتكتب جنبها «معدّل».</li>
+        <li>لو غلطت: دوس <b>رجّع الافتراضي</b> جنب الخانة، وترجع زي الأول.</li>
+      </ol>
+      <p><b>الصور:</b> من نفس التبويب، قسم «الصور والشعار» — اضغط <b>ارفع صورة</b> واختار صورة من جهازك: الشعار، صورة المدرس، أو خلفية أول شاشة. وغلاف كل كورس ترفعه من تبويب <b>الكورسات</b> جنب خانة «صورة غلاف الكورس».</p>
+      <div class="ok">الصور بتترفع على <b>Supabase Storage</b> (باكِت <code>media</code> اللي بيتعمل تلقائي مع الـ SQL)، وبتتصغّر تلقائي قبل الرفع عشان الموقع يفضل سريع.</div>
+      <div class="note">أرقام التواصل (واتساب وفودافون كاش) واسم المدرس بقت من هنا كمان — مش محتاج تلمس ملف <code>config.js</code> تاني.</div>
+    </section>
+
+    <!-- ٩ -->
+    <section class="step" id="s9">
+      <h2><span class="step-n">٩</span> ظهور المنصة في جوجل (SEO)</h2>
+      <p>الموقع متظبّط يظهر لما حد يبحث عن <b>«محمد صبحي»</b> أو <b>«الوالي»</b> — بس محتاج خطوة واحدة بعد النشر:</p>
+      <ol>
+        <li>بعد ما اللينك النهائي يطلع، افتح <code>assets/js/config.js</code> وحط الرابط في <code>SITE_URL</code> (بدون <code>/</code> في الآخر).</li>
+        <li>في الملفات <code>index.html</code> و<code>stage.html</code> و<code>course.html</code> و<code>lesson.html</code> و<code>login.html</code>: ابحث عن <code>YOUR-DOMAIN</code> واستبدله بالدومين بتاعك (ده اللي بيخلي صورة المشاركة تظهر على واتساب وفيسبوك).</li>
+        <li>في <code>robots.txt</code> و<code>sitemap.xml</code>: نفس الاستبدال لـ <code>YOUR-DOMAIN</code>.</li>
+        <li>افتح <b>Google Search Console</b> → أضف الموقع → <b>Sitemaps</b> → اكتب <code>sitemap.xml</code> → Submit.</li>
+      </ol>
+      <div class="ok">اللي متعمل تلقائيًا: عنوان كل صفحة فيه اسم المنصة واسم المستر، ووصف الصفحة، وOpen Graph وTwitter card، وJSON-LD (منظمة تعليمية + شخص + موقع + كورس لكل صفحة كورس)، و<code>sitemap.xml</code> و<code>robots.txt</code>، وصفحات <code>admin</code> و<code>dashboard</code> و<code>guide</code> عليها <code>noindex</code>.</div>
+      <div class="note">صفحات الكورسات بتتولد من قاعدة البيانات، فمش بتتكتب في <code>sitemap.xml</code> — جوجل بيوصلها من لينكات الكورسات في الرئيسية وصفحات المراحل. أول ما تضيف كورسات حقيقية، اعمل Submit للـ sitemap تاني.</div>
+    </section>
+
+    <!-- ١٠ -->
+    <section class="step" id="s10">
+      <h2><span class="step-n">١٠</span> دورة الشغل اليومية</h2>
+      <ol>
+        <li><b>المدرس</b> يرفع الدرس على يوتيوب بخيار <b>Unlisted</b> وياخد اللينك.</li>
+        <li><b>أنت</b> تضيف الدرس من لوحة التحكم باللينك والملزمة.</li>
+        <li>الطالب يسجّل حساب، ويحوّل على فودافون كاش، وبعدها يدخل صفحة الكورس ويكتب <b>رقم عملية فودافون كاش</b> في فورم «ابعت طلب الاشتراك».</li>
+        <li>الطلب بيظهر على طول في لوحة التحكم → الطلاب (مكتوب تحته رقم العملية والملاحظات). تتأكد من التحويل، وتدوس <b>تفعيل</b>، وتسجّل الدفعة في تبويب المدفوعات.</li>
+        <li>الطالب يفتح الدروس على طول من غير ما تعمل حاجة تانية.</li>
+        <li><b>طالب سنتر:</b> مش بيمر بالخطوات دي — بتديله كود خاص بيه من تبويب <b>أكواد السنتر</b>، وهو بيدخله من الموقع فبتفتحله كل الكورسات.</li>
+      </ol>
+      <div class="note">الفيديو Unlisted يعني مش هيظهر في بحث يوتيوب، بس أي حد عنده اللينك يقدر يشوفه — عشان كده اللينك نفسه بيتخفي في قاعدة البيانات. لو الدرس منتشر على جروبات، غيّر اللينك من يوتيوب وحدّثه من لوحة التحكم.</div>
+    </section>
+
+    <!-- ٨ -->
+    <section class="step" id="s11">
+      <h2><span class="step-n">١١</span> لو حصلت مشكلة</h2>
+      <ul>
+        <li><b>الصفحة فاضية ومفيش كورسات:</b> تأكد إن الكورس <b>«منشور»</b>، وإن الـ SQL اشتغل. لو لسه، افتح Console في المتصفح وشوف الخطأ.</li>
+        <li><b>الموقع بيقول «وضع المعاينة»:</b> معناها إن <code>SUPABASE_URL</code> أو المفتاح لسه فاضيين في <code>config.js</code>.</li>
+        <li><b>الحساب مش بيتعمل:</b> غالبًا تأكيد الإيميل مقفول/مفتوح بالعكس — راجع <b>Authentication → Providers → Email</b>.</li>
+        <li><b>الدرس مش بيفتح بعد التفعيل:</b> اتأكد إن حالة الاشتراك <b>active</b>، وإن تاريخ الانتهاء مش فات.</li>
+        <li><b>الكود بيقول «مش موجود»:</b> راجع الحروف الكبيرة والأرقام — الكود بيشتغل بالحروف الكبيرة، والمسافات بتتشال لوحدها. لو لسه، شوفه في تبويب أكواد السنتر واتأكد إنه مش موقوف.</li>
+        <li><b>الكود بيقول «خلص عدد الطلبة»:</b> زوّد العدد من نفس التبويب (عدّل الكود أو ولّد واحد جديد) — أو اعمله كود مفتوح بعدد كبير.</li>
+        <li><b>عدّلت نص ومش ظاهر على الموقع:</b> اتأكد إنك دوست «حفظ التعديلات»، وإن الصفحة اتحدثت (Ctrl+F5). لو لسه، شوف الخانة فيها «معدّل» ولا لأ.</li>
+        <li><b>الصورة مش بترفع:</b> لازم تكون صورة (jpg/png/webp) وأقل من ٨ ميجا، ولازم تكون داخل بحساب الأدمن. وفي Supabase اتأكد إن باكِت <code>media</code> موجود في Storage.</li>
+        <li><b>الطالب شايف فيديو مش المفروض يشوفه:</b> يبقى الدرس متعلّم «مجاني»، أو الـ RLS مش مفعّل — شغّل الـ SQL تاني.</li>
+      </ul>
+    </section>
+
+    <!-- ٩ -->
+    <section class="step" id="s12">
+      <h2><span class="step-n">١٢</span> نسخة احتياطية وتحديثات</h2>
+      <ul>
+        <li>Supabase → <b>Database → Backups</b> (الخطة المجانية فيها نسخ يومية قصيرة المدى).</li>
+        <li>قبل أي تعديل كبير: <b>Table Editor</b> → لكل جدول → <b>Export as CSV</b>.</li>
+        <li>ملفات الموقع محفوظة على GitHub — أي تعديل تعمله وترفعه، الموقع يتحدث لوحده في دقيقة.</li>
+      </ul>
+    </section>
+
+    <div class="card-panel" style="margin-top:22px">
+      <h3 style="font-size:1rem">ملخص الملفات</h3>
+      <ul style="font-size:.9rem; color:var(--muted); display:grid; gap:6px; margin-top:8px">
+        <li><code>index.html</code> الرئيسية · <code>stage.html</code> صفحة المرحلة · <code>course.html</code> صفحة الكورس · <code>lesson.html</code> صفحة الدرس</li>
+        <li><code>login.html</code> دخول/تسجيل · <code>dashboard.html</code> لوحة الطالب · <code>admin.html</code> لوحة التحكم</li>
+        <li><code>assets/js/config.js</code> الإعدادات (URL والمفتاح) — النصوص والأرقام بتتعدل من لوحة التحكم</li>
+        <li><code>assets/js/content.js</code> النصوص الافتراضية للموقع (مرجع لو حبيت تعدّل من الكود)</li>
+        <li><code>sql/schema.sql</code> قاعدة البيانات والصلاحيات ودالة تفعيل كود السنتر</li>
+        <li><code>robots.txt</code> · <code>sitemap.xml</code> — إعدادات محركات البحث</li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>UI.boot();</script>
+</body>
+</html>
