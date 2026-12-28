@@ -1205,6 +1205,7 @@ main{padding-bottom:96px}
 .about-notes ol{margin:0; padding-inline-start:20px}
 .teacher-card{margin-top:22px; display:flex; gap:12px; align-items:center; justify-content:flex-end}
 .teacher-card img{width:118px; height:104px; object-fit:cover; border-radius:8px}
+.teacher-card img.tc-photo{width:104px; height:132px; object-fit:cover; object-position:top center; background:var(--surface-2)}
 .teacher-card .tc-name{font-weight:800}
 .teacher-card .tc-role{font-size:.8rem; color:var(--muted)}
 .tab-empty{color:var(--muted); font-size:.9rem; line-height:2; padding:10px 0}
