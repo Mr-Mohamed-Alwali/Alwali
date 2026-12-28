@@ -149,6 +149,20 @@
     </div>
   </section>
 
+  <!-- ============ الأوائل ============ -->
+  <section class="section" id="top-students" hidden>
+    <div class="wrap">
+      <div class="section-head reveal" id="top-head">
+        <div>
+          <h2 data-edit="home.top.title" data-edit-skip></h2>
+        </div>
+      </div>
+      <figure class="aweal-figure" id="aweal-figure">
+        <img id="top-poster" alt="" decoding="async">
+      </figure>
+    </div>
+  </section>
+
   <!-- ============ الكورسات المقترحة ============ -->
   <section class="section" id="courses" style="padding-top:0">
     <div class="wrap">
@@ -371,6 +385,30 @@
     fig.src = src;
   })();
 
+  /* قسم الأوائل: بوستر للكمبيوتر وبوستر للموبايل.
+     مخفي إلا لو «إظهار قسم الأوائل» مفتوح وفيه صورة — غير كده مفيش أي أثر ليه في الصفحة. */
+  (function topStudents() {
+    const sec = document.getElementById("top-students");
+    if (!sec) return;
+    const flag = String(UI.t("home.top.show") || "").trim().toLowerCase();
+    const on = flag === "1" || flag === "true" || flag === "on";
+    const desk = String(UI.t("home.top.desk") || "").trim();
+    const mob = String(UI.t("home.top.mob") || "").trim();
+    if (!on || (!desk && !mob)) { sec.remove(); return; }
+    const title = String(UI.t("home.top.title") || "").trim();
+    const head = document.getElementById("top-head");
+    const img = document.getElementById("top-poster");
+    if (title) document.querySelector("#top-head h2").textContent = title;
+    else if (head) head.remove();
+    const pick = () => {
+      const src = (window.innerWidth >= 761) ? (desk || mob) : (mob || desk);
+      if (src && img.getAttribute("src") !== src) img.setAttribute("src", src);
+    };
+    pick();
+    window.addEventListener("resize", pick);
+    sec.hidden = false;
+  })();
+
   /* الصفوف */
   const stages = [
     { slug: "primary", name: "ابتدائي", num: "١", ic: "cap", desc: UI.t("home.stage.primary.desc") },
@@ -407,6 +445,72 @@
     console.error(e);
     document.getElementById("featured").innerHTML = `<div class="empty">مش قادرين نجيب الكورسات دلوقتي. ${esc(e.message || "")}</div>`;
   }
+
+  /* ================= تحرير الرئيسية =================
+     كل عنصر بيتحرر لوحده. الإعدادات بتتحفظ في المحتوى بمفتاح
+     home_edit.<data-he> على شكل JSON: {bg, color, size, x, y, w}
+     الحركة الحرّة وحجم الخط والعرض على الديسكتوب بس (٧٦١ بكسل وطالع)،
+     والموبايل بيفضل مرتّب زي ما هو. */
+  const HE_PREFIX = "home_edit.";
+  const HE_EDIT = /[?&]he=1/.test(location.search);
+  let heMap = {};
+
+  function hePut(sel, pre) {
+    document.querySelectorAll(sel).forEach((el, i) => { if (!el.dataset.he) el.dataset.he = pre + (i + 1); });
+  }
+  function heTag() {
+    /* كل نص عليه data-edit بيتحول لعنصر بيتحرر بمفتاحه */
+    document.querySelectorAll("[data-edit]").forEach(el => { if (!el.dataset.he) el.dataset.he = el.dataset.edit; });
+    hePut(".hero-copy", "block.hero.copy"); hePut(".hero-figure", "block.hero.figure");
+    hePut(".hero-cta", "block.hero.cta"); hePut(".hero-note", "block.hero.note");
+    hePut(".strip-item", "block.strip."); hePut(".stage-card", "block.stage.");
+    hePut("#featured > *", "block.course."); hePut(".why-card", "block.why.");
+    hePut(".step-card", "block.steps.card"); hePut(".step-row", "block.steps.row.");
+    hePut(".aweal-figure", "block.top.figure");
+    hePut(".faq-list", "block.faq.list"); hePut(".faq-item", "block.faq.");
+    hePut(".section-head", "block.head.");
+  }
+
+  function heApply(map) {
+    if (map) heMap = map;
+    /* جوه اللوحة بنحرر على أساس الديسكتوب دايمًا، حتى لو الإطار نفسه أضيق */
+    const desktop = HE_EDIT || window.innerWidth >= 761;
+    document.querySelectorAll("[data-he]").forEach(el => {
+      /* بنرجّع الستايل الأصلي الأول — عشان الإلغاء يرجّع الشكل زي ما كان بالظبط */
+      if (el.dataset.heOrig === undefined) el.dataset.heOrig = el.getAttribute("style") || "";
+      el.setAttribute("style", el.dataset.heOrig);
+      const raw = heMap[HE_PREFIX + el.dataset.he];
+      if (!raw) return;
+      let cfg;
+      try { cfg = JSON.parse(raw); } catch (e) { return; }
+      if (!cfg || typeof cfg !== "object") return;
+      if (cfg.bg) {
+        el.style.background = cfg.bg;
+        el.style.borderRadius = "12px";
+        const cs = getComputedStyle(el);
+        if (cs.paddingTop === "0px" && cs.paddingLeft === "0px") el.style.padding = "6px 12px";
+      }
+      if (cfg.color) el.style.color = cfg.color;
+      if (!desktop) return;
+      if (cfg.size) el.style.fontSize = Number(cfg.size) + "px";
+      if (cfg.w) el.style.width = Number(cfg.w) + "px";
+      if (cfg.x || cfg.y) {
+        el.style.position = "relative";
+        el.style.left = (Number(cfg.x) || 0) + "px";
+        el.style.top = (Number(cfg.y) || 0) + "px";
+        el.style.zIndex = "1";
+      }
+    });
+  }
+  window.__HE_apply = heApply;
+  window.__HE_tag = heTag;
+
+  heTag();
+  heApply(UI.content ? UI.content() : {});
+  window.addEventListener("resize", () => heApply());
+
+  /* وضع التحرير جوه اللوحة: اللينكات بتتقفل عشان الدوس يختار مش يفتح صفحة */
+  if (HE_EDIT) document.body.classList.add("he-edit");
 })();
 </script>
 </body>

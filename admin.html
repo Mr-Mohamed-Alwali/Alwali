@@ -37,6 +37,7 @@
       <button data-panel="courses">الكورسات</button>
       <button data-panel="lessons">الدروس</button>
       <button data-panel="content">محتوى الموقع</button>
+      <button data-panel="home">تحرير الرئيسية</button>
       <button data-panel="palette">الألوان</button>
       <button data-panel="pages">الصفحات</button>
       <button data-panel="science">المحتوى العلمي</button>
@@ -222,6 +223,52 @@
     </section>
 
     <!-- ============ الألوان ============ -->
+    <section data-view="home" class="hide">
+      <div class="panel" style="padding:0; overflow:hidden">
+        <div class="he-wrap">
+          <div class="he-frame-box">
+            <iframe id="he-frame" src="index.html?he=1" title="تحرير الرئيسية"></iframe>
+          </div>
+          <aside class="he-panel">
+            <h3>تحرير الرئيسية</h3>
+            <p class="muted" style="font-size:.8rem; margin:0">دوس على أي عنصر في الصفحة عشان تحدده، أو اسحبه بالماوس وتحطه في أي مكان. التغييرات بتتحفظ كلها مرة واحدة من «حفظ التعديلات».</p>
+            <div id="he-empty" class="empty" style="font-size:.82rem">مفيش عنصر محدد.</div>
+            <div id="he-fields" class="hide" style="display:grid; gap:12px">
+              <div class="he-key" id="he-key">—</div>
+              <div class="he-row">
+                <span>لون الخلفية</span>
+                <input type="color" id="he-bg" value="#0080ff">
+                <label class="he-chk"><input type="checkbox" id="he-bg-none"> شفاف</label>
+              </div>
+              <div class="he-row">
+                <span>لون النص</span>
+                <input type="color" id="he-color" value="#ffffff">
+              </div>
+              <div class="he-row">
+                <span>حجم الخط</span>
+                <input type="range" id="he-size" min="10" max="90" step="1" value="16">
+                <b id="he-size-v">—</b>
+              </div>
+              <div class="he-row">
+                <span>العرض</span>
+                <input type="range" id="he-w" min="0" max="1200" step="10" value="0">
+                <b id="he-w-v">تلقائي</b>
+              </div>
+              <div class="he-row">
+                <span>المكان</span>
+                <b id="he-xy">0 , 0</b>
+                <button type="button" class="mini-btn" id="he-xy-reset">رجّع مكانه</button>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary btn-sm" id="he-save">حفظ التعديلات</button>
+                <button type="button" class="mini-btn danger" id="he-reset">رجّع الأصلي</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
     <section data-view="palette" class="hide">
       <div id="palette-root"></div>
     </section>
@@ -629,7 +676,7 @@
   (function scopeTabs() {
     const MAP = { students: "students", payments: "students", courses: "content", lessons: "content",
                   content: "content", bundles: "content", codes: "codes", scodes: "codes", palette: "content", pages: "content", science: "science",
-                  support: "support", users: "full", team: "full" };
+                  support: "support", users: "full", team: "full", home: "content" };
     let visible = 0, first = null;
     document.querySelectorAll(".admin-tabs [data-panel]").forEach(b => {
       const need = MAP[b.dataset.panel];
@@ -657,6 +704,7 @@
     document.querySelectorAll("[data-panel]").forEach(x => x.classList.toggle("is-active", x === b));
     document.querySelectorAll("[data-view]").forEach(v => v.classList.toggle("hide", v.dataset.view !== b.dataset.panel));
     if (b.dataset.panel === "content") loadContentEditor().catch(e => toast(e.message, "err"));
+    if (b.dataset.panel === "home") loadHomeEditor().catch(e => toast(e.message, "err"));
     if (b.dataset.panel === "palette") loadPaletteEditor();
     if (b.dataset.panel === "pages") loadPages().catch(e => toast(e.message, "err"));
     if (b.dataset.panel === "science") loadScience().catch(e => toast(e.message, "err"));
@@ -1285,6 +1333,197 @@
       btn.disabled = false; btn.textContent = "حفظ التعديلات";
     }
   };
+
+  /* ---------- تحرير الرئيسية ---------- */
+  const HE_PREFIX = "home_edit.";
+  let heSaved = {}, heDraft = {}, heCleared = new Set(), heSelKey = null, heLoaded = false;
+
+  const heMerge = () => Object.assign({}, heSaved, heDraft);
+  function heCfg(key) {
+    try { return JSON.parse(heDraft[key] || heSaved[key] || "{}") || {}; }
+    catch (e) { return {}; }
+  }
+  function heSetCfg(key, cfg) {
+    const clean = {};
+    ["bg", "color", "size", "w", "x", "y"].forEach(k => {
+      const v = cfg[k];
+      if (v !== undefined && v !== null && v !== "" && !(typeof v === "number" && isNaN(v))) clean[k] = v;
+    });
+    if (!Object.keys(clean).length) { delete heDraft[key]; delete heSaved[key]; heCleared.add(key); }
+    else { heDraft[key] = JSON.stringify(clean); heCleared.delete(key); }
+    heApplyFrame();
+    heSyncStatus();
+  }
+  function heApplyFrame() {
+    const fr = document.getElementById("he-frame");
+    if (!fr || !fr.contentWindow || !fr.contentWindow.__HE_apply) return;
+    fr.contentWindow.__HE_apply(heMerge());
+  }
+  function heSyncStatus() {
+    const n = Object.keys(heDraft).length + heCleared.size;
+    const btn = document.getElementById("he-save");
+    if (btn) btn.textContent = n ? `حفظ التعديلات (${UI.num(n)})` : "حفظ التعديلات";
+  }
+
+  function heSelect(el) {
+    const fr = document.getElementById("he-frame");
+    const doc = fr && fr.contentDocument;
+    if (!doc) return;
+    doc.querySelectorAll("[data-he].he-sel").forEach(x => x.classList.remove("he-sel"));
+    if (!el) {
+      heSelKey = null;
+      document.getElementById("he-empty").classList.remove("hide");
+      document.getElementById("he-fields").classList.add("hide");
+      return;
+    }
+    el.classList.add("he-sel");
+    heSelKey = el.dataset.he;
+    document.getElementById("he-empty").classList.add("hide");
+    document.getElementById("he-fields").classList.remove("hide");
+    heFillPanel(el);
+  }
+
+  function heFillPanel(el) {
+    const key = HE_PREFIX + heSelKey;
+    const cfg = heCfg(key);
+    const label = (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 46);
+    document.getElementById("he-key").textContent = (label ? label + " · " : "") + heSelKey;
+    const bg = document.getElementById("he-bg");
+    const bgNone = document.getElementById("he-bg-none");
+    bgNone.checked = cfg.bg === "transparent";
+    bg.value = /^#[0-9a-f]{6}$/i.test(cfg.bg || "") ? cfg.bg : "#0080ff";
+    const col = document.getElementById("he-color");
+    col.value = /^#[0-9a-f]{6}$/i.test(cfg.color || "") ? cfg.color : "#ffffff";
+    const fs = Math.round(parseFloat(el.ownerDocument.defaultView.getComputedStyle(el).fontSize) || 16);
+    const size = document.getElementById("he-size");
+    size.value = cfg.size || fs;
+    document.getElementById("he-size-v").textContent = UI.num(size.value) + "px";
+    const w = document.getElementById("he-w");
+    w.value = cfg.w || 0;
+    document.getElementById("he-w-v").textContent = cfg.w ? UI.num(cfg.w) + "px" : "تلقائي";
+    document.getElementById("he-xy").textContent = UI.num(Math.round(cfg.x || 0)) + " , " + UI.num(Math.round(cfg.y || 0));
+  }
+
+  function heDragStart(ev, el, win) {
+    if (ev.button !== 0) return;
+    ev.preventDefault();
+    /* أهم سطر: من غير كده الدوسة بتوصل للعنصر الأب كمان فيختار الأب بدل الابن */
+    ev.stopPropagation();
+    heSelect(el);
+    const key = HE_PREFIX + el.dataset.he;
+    const cfg = heCfg(key);
+    const sx = ev.clientX, sy = ev.clientY;
+    const ox = Number(cfg.x) || 0, oy = Number(cfg.y) || 0;
+    let moved = false;
+    const move = e2 => {
+      const dx = Math.round(e2.clientX - sx), dy = Math.round(e2.clientY - sy);
+      if (!moved && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
+      moved = true;
+      const next = Object.assign({}, heCfg(key), { x: ox + dx, y: oy + dy });
+      if (!next.x && !next.y) { delete next.x; delete next.y; }
+      heSetCfg(key, next);
+      heFillPanel(el);
+    };
+    const up = () => {
+      win.removeEventListener("pointermove", move);
+      win.removeEventListener("pointerup", up);
+      win.removeEventListener("pointercancel", up);
+    };
+    win.addEventListener("pointermove", move);
+    win.addEventListener("pointerup", up);
+    win.addEventListener("pointercancel", up);
+  }
+
+  function heBindFrame() {
+    const fr = document.getElementById("he-frame");
+    if (!fr || !fr.contentDocument) return;
+    const win = fr.contentWindow;
+    const doc = fr.contentDocument;
+    if (win.__HE_tag) win.__HE_tag();
+    doc.querySelectorAll("[data-he]").forEach(el => {
+      if (el.dataset.heBound) return;
+      el.dataset.heBound = "1";
+      el.addEventListener("pointerdown", ev => heDragStart(ev, el, win));
+    });
+    if (heSelKey) {
+      const cur = Array.from(doc.querySelectorAll("[data-he]")).find(x => x.dataset.he === heSelKey);
+      if (cur) cur.classList.add("he-sel");
+    }
+  }
+
+  async function loadHomeEditor() {
+    if (!heLoaded) { heSaved = (await DB.content()) || {}; heLoaded = true; }
+    const fr = document.getElementById("he-frame");
+    if (!fr.dataset.heWired) {
+      fr.dataset.heWired = "1";
+      fr.addEventListener("load", () => { heBindFrame(); heApplyFrame(); });
+    }
+    if (fr.contentDocument && fr.contentDocument.readyState === "complete") { heBindFrame(); heApplyFrame(); }
+    heSyncStatus();
+  }
+
+  (function heWire() {
+    const bg = document.getElementById("he-bg");
+    if (!bg) return;
+    bg.oninput = () => { if (!heSelKey) return; const c = heCfg(HE_PREFIX + heSelKey); c.bg = bg.value; document.getElementById("he-bg-none").checked = false; heSetCfg(HE_PREFIX + heSelKey, c); };
+    document.getElementById("he-bg-none").onchange = e => {
+      if (!heSelKey) return;
+      const c = heCfg(HE_PREFIX + heSelKey);
+      if (e.target.checked) c.bg = "transparent"; else delete c.bg;
+      heSetCfg(HE_PREFIX + heSelKey, c);
+    };
+    document.getElementById("he-color").oninput = e => { if (!heSelKey) return; const c = heCfg(HE_PREFIX + heSelKey); c.color = e.target.value; heSetCfg(HE_PREFIX + heSelKey, c); };
+    document.getElementById("he-size").oninput = e => {
+      if (!heSelKey) return;
+      document.getElementById("he-size-v").textContent = UI.num(e.target.value) + "px";
+      const c = heCfg(HE_PREFIX + heSelKey);
+      c.size = Number(e.target.value);
+      heSetCfg(HE_PREFIX + heSelKey, c);
+    };
+    document.getElementById("he-w").oninput = e => {
+      if (!heSelKey) return;
+      const v = Number(e.target.value);
+      document.getElementById("he-w-v").textContent = v ? UI.num(v) + "px" : "تلقائي";
+      const c = heCfg(HE_PREFIX + heSelKey);
+      if (v) c.w = v; else delete c.w;
+      heSetCfg(HE_PREFIX + heSelKey, c);
+    };
+    document.getElementById("he-xy-reset").onclick = () => {
+      if (!heSelKey) return;
+      const c = heCfg(HE_PREFIX + heSelKey);
+      delete c.x; delete c.y;
+      heSetCfg(HE_PREFIX + heSelKey, c);
+      const fr = document.getElementById("he-frame");
+      const el = fr && fr.contentDocument && Array.from(fr.contentDocument.querySelectorAll("[data-he]")).find(x => x.dataset.he === heSelKey);
+      if (el) heFillPanel(el);
+    };
+    document.getElementById("he-reset").onclick = () => {
+      if (!heSelKey) return;
+      const k = HE_PREFIX + heSelKey;
+      delete heDraft[k]; delete heSaved[k]; heCleared.add(k);
+      heApplyFrame(); heSyncStatus();
+      const fr = document.getElementById("he-frame");
+      const el = fr && fr.contentDocument && Array.from(fr.contentDocument.querySelectorAll("[data-he]")).find(x => x.dataset.he === heSelKey);
+      if (el) heFillPanel(el);
+      toast("رجّع الأصلي — دوس «حفظ التعديلات» عشان يثبت", "ok");
+    };
+    document.getElementById("he-save").onclick = async () => {
+      const keys = Object.keys(heDraft);
+      if (!keys.length && !heCleared.size) return toast("مفيش تعديلات", "err");
+      const btn = document.getElementById("he-save");
+      btn.disabled = true;
+      try {
+        if (keys.length) await DB.admin.saveContent(heDraft);
+        if (heCleared.size) await DB.admin.resetContent(Array.from(heCleared));
+        heSaved = Object.assign({}, heSaved, heDraft);
+        heDraft = {}; heCleared.clear();
+        heSyncStatus();
+        heApplyFrame();
+        toast("اتحفظ ✅ — افتح الرئيسية وشوف", "ok");
+      } catch (e) { toast(e.message || "مش قادر أحفظ", "err"); }
+      finally { btn.disabled = false; }
+    };
+  })();
 
   /* ---------- الباقات ---------- */
   const B_KIND = { term: "باقة الترم", month: "باقة الشهر" };
