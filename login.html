@@ -135,6 +135,7 @@
     mode = m;
     document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("is-active", b.dataset.tab === m));
     document.querySelectorAll("[data-only=register]").forEach(el => el.classList.toggle("hide", m !== "register"));
+    document.querySelectorAll("[data-only=login]").forEach(el => el.classList.toggle("hide", m !== "login"));
     /* خانات اختيارية بتتشال من لوحة التحكم → محتوى الموقع → صفحة تسجيل الدخول */
     [["login.show_email", "field-email-opt"], ["login.show_parent_phone", "field-parent"],
      ["login.show_stage", "field-stage"], ["login.show_team", "field-team"]].forEach(pair => {

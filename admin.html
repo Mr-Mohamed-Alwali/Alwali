@@ -729,6 +729,22 @@
 
   async function loadStudents() {
     students = await DB.admin.students();
+    /* عدّاد طلبات الفريق — من نفس الليستة اللي اتجابت، من غير أي استعلام زيادة */
+    try {
+      const pending = (students || []).filter(s => s.team_request && s.role === "student").length;
+      const teamTab = document.querySelector('.admin-tabs [data-panel="team"]');
+      if (teamTab) {
+        const old = teamTab.querySelector(".tab-badge");
+        if (old) old.remove();
+        if (pending) {
+          const b = document.createElement("span");
+          b.className = "tab-badge";
+          b.textContent = UI.num(pending);
+          b.style.cssText = "margin-inline-start:6px; background:var(--warn); color:#101418; border-radius:999px; padding:0 7px; font-size:.72rem; font-weight:700";
+          teamTab.appendChild(b);
+        }
+      }
+    } catch (e) {}
     const q = (document.getElementById("student-search").value || "").trim().toLowerCase();
     const list = students.filter(s => !q || [s.full_name, s.email, s.phone].join(" ").toLowerCase().includes(q));
     document.getElementById("pay-student").innerHTML = students
@@ -1143,6 +1159,17 @@
         </div>`;
     }
 
+    if (it.type === "select") {
+      const opts = (it.options || []).map(o => `<option value="${esc(o.v)}"${String(val) === String(o.v) ? " selected" : ""}>${esc(o.t)}</option>`).join("");
+      return `
+      <div class="content-field" data-k="${it.k}">
+        <label>${esc(it.label)}${changed ? ` <span class="badge badge-pending" style="font-size:.66rem">معدّل</span>` : ""}</label>
+        <select class="select" data-field="${it.k}">${opts}</select>
+        ${it.note ? `<p class="muted" style="font-size:.76rem; margin:6px 0 0">${esc(it.note)}</p>` : ""}
+        ${changed ? `<button type="button" class="mini-btn danger" data-reset="${it.k}" style="margin-top:6px">رجّع الافتراضي</button>` : ""}
+      </div>`;
+    }
+
     const tag = it.type === "area" ? "textarea" : "input";
     const input = it.type === "area"
       ? `<textarea class="textarea" rows="3" data-field="${it.k}">${esc(val)}</textarea>`
@@ -1184,6 +1211,7 @@
         else draft[k] = el.value;
         setStatus();
       };
+      el.onchange = el.oninput;   /* القوايم المنسدلة بتطلق change مش input في بعض المتصفحات */
     });
 
     box.querySelectorAll("[data-toggle]").forEach(el => {
