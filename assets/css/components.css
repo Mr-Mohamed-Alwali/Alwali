@@ -1588,3 +1588,48 @@ details.rv-item[open]>summary::after{content:"▴"}
 .sci-inbox-top b{font-size:.88rem; font-weight:600; line-height:1.6}
 .sci-inbox-meta{display:block; font-size:.74rem; color:var(--muted); margin-top:5px}
 .sci-late{color:var(--warn)}
+
+/* ============ تحرير الرئيسية (لوحة التحكم + وضع التحرير) ============ */
+body.he-edit [data-he]{cursor:grab; outline:1px dashed color-mix(in srgb, var(--accent) 45%, transparent); outline-offset:2px}
+body.he-edit [data-he]:hover{outline-color:var(--accent)}
+body.he-edit [data-he].he-sel{outline:2px solid var(--accent); outline-offset:2px}
+body.he-edit a, body.he-edit button, body.he-edit summary, body.he-edit input{pointer-events:none !important}
+
+/* الكادر بياخد العرض كله (عشان يبان زي الديسكتوب بالظبط)، والبانل عايم فوقه */
+.he-wrap{position:relative; min-height:600px}
+.he-frame-box{position:relative; background:var(--bg)}
+.he-frame-box iframe{display:block; width:100%; height:calc(100vh - 210px); min-height:600px; border:0; background:var(--bg)}
+.he-panel{
+  position:absolute; left:0; top:0; bottom:0; width:300px; z-index:5;
+  padding:16px; display:flex; flex-direction:column; gap:12px; overflow:auto;
+  background:var(--surface); border-right:1px solid var(--line);
+  box-shadow:0 0 30px rgba(0,0,0,.25);
+}
+.he-panel h3{margin:0; font-size:1rem}
+.he-key{font-size:.76rem; color:var(--muted); direction:ltr; text-align:left; word-break:break-all;
+  background:var(--surface-2, var(--surface)); border:1px solid var(--line); border-radius:8px; padding:6px 8px}
+.he-row{display:flex; align-items:center; gap:10px; font-size:.84rem; flex-wrap:wrap}
+.he-row > span:first-child{min-width:92px; color:var(--muted)}
+.he-row input[type=color]{width:44px; height:32px; padding:2px; border:1px solid var(--line); border-radius:8px; background:var(--surface); cursor:pointer}
+.he-row input[type=range]{flex:1; min-width:90px; accent-color:var(--brand); cursor:pointer}
+.he-row b{font-variant-numeric:tabular-nums; min-width:52px; text-align:left}
+.he-chk{display:flex; align-items:center; gap:6px; font-size:.8rem; cursor:pointer}
+@media (max-width:900px){
+  .he-frame-box iframe{height:60vh; min-height:420px}
+  .he-panel{width:250px; padding:12px}
+}
+
+/* ============ قسم الأوائل (بوستر) ============
+   القسم مخفي افتراضيًا؛ بيظهر بس لما الأدمن يفتحه ويرفع صورة. */
+#top-students[hidden]{display:none !important}
+.aweal-figure{margin:0; width:100%}
+.aweal-figure img{
+  display:block; width:100%; height:auto; max-width:100%;
+  border-radius:var(--r-lg); border:1px solid var(--line);
+  background:var(--surface);
+}
+#top-students .section-head{margin-bottom:18px}
+@media (max-width:760px){
+  .aweal-figure img{border-radius:14px}
+  #top-students .section-head{margin-bottom:12px}
+}
