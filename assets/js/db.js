@@ -1009,7 +1009,7 @@
           }));
         }
         const { data, error } = await sb.from("profiles")
-          .select("id,full_name,phone,email,role,created_at,subscriptions(id,course_id,status,amount,source,activated_at,note,payment_ref,sender_phone,receipt_path,started_at,expires_at,courses(id,title))")
+          .select("*, subscriptions(id,course_id,status,amount,source,activated_at,note,payment_ref,sender_phone,receipt_path,started_at,expires_at,courses(id,title))")
           .order("created_at", { ascending: false });
         if (error) throw error;
         return (data || []).map(u => Object.assign({}, u, { email: isSynthEmail(u.email) ? "" : u.email }));
@@ -2664,7 +2664,16 @@
     }
     const { data, error } = await sb.rpc("admin_users", { q: q || "" });
     if (error) throw error;
-    return (data || []).map(u => Object.assign({}, u, { email: isSynthEmail(u.email) ? "" : u.email }));
+    const rows = (data || []).map(u => Object.assign({}, u, { email: isSynthEmail(u.email) ? "" : u.email }));
+    /* دالة admin_users مش بترجّع المرحلة، فبنجيبها من البروفايلات —
+       الأدمن مسموح له يقرا كل البروفايلات، فمفيش أي SQL جديد */
+    try {
+      const { data: profs } = await sb.from("profiles").select("id,stage");
+      const byId = {};
+      (profs || []).forEach(p => { byId[p.id] = p.stage || null; });
+      rows.forEach(u => { if (u.stage === undefined) u.stage = byId[u.id] || null; });
+    } catch (e) { /* لو القراءة فشلت، الخانة تفضل فاضية زي الأول */ }
+    return rows;
   };
 
   /* آخر دخول للأدمنز — الدالة admin_last_seen في sql/team-last-seen.sql.

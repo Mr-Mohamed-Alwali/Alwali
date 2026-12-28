@@ -12,6 +12,14 @@
   "use strict";
 
   const SHOW_MS = 6000;
+
+  /* مدة الظهور لكل لحظة — بتتظبط من لوحة التحكم → محتوى الموقع → أفاتار المستر */
+  function showMs(moment) {
+    try {
+      const v = Number(String(UI.t("avatar.ms." + moment) || "").trim());
+      return v > 0 ? v : SHOW_MS;
+    } catch (e) { return SHOW_MS; }
+  }
   const LINES = {
     welcome:     "avatar.line.welcome",
     subscribe:   "avatar.line.subscribe",
@@ -129,7 +137,7 @@
     clearTimeout(miniTimer);
     if (!docked) miniTimer = setTimeout(() => { if (el) el.classList.add("is-mini"); }, 3200);
     clearTimeout(timer);
-    timer = setTimeout(hide, opts.ms || SHOW_MS);
+    timer = setTimeout(hide, opts.ms || showMs(moment));
     return true;
   }
 
@@ -158,6 +166,10 @@
   window.Avatar = { say: say, once: once, hide: hide, enabled: enabled, welcome: welcome };
   /* أول ما يفتح المنصة — مش في صفحة الدرس (هناك بيطلع «اسمع بتركيز» بدالها) */
   setTimeout(() => {
-    try { if (!/lesson\.html$/i.test(location.pathname)) welcome(); } catch (e) {}
+    try {
+      /* صفحة تسجيل الدخول: الأفاتار بيظهر كل مرة تدخلها، مش مرة واحدة في الجلسة */
+      if (/login\.html$/i.test(location.pathname)) { say("welcome", { force: true }); return; }
+      if (!/lesson\.html$/i.test(location.pathname)) welcome();
+    } catch (e) {}
   }, 1600);
 })();
