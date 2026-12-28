@@ -15,6 +15,16 @@
   }
 
   const stageName = s => STAGES[s] || "عام";
+  /* بنقبل اسم المرحلة بالعربي أو بالإنجليزي في الروابط (?stage=إعدادي أو prep) */
+  const STAGE_ALIASES = {
+    "primary": "primary", "ابتدائي": "primary", "الابتدائي": "primary", "إبتدائي": "primary",
+    "prep": "prep", "إعدادي": "prep", "اعدادي": "prep", "الإعدادي": "prep", "الاعدادي": "prep", "إعدادى": "prep", "اعدادى": "prep",
+    "secondary": "secondary", "ثانوي": "secondary", "الثانوي": "secondary", "ثانوى": "secondary", "الثانوى": "secondary"
+  };
+  const stageKey = v => {
+    const s = String(v == null ? "" : v).trim();
+    return STAGE_ALIASES[s] || (STAGES[s] ? s : "");
+  };
   const money = n => (n == null ? "" : Number(n).toLocaleString("ar-EG"));
 
   /* ================= وضع المعاينة ================= */
@@ -105,18 +115,19 @@
       rows.map((r, i) => ({
         id: `${course}-l${i + 1}`, course_id: course, title: r[0], description: r[4] || "",
         duration_minutes: r[1], is_free: !!r[2], sort: i + 1,
+        pages: (i + 1) * 14 + 15 + "/186",
         sell_alone: !!r[5], price: r[6] || 0,
         lesson_media: [{ youtube_url: "https://www.youtube.com/watch?v=DEMO_" + (i + 1), pdf_url: r[3] || "" }]
       }));
     return {
       courses: [
-        { id: "c-prep-3", stage: "prep", grade: "i3", title: "الدراسات الاجتماعية — الصف الثالث الإعدادي", description: "منهج الترم كامل: جغرافيا الوطن العربي وتاريخ مصر الحديث، شرح مبسط وملازم وامتحانات على كل درس.", cover_url: "", price: 200, old_price: 250, is_featured: true, is_published: true, sort: 1 },
+        { id: "c-prep-3", notes: "اتفرّج على فيديو تسليم الواجب قبل ما تسلّم — كده تتأكد إنك مسلم صح.\nتسليم الواجب مرة واحدة بس، فخلّي بالك قبل ما تدوس.\nالامتحان بيفتح بعد الواجب، وعندك 3 محاولات.", stage: "prep", grade: "i3", title: "الدراسات الاجتماعية — الصف الثالث الإعدادي", description: "منهج الترم كامل: جغرافيا الوطن العربي وتاريخ مصر الحديث، شرح مبسط وملازم وامتحانات على كل درس.", cover_url: "assets/img/covers/c-prep-3.jpg", price: 200, old_price: 250, is_featured: true, is_published: true, sort: 1 },
         { id: "c-sec-1", stage: "secondary", grade: "s1", title: "التاريخ — الصف الأول الثانوي", description: "تاريخ مصر والعالم من الحضارة القديمة لحد العصر الحديث، بأسلوب حكاية مش حفظ.", cover_url: "", price: 250, old_price: 300, is_featured: true, is_published: true, sort: 2 },
         { id: "c-sec-2", stage: "secondary", grade: "s2", title: "الجغرافيا — الصف الثاني الثانوي", description: "جغرافيا التنمية: السكان والموارد والأنشطة الاقتصادية، مع خرائط ورسومات توضيحية.", cover_url: "", price: 250, old_price: 0, is_featured: true, is_published: true, sort: 3 },
         { id: "c-prep-2", stage: "prep", grade: "i2", title: "الدراسات — الصف الثاني الإعدادي", description: "شرح كامل لمنهج الصف الثاني الإعدادي مع مراجعات وامتحانات دورية.", cover_url: "", price: 180, old_price: 0, is_featured: false, is_published: true, sort: 4 },
         { id: "c-pri-4", stage: "primary", grade: "p4", title: "الدراسات الاجتماعية — الصف الرابع الابتدائي", description: "أساسيات الدراسات بأسلوب سهل وممتع للأطفال، مع مذكرات ملونة.", cover_url: "", price: 150, old_price: 0, is_featured: false, is_published: true, sort: 5 },
-        { id: "c-i3-t", stage: "prep", grade: "i3", title: "التاريخ — الصف الثالث الإعدادي", description: "تاريخ مصر الحديث من الحملة الفرنسية لثورة ١٩١٩، حكايات وخرايط وامتحانات.", cover_url: "", price: 180, old_price: 220, is_featured: false, is_published: true, sort: 7 },
-        { id: "c-i3-g", stage: "prep", grade: "i3", title: "الجغرافيا — الصف الثالث الإعدادي", description: "جغرافيا الوطن العربي: الموقع والتضاريس والمناخ والموارد، مع تدريبات على الخرايط.", cover_url: "", price: 180, old_price: 220, is_featured: false, is_published: true, sort: 8 },
+        { id: "c-i3-t", stage: "prep", grade: "i3", title: "التاريخ — الصف الثالث الإعدادي", description: "تاريخ مصر الحديث من الحملة الفرنسية لثورة ١٩١٩، حكايات وخرايط وامتحانات.", cover_url: "assets/img/covers/c-i3-t.jpg", price: 180, old_price: 220, is_featured: false, is_published: true, sort: 7 },
+        { id: "c-i3-g", stage: "prep", grade: "i3", title: "الجغرافيا — الصف الثالث الإعدادي", description: "جغرافيا الوطن العربي: الموقع والتضاريس والمناخ والموارد، مع تدريبات على الخرايط.", cover_url: "assets/img/covers/c-i3-g.jpg", price: 180, old_price: 220, is_featured: false, is_published: true, sort: 8 },
         { id: "c-pri-6", stage: "primary", grade: "p6", title: "الدراسات الاجتماعية — الصف السادس الابتدائي", description: "منهج الصف السادس كامل مع تدريبات على نمط الامتحان.", cover_url: "", price: 150, old_price: 200, is_featured: false, is_published: true, sort: 6 }
       ],
       lessons: [
@@ -218,11 +229,11 @@
       ],
       profiles: [
         { id: "u-admin", email: "admin@demo.com", full_name: "عبدالرحمن وليد", phone: "01000000000", role: "admin", admin_scopes: ["full"], created_at: "2026-11-02T10:00:00Z" },
-        { id: "u-sara", email: "sara@demo.com", full_name: "سارة محمود", phone: "01122334455", role: "student", parent_token: "p-sara2026", created_at: "2026-12-10T09:30:00Z" },
+        { id: "u-sara", email: "sara@demo.com", full_name: "سارة محمود", phone: "01122334455", stage: "prep", role: "student", parent_token: "p-sara2026", created_at: "2026-12-10T09:30:00Z" },
         { id: "u-omar", email: "omar@demo.com", full_name: "عمر خالد", phone: "01233445566", role: "student", created_at: "2026-12-14T16:20:00Z" },
         { id: "u-nour", email: "nour@demo.com", full_name: "نور الدين حسن", phone: "01099887766", role: "student", created_at: "2026-12-18T11:05:00Z" },
-        { id: "u-hana", email: "hana@demo.com", full_name: "هنا أحمد", phone: "01055667788", role: "student", created_at: "2026-12-27T20:10:00Z" },
-        { id: "u-youssef", email: "youssef@demo.com", full_name: "يوسف عادل", phone: "01277889900", role: "student", created_at: "2026-12-26T14:00:00Z" },
+        { id: "u-hana", email: "hana@demo.com", full_name: "هنا أحمد", phone: "01055667788", stage: "prep", role: "student", created_at: "2026-12-27T20:10:00Z" },
+        { id: "u-youssef", email: "youssef@demo.com", full_name: "يوسف عادل", phone: "01277889900", stage: "prep", role: "student", created_at: "2026-12-26T14:00:00Z" },
         { id: "u-kareem", email: "kareem@demo.com", full_name: "كريم طارق", phone: "01555667799", role: "student", created_at: "2026-12-24T19:30:00Z" }
       ],
       subscriptions: [
@@ -258,13 +269,13 @@
         { id: "p2", student_id: "u-omar", course_id: "c-sec-2", amount: 250, method: "vodafone_cash", reference: "VF-8890721", paid_at: "2026-12-15T11:52:00Z", recorded_at: "2026-12-15T12:10:00Z" }
       ],
       bundles: [
-        { id: "b-t1-i3", kind: "term", title: "باقة الترم الأول — الصف الثالث الإعدادي", stage: "prep", grade: "i3", term: "term1", cover_url: "", starts_at: "2026-09-20", ends_at: "2026-12-27",
+        { id: "b-t1-i3", kind: "term", title: "باقة الترم الأول — الصف الثالث الإعدادي", stage: "prep", grade: "i3", term: "term1", cover_url: "assets/img/covers/b-t1-i3.jpg", starts_at: "2026-09-20", ends_at: "2026-12-27",
           description: "الترم الأول كامل: الدراسات الاجتماعية والتاريخ والجغرافيا، بالترتيب. تفتح كورس ورا كورس: تسلّم واجب الكورس وتعمل امتحانه، واللي بعده يفتح لوحده.",
           price: 450, old_price: 560, course_ids: ["c-prep-3", "c-i3-t", "c-i3-g"], active: true, sort: 1, created_at: "2026-12-20T10:00:00Z" },
-        { id: "b-t1-s1", kind: "term", title: "باقة الترم الأول — الصف الأول الثانوي", stage: "secondary", grade: "s1", term: "term1", cover_url: "", starts_at: "2026-09-20", ends_at: "2026-12-27",
+        { id: "b-t1-s1", kind: "term", title: "باقة الترم الأول — الصف الأول الثانوي", stage: "secondary", grade: "s1", term: "term1", cover_url: "assets/img/covers/b-t1-s1.jpg", starts_at: "2026-09-20", ends_at: "2026-12-27",
           description: "الترم الأول للصف الأول الثانوي كامل بالترتيب.",
           price: 300, old_price: 380, course_ids: ["c-sec-1"], active: true, sort: 2, created_at: "2026-12-20T10:00:00Z" },
-        { id: "b-m11-i3", kind: "month", title: "باقة شهر نوفمبر — الصف الثالث الإعدادي", stage: "prep", grade: "i3", term: "term1", month: "11", cover_url: "", starts_at: "2026-11-01", ends_at: "2026-11-30",
+        { id: "b-m11-i3", kind: "month", title: "باقة شهر نوفمبر — الصف الثالث الإعدادي", stage: "prep", grade: "i3", term: "term1", month: "11", cover_url: "assets/img/covers/b-m11-i3.jpg", starts_at: "2026-11-01", ends_at: "2026-11-30",
           description: "كورسات شهر نوفمبر بالترتيب: التاريخ والجغرافيا. نفس نظام الباقة: كورس ورا كورس.",
           price: 260, old_price: 320, course_ids: ["c-i3-t", "c-i3-g"], active: true, sort: 3, created_at: "2026-12-21T10:00:00Z" }
       ],
@@ -275,6 +286,64 @@
         { id: "ba1", student_id: "u-youssef", bundle_id: "b-t1-i3", status: "active", amount: 450, source: "cash", sender_phone: "01277889900", started_at: "2026-12-26T14:10:00Z", activated_at: "2026-12-26T15:00:00Z", expires_at: "2027-06-01T00:00:00Z", note: "" },
         { id: "ba2", student_id: "u-kareem", bundle_id: "b-t1-i3", status: "active", amount: 450, source: "cash", sender_phone: "01555667799", started_at: "2026-12-24T19:40:00Z", activated_at: "2026-12-24T20:10:00Z", expires_at: "2027-06-01T00:00:00Z", note: "" },
         { id: "ba3", student_id: "u-hana", bundle_id: "b-t1-i3", status: "pending", amount: 450, source: "cash", sender_phone: "01055667788", started_at: "2026-12-27T21:30:00Z", activated_at: null, expires_at: null, note: "مستني تأكيد التحويل" }
+      ],
+      bundle_exams: [
+        { bundle_id: "b-t1-i3", title: "الامتحان الشامل — الترم الأول", active: true, price: 75, sell_alone: true, updated_at: "2026-12-27T18:00:00Z",
+          questions: [
+            { q: "الموقع الفلكي للوطن العربي بين خطي طول", opts: ["10° و 60° شرقاً", "20° و 40° شرقاً", "30° و 50° شرقاً"], a: 0 },
+            { q: "أهم ما يميز مناخ الوطن العربي", opts: ["الجفاف وندرة الأمطار", "البرودة الشديدة", "الأمطار طول السنة"], a: 0 },
+            { q: "ثورة ١٩١٩ في مصر قامت ضد", opts: ["الاحتلال البريطاني", "الدولة العثمانية", "الحملة الفرنسية"], a: 0 },
+            { q: "أطول نهر في الوطن العربي", opts: ["النيل", "الفرات", "دجلة"], a: 0 }
+          ] }
+      ],
+      exam_access: [
+        { id: "ea1", student_id: "u-sara", bundle_id: "b-t1-i3", status: "pending", amount: 75, source: "cash", sender_phone: "01011223344", started_at: "2026-12-27T22:10:00Z", activated_at: null, expires_at: null, note: "" }
+      ],
+      exams: [
+        { id: "x1", title: "الامتحان الشامل — الدراسات الاجتماعية", description: "امتحان على الترم الأول كله: جغرافيا الوطن العربي وتاريخ مصر الحديث.",
+          stage: "prep", grade: "i3", bundle_id: "b-t1-i3", duration_minutes: 20, total_mark: 10, pass_mark: 5,
+          scope_flags: ["term"], status: "published", price: 0, sell_alone: false, sort: 1, created_at: "2026-12-27T18:00:00Z", cover_url: "assets/img/covers/x1.jpg" },
+        { id: "x2", title: "امتحان تجريبي — التاريخ", description: "امتحان قصير على أول وحدتين.",
+          stage: "prep", grade: "i3", bundle_id: null, duration_minutes: 10, total_mark: 0, pass_mark: 0,
+          scope_flags: [], status: "draft", price: 0, sell_alone: false, sort: 2, created_at: "2026-12-27T19:00:00Z" },
+        { id: "x3", title: "امتحان سريع — جغرافيا", description: "امتحان موضوعي قصير: ٣ أسئلة اختيار من متعدد.",
+          stage: "prep", grade: "i3", bundle_id: null, duration_minutes: 10, total_mark: 6, pass_mark: 3,
+          scope_flags: ["single"], status: "published", price: 50, sell_alone: true, sort: 3, created_at: "2026-12-27T19:30:00Z",
+          cover_url: "assets/img/covers/x3.jpg" }
+      ],
+      exam_questions: [
+        { id: "x1q1", exam_id: "x1", kind: "mcq", body: "الموقع الفلكي للوطن العربي بين خطي طول", options: ["10° و 60° شرقاً", "20° و 40° شرقاً", "30° و 50° شرقاً"], mark: 2, sort: 1 },
+        { id: "x1q2", exam_id: "x1", kind: "mcq", body: "أطول نهر في الوطن العربي", options: ["النيل", "الفرات", "دجلة"], mark: 2, sort: 2 },
+        { id: "x1q3", exam_id: "x1", kind: "tf", body: "مناخ الوطن العربي بيتميز بالجفاف وندرة الأمطار", options: ["صح", "غلط"], mark: 2, sort: 3 },
+        { id: "x1q4", exam_id: "x1", kind: "essay", body: "اكتب فقرة قصيرة عن أسباب ثورة ١٩١٩ في مصر", options: [], mark: 4, sort: 4 },
+        { id: "x3q1", exam_id: "x3", kind: "mcq", body: "أكبر دولة عربية من حيث المساحة", options: ["الجزائر", "السودان", "السعودية"], mark: 2, sort: 1 },
+        { id: "x3q2", exam_id: "x3", kind: "mcq", body: "أطول نهر في العالم", options: ["النيل", "الأمازون", "المسيسيبي"], mark: 2, sort: 2 },
+        { id: "x3q3", exam_id: "x3", kind: "mcq", body: "البحر اللي بيفصل مصر عن السعودية", options: ["البحر الأحمر", "البحر المتوسط", "بحيرة قارون"], mark: 2, sort: 3 }
+      ],
+      exam_keys: [
+        { question_id: "x1q1", exam_id: "x1", answer: 0 },
+        { question_id: "x1q2", exam_id: "x1", answer: 0 },
+        { question_id: "x1q3", exam_id: "x1", answer: 0 },
+        { question_id: "x1q4", exam_id: "x1", answer: null },
+        { question_id: "x3q1", exam_id: "x3", answer: 0 },
+        { question_id: "x3q2", exam_id: "x3", answer: 0 },
+        { question_id: "x3q3", exam_id: "x3", answer: 0 }
+      ],
+      exam_entitlements: [
+        { student_id: "u-hana", exam_id: "x3", status: "active", started_at: "2026-12-27T21:00:00Z",
+          activated_at: "2026-12-27T21:05:00Z", expires_at: null },
+        { student_id: "u-sara", exam_id: "x3", status: "pending", started_at: "2026-12-27T22:30:00Z",
+          activated_at: null, expires_at: null, sender_phone: "01011223344" }
+      ],
+      exam_attempts: [
+        { id: "xa-sara", exam_id: "x1", student_id: "u-sara", started_at: "2026-12-27T21:00:00Z",
+          submitted_at: "2026-12-27T21:14:00Z",
+          answers: { "x1q1": 0, "x1q2": 1, "x1q3": 0, "x1q4": "ثورة ١٩١٩ قامت بسبب الاحتلال البريطاني وسوء الأحوال الاقتصادية، والاعتقالات اللي طالت الزعماء، ومطالبة المصريين بالاستقلال." },
+          auto_mark: 4, essay_marks: {}, essay_mark: 0, final_mark: null, status: "submitted", graded_at: null },
+        { id: "xa-youssef", exam_id: "x1", student_id: "u-youssef", started_at: "2026-12-27T20:00:00Z",
+          submitted_at: "2026-12-27T20:18:00Z",
+          answers: { "x1q1": 0, "x1q2": 1, "x1q3": 0, "x1q4": "الاحتلال البريطاني والظروف الاقتصادية الصعبة بعد الحرب العالمية الأولى." },
+          auto_mark: 4, essay_marks: { "x1q4": 3 }, essay_mark: 3, final_mark: 7, status: "graded", graded_at: "2026-12-27T20:40:00Z" }
       ]
     };
   }
@@ -395,7 +464,7 @@
   const DB = {
     live: LIVE,
     stages: STAGES,
-    stageName, money,
+    stageName, stageKey, money,
     config: C,
 
     /* ---------- الحساب ---------- */
@@ -607,16 +676,16 @@
       return fn;
     },
 
-    async signUp({ email, password, full_name, phone }) {
+    async signUp({ email, password, full_name, phone, stage }) {
       if (!LIVE) {
         const d = demoLoad();
         if (d.profiles.some(p => p.email === email)) throw new Error("الإيميل ده مسجل قبل كده");
-        d.profiles.push({ id: "u-" + Date.now(), email, full_name, phone, role: "student", created_at: new Date().toISOString() });
+        d.profiles.push({ id: "u-" + Date.now(), email, full_name, phone, stage: stage || null, role: "student", created_at: new Date().toISOString() });
         demoSave(d); localStorage.setItem(SESSION_KEY, email);
         await DB.loadProfile(); return profile;
       }
       const { data, error } = await sb.auth.signUp({
-        email, password, options: { data: { full_name, phone } }
+        email, password, options: { data: { full_name, phone, stage: stage || null } }
       });
       if (error) throw error;
       if (!data.session) {
@@ -690,7 +759,7 @@
           .sort((a, b) => a.sort - b.sort).map(l => withMedia(l, uid));
       }
       const { data, error } = await sb.from("lessons")
-        .select("id,course_id,title,description,duration_minutes,is_free,sort")
+        .select("id,course_id,title,description,duration_minutes,is_free,sort,pages")
         .eq("course_id", courseId).order("sort", { ascending: true });
       if (error) throw error;
       const rows = data || [];
@@ -709,7 +778,7 @@
         return Object.assign(withMedia(l, uid), { courses: course, lesson_items: items });
       }
       const { data, error } = await sb.from("lessons")
-        .select("id,course_id,title,description,duration_minutes,is_free,sort,price,sell_alone,courses(id,title,stage,price)")
+        .select("id,course_id,title,description,duration_minutes,is_free,sort,pages,price,sell_alone,courses(id,title,stage,price,notes)")
         .eq("id", id).maybeSingle();
       if (error) throw error;
       if (!data) return data;
@@ -1016,6 +1085,30 @@
         if (error) throw error; return data;
       },
 
+      /* إظهار/إخفاء كورس للطلاب — الإخفاء مش مسح */
+      async setCoursePublished(id, on) {
+        if (!LIVE) {
+          const d = demoLoad();
+          const c = (d.courses || []).find(x => x.id === id);
+          if (c) c.is_published = !!on;
+          demoSave(d); return true;
+        }
+        const { error } = await sb.from("courses").update({ is_published: !!on }).eq("id", id);
+        if (error) throw error; return true;
+      },
+
+      /* إظهار/إخفاء باقة (ترم/شهر) للطلاب */
+      async setBundleActive(id, on) {
+        if (!LIVE) {
+          const d = demoLoad();
+          const b = (d.bundles || []).find(x => x.id === id);
+          if (b) b.active = !!on;
+          demoSave(d); return true;
+        }
+        const { error } = await sb.from("bundles").update({ active: !!on }).eq("id", id);
+        if (error) throw error; return true;
+      },
+
       async deleteCourse(id) {
         if (!LIVE) { const d = demoLoad(); d.courses = d.courses.filter(c => c.id !== id); d.lessons = d.lessons.filter(l => l.course_id !== id); demoSave(d); return; }
         const { error } = await sb.from("courses").delete().eq("id", id);
@@ -1028,12 +1121,12 @@
           if (l.id) {
             const old = d.lessons.find(x => x.id === l.id);
             Object.assign(old, { title: l.title, description: l.description, duration_minutes: l.duration_minutes, is_free: l.is_free, sort: l.sort,
-              price: Number(l.price) || 0, sell_alone: !!l.sell_alone });
+              pages: l.pages || null, price: Number(l.price) || 0, sell_alone: !!l.sell_alone });
             old.lesson_media = [{ youtube_url: l.youtube_url, pdf_url: l.pdf_url }];
           } else {
             d.lessons.push({
               id: "l" + Date.now(), course_id: l.course_id, title: l.title, description: l.description,
-              duration_minutes: l.duration_minutes, is_free: l.is_free,
+              duration_minutes: l.duration_minutes, is_free: l.is_free, pages: l.pages || null,
               price: Number(l.price) || 0, sell_alone: !!l.sell_alone,
               sort: d.lessons.filter(x => x.course_id === l.course_id).length + 1,
               lesson_media: [{ youtube_url: l.youtube_url, pdf_url: l.pdf_url }]
@@ -1044,6 +1137,7 @@
         const payload = {
           course_id: l.course_id, title: l.title, description: l.description || null,
           duration_minutes: Number(l.duration_minutes) || 0, is_free: !!l.is_free,
+          pages: (l.pages || "").trim() || null,
           price: Number(l.price) || 0, sell_alone: !!l.sell_alone,
           sort: Number(l.sort) || 1
         };
@@ -1367,8 +1461,15 @@
     if (!profile) return false;
     if (!LIVE) {
       const d = demoLoad();
-      return (d.lesson_access || []).some(a => a.student_id === profile.id && a.lesson_id === lessonId &&
-        a.status === "active" && (!a.expires_at || new Date(a.expires_at) > new Date()));
+      const l = (d.lessons || []).find(x => x.id === lessonId);
+      if (!l) return false;
+      const now = new Date();
+      const act = a => a.student_id === profile.id && a.status === "active" &&
+        (!a.expires_at || new Date(a.expires_at) > now);
+      /* باقة الحصة */
+      if ((d.lesson_access || []).some(a => act(a) && a.lesson_id === lessonId)) return true;
+      /* مجاني / اشتراك كورس / باقة مفتوحة على المسار */
+      return mediaVisible(l, profile.id);
     }
     const { data, error } = await sb.rpc("has_lesson_access", { p_lesson: lessonId });
     if (error) return false;
@@ -1384,7 +1485,7 @@
       }));
     }
     const { data, error } = await sb.from("lessons")
-      .select("id,title,description,duration_minutes,price,course_id,courses(id,title,grade,stage)")
+      .select("id,title,description,duration_minutes,price,course_id,cover_url,courses(id,title,grade,stage,cover_url)")
       .eq("sell_alone", true).order("sort", { ascending: true });
     if (error) throw error;
     return (data || []).map(l => Object.assign({}, l, { course: l.courses }));
@@ -1460,6 +1561,626 @@
   };
 
   /* حالة كورس جوه باقة (لو مش في باقة → null) */
+
+  /* ---------- الامتحان الشامل للباقة (ترم أو شهر) ----------
+     وجود الامتحان وعنوانه وعدد أسئلته متاح لأي حد،
+     والأسئلة نفسها بتوصل لصاحب الباقة المفعّلة أو الأدمن بس (RLS). */
+  DB.bundleExamInfo = async function (bundleId) {
+    if (!bundleId) return null;
+    if (!LIVE) {
+      const d = demoLoad();
+      const e = (d.bundle_exams || []).find(x => x.bundle_id === bundleId && x.active !== false);
+      return e ? { title: e.title, qcount: (e.questions || []).length, price: e.price || 0, sell_alone: !!e.sell_alone } : null;
+    }
+    if (!sb) return null;
+    try {
+      const { data, error } = await sb.rpc("bundle_exam_info", { p_bundle: bundleId });
+      if (error) return null;
+      const row = (data || [])[0];
+      return row ? { title: row.title, qcount: Number(row.qcount) || 0, price: Number(row.price) || 0, sell_alone: !!row.sell_alone } : null;
+    } catch (e) { return null; }
+  };
+
+  DB.bundleExam = async function (bundleId) {
+    if (!bundleId) return null;
+    if (!LIVE) {
+      const d = demoLoad();
+      const e = (d.bundle_exams || []).find(x => x.bundle_id === bundleId);
+      return e ? Object.assign({}, e) : null;
+    }
+    if (!sb) return null;
+    try {
+      const { data, error } = await sb.from("bundle_exams")
+        .select("bundle_id,title,questions,active").eq("bundle_id", bundleId).maybeSingle();
+      if (error || !data) return null;
+      return data;
+    } catch (e) { return null; }
+  };
+
+  /* ---------- إدارة الامتحانات (أدمن) ---------- */
+  DB.admin.exams = async function () {
+    if (!LIVE) {
+      const d = demoLoad();
+      return (d.exams || []).slice().sort((a, b) => (a.sort || 100) - (b.sort || 100)).map(e => Object.assign({}, e, {
+        qcount: (d.exam_questions || []).filter(q => q.exam_id === e.id).length
+      }));
+    }
+    const { data, error } = await sb.from("exams").select("*").order("sort", { ascending: true });
+    if (error) throw error;
+    return data || [];
+  };
+
+  DB.admin.saveExam = async function (e) {
+    if (!LIVE) {
+      const d = demoLoad();
+      d.exams = d.exams || [];
+      if (e.id) { const x = d.exams.find(v => v.id === e.id); if (x) Object.assign(x, e); }
+      else { e.id = "x" + Date.now(); e.created_at = new Date().toISOString(); e.sort = d.exams.length + 1; d.exams.push(e); }
+      const row = d.exams.find(v => v.id === e.id);
+      if (row) row.total_mark = (d.exam_questions || []).filter(q => q.exam_id === row.id)
+        .reduce((n, q) => n + (Number(q.mark) || 0), 0);
+      demoSave(d); return row || e;
+    }
+    const payload = {
+      title: e.title, description: e.description || null, stage: e.stage || null, grade: e.grade || null,
+      cover_url: e.cover_url || null,
+      bundle_id: e.bundle_id || null, duration_minutes: Number(e.duration_minutes) || 30,
+      pass_mark: Number(e.pass_mark) || 0,
+      scope_flags: Array.isArray(e.scope_flags) ? e.scope_flags.filter(x => EXAM_SCOPE_KEYS.indexOf(x) > -1) : [],
+      status: e.status || "draft", price: Number(e.price) || 0, sell_alone: !!e.sell_alone,
+      sort: Number(e.sort) || 100, updated_at: new Date().toISOString()
+    };
+    if (e.id) {
+      const { data, error } = await sb.from("exams").update(payload).eq("id", e.id).select().maybeSingle();
+      if (error) throw error; return data;
+    }
+    const { data, error } = await sb.from("exams").insert(payload).select().maybeSingle();
+    if (error) throw error; return data;
+  };
+
+  DB.admin.examQuestions = async function (examId) {
+    if (!LIVE) {
+      const d = demoLoad();
+      return (d.exam_questions || []).filter(q => q.exam_id === examId)
+        .sort((a, b) => (a.sort || 100) - (b.sort || 100))
+        .map(q => Object.assign({}, q, { answer: (d.exam_keys || []).find(k => k.question_id === q.id)?.answer ?? null }));
+    }
+    const { data, error } = await sb.from("exam_questions").select("*, exam_keys(answer)").eq("exam_id", examId).order("sort", { ascending: true });
+    if (error) throw error;
+    return (data || []).map(q => Object.assign({}, q, { answer: q.exam_keys && q.exam_keys[0] ? q.exam_keys[0].answer : null }));
+  };
+
+  DB.admin.saveQuestion = async function (q) {
+    if (!LIVE) {
+      const d = demoLoad();
+      d.exam_questions = d.exam_questions || []; d.exam_keys = d.exam_keys || [];
+      let row;
+      if (q.id) { row = d.exam_questions.find(x => x.id === q.id); Object.assign(row, { kind: q.kind, body: q.body, options: q.options || [], mark: q.mark, sort: q.sort }); }
+      else {
+        row = { id: "q" + Date.now(), exam_id: q.exam_id, kind: q.kind, body: q.body, options: q.options || [], mark: q.mark, sort: q.sort };
+        d.exam_questions.push(row);
+      }
+      const k = d.exam_keys.find(x => x.question_id === row.id);
+      if (k) k.answer = q.answer ?? null;
+      else d.exam_keys.push({ question_id: row.id, exam_id: row.exam_id, answer: q.answer ?? null });
+      const ex = (d.exams || []).find(x => x.id === row.exam_id);
+      if (ex) ex.total_mark = d.exam_questions.filter(x => x.exam_id === row.exam_id)
+        .reduce((n, x) => n + (Number(x.mark) || 0), 0);
+      demoSave(d); return row;
+    }
+    const payload = { exam_id: q.exam_id, kind: q.kind, body: q.body, options: q.options || [], mark: Number(q.mark) || 1, sort: Number(q.sort) || 100 };
+    let row;
+    if (q.id) {
+      const { data, error } = await sb.from("exam_questions").update(payload).eq("id", q.id).select().maybeSingle();
+      if (error) throw error; row = data;
+    } else {
+      const { data, error } = await sb.from("exam_questions").insert(payload).select().maybeSingle();
+      if (error) throw error; row = data;
+    }
+    const { error: kerr } = await sb.from("exam_keys").upsert({ question_id: row.id, exam_id: q.exam_id, answer: q.answer ?? null }, { onConflict: "question_id" });
+    if (kerr) throw kerr;
+    return row;
+  };
+
+  DB.admin.deleteQuestion = async function (id) {
+    if (!LIVE) {
+      const d = demoLoad();
+      const gone = (d.exam_questions || []).find(q => q.id === id);
+      d.exam_questions = (d.exam_questions || []).filter(q => q.id !== id);
+      d.exam_keys = (d.exam_keys || []).filter(k => k.question_id !== id);
+      const ex = gone && (d.exams || []).find(x => x.id === gone.exam_id);
+      if (ex) ex.total_mark = d.exam_questions.filter(x => x.exam_id === ex.id)
+        .reduce((n, x) => n + (Number(x.mark) || 0), 0);
+      demoSave(d); return;
+    }
+    const { error } = await sb.from("exam_questions").delete().eq("id", id);
+    if (error) throw error;
+  };
+
+  DB.admin.deleteExam = async function (id) {
+    if (!LIVE) { const d = demoLoad(); d.exams = (d.exams || []).filter(e => e.id !== id); d.exam_questions = (d.exam_questions || []).filter(q => q.exam_id !== id); demoSave(d); return; }
+    const { error } = await sb.from("exams").delete().eq("id", id);
+    if (error) throw error;
+  };
+
+  DB.admin.setExamStatus = async function (id, status) {
+    if (!LIVE) {
+      const d = demoLoad();
+      const e = (d.exams || []).find(x => x.id === id);
+      if (!e) throw new Error("الامتحان مش موجود");
+      const qs = (d.exam_questions || []).filter(q => q.exam_id === id);
+      const total = qs.reduce((n, q) => n + (Number(q.mark) || 0), 0);
+      if (status === "published") {
+        if (!qs.length) throw new Error("ضيف أسئلة الأول قبل النشر");
+        if (total <= 0) throw new Error("مجموع درجات الأسئلة لازم يكون أكبر من صفر");
+        if (!(Number(e.pass_mark) > 0)) throw new Error("حدد درجة النجاح قبل النشر");
+        if (Number(e.pass_mark) > total) throw new Error("درجة النجاح أكبر من الدرجة الكلية (" + total + ")");
+        if (!(e.scope_flags || []).length) throw new Error("حدد الامتحان ده ينزل فين (منفرد / شهري / ترم) قبل النشر");
+      }
+      e.status = status; e.total_mark = total;
+      demoSave(d); return true;
+    }
+    const { error } = await sb.rpc("exam_set_status", { p_exam: id, p_status: status });
+    if (error) throw error; return true;
+  };
+
+  /* طلبات الامتحانات المنفردة (أدمن) */
+  DB.admin.examEntitlementRequests = async function () {
+    if (!LIVE) {
+      const d = demoLoad();
+      return (d.exam_entitlements || []).map(e => Object.assign({}, e, {
+        student: (d.profiles || []).find(p => p.id === e.student_id) || null,
+        exam: (d.exams || []).find(x => x.id === e.exam_id) || null
+      })).sort((a, b) => String(b.started_at || "").localeCompare(String(a.started_at || "")));
+    }
+    const { data, error } = await sb.from("exam_entitlements")
+      .select("*, profiles(id,full_name,phone,email), exams(id,title,stage,price)")
+      .order("started_at", { ascending: false });
+    if (error) throw error;
+    return data || [];
+  };
+
+  DB.admin.setExamEntitlement = async function (studentId, examId, status) {
+    if (!LIVE) {
+      const d = demoLoad();
+      const row = (d.exam_entitlements || []).find(e => e.student_id === studentId && e.exam_id === examId);
+      if (row) { row.status = status; if (status === "active") row.activated_at = new Date().toISOString(); }
+      demoSave(d); return true;
+    }
+    const { error } = await sb.from("exam_entitlements")
+      .update({ status, activated_at: status === "active" ? new Date().toISOString() : null })
+      .eq("student_id", studentId).eq("exam_id", examId);
+    if (error) throw error; return true;
+  };
+
+  /* محاولات الطلاب لامتحان (أدمن) */
+  DB.admin.examAttempts = async function (examId) {
+    if (!LIVE) {
+      const d = demoLoad();
+      const qs = (d.exam_questions || []).filter(q => q.exam_id === examId);
+      return (d.exam_attempts || []).filter(a => a.exam_id === examId && a.status !== "in_progress").map(a => {
+        const p = (d.profiles || []).find(x => x.id === a.student_id) || {};
+        return Object.assign({}, a, {
+          student: p.full_name || p.email, email: p.email, phone: p.phone,
+          essays: qs.filter(q => q.kind === "essay").map(q => ({
+            id: q.id, body: q.body, mark: q.mark,
+            given: (a.answers || {})[q.id] === undefined ? null : a.answers[q.id]
+          }))
+        });
+      }).sort((x, y) => String(y.submitted_at || "").localeCompare(String(x.submitted_at || "")));
+    }
+    const { data, error } = await sb.rpc("exam_attempts_admin", { p_exam: examId });
+    if (error) throw error;
+    return data || [];
+  };
+
+  /* تصحيح المقالي: marks = { question_id: mark } */
+  DB.admin.gradeAttempt = async function (attemptId, marks) {
+    if (!LIVE) {
+      const d = demoLoad();
+      const a = (d.exam_attempts || []).find(x => x.id === attemptId);
+      if (!a) throw new Error("المحاولة مش موجودة");
+      if (a.status === "in_progress") throw new Error("الطالب لسه ما سلّمتش");
+      const qs = (d.exam_questions || []).filter(q => q.exam_id === a.exam_id && q.kind === "essay");
+      Object.keys(marks || {}).forEach(qid => {
+        const q = qs.find(x => x.id === qid);
+        if (!q) return;
+        if (Number(marks[qid]) > Number(q.mark)) throw new Error("الدرجة أكبر من درجة السؤال: " + q.body);
+      });
+      a.essay_marks = Object.assign({}, a.essay_marks || {}, marks || {});
+      let sum = 0, have = 0;
+      qs.forEach(q => {
+        const v = (a.essay_marks || {})[q.id];
+        if (v !== undefined && v !== null && v !== "") { sum += Number(v) || 0; have++; }
+      });
+      a.essay_mark = sum;
+      if (have >= qs.length) {
+        a.final_mark = Number(a.auto_mark || 0) + sum;
+        a.status = "graded"; a.graded_at = new Date().toISOString();
+      }
+      demoSave(d);
+      return { status: a.status, essay_mark: a.essay_mark, final_mark: a.final_mark,
+               auto_mark: a.auto_mark, graded: a.status === "graded",
+               remaining: Math.max(qs.length - have, 0) };
+    }
+    const { data, error } = await sb.rpc("exam_grade", { p_attempt: attemptId, p_marks: marks || {} });
+    if (error) throw error;
+    return data;
+  };
+
+  DB.admin.saveBundleExam = async function (e) {
+    const payload = {
+      bundle_id: e.bundle_id,
+      title: (e.title || "").trim() || "الامتحان الشامل",
+      questions: e.questions || [],
+      active: e.active !== false,
+      price: Number(e.price) || 0,
+      sell_alone: !!e.sell_alone,
+      updated_at: new Date().toISOString()
+    };
+    if (!LIVE) {
+      const d = demoLoad();
+      d.bundle_exams = d.bundle_exams || [];
+      const i = d.bundle_exams.findIndex(x => x.bundle_id === e.bundle_id);
+      if (i > -1) d.bundle_exams[i] = Object.assign({}, d.bundle_exams[i], payload);
+      else d.bundle_exams.push(payload);
+      demoSave(d); return true;
+    }
+    const { error } = await sb.from("bundle_exams").upsert(payload, { onConflict: "bundle_id" });
+    if (error) throw error; return true;
+  };
+
+  /* ---------- الامتحان الشامل كمنتج لوحده ---------- */
+  DB.examProducts = async function () {
+    if (!LIVE) {
+      const d = demoLoad();
+      return (d.bundle_exams || []).filter(e => e.active !== false && e.sell_alone).map(e => {
+        const b = (d.bundles || []).find(x => x.id === e.bundle_id) || {};
+        return { bundle_id: e.bundle_id, title: e.title, price: e.price || 0,
+                 qcount: (e.questions || []).length, bundle_title: b.title, grade: b.grade, stage: b.stage };
+      });
+    }
+    if (!sb) return [];
+    try {
+      const { data, error } = await sb.rpc("exam_products");
+      if (error) return [];
+      return data || [];
+    } catch (e) { return []; }
+  };
+
+  /* =====================================================================
+     الامتحانات (الكيان الجديد) — امتحان مستقل بأسئلته ومحاولة واحدة للطالب
+     ===================================================================== */
+  DB.exams = async function (opts) {
+    opts = opts || {};
+    if (!LIVE) {
+      const d = demoLoad();
+      let list = (d.exams || []);
+      if (!opts.all && !DB.isAdmin()) list = list.filter(e => e.status === "published");
+      if (opts.stage) list = list.filter(e => (e.stage || "") === opts.stage);
+      return list.sort((a, b) => (a.sort || 100) - (b.sort || 100)).map(e => Object.assign({}, e, {
+        qcount: (d.exam_questions || []).filter(q => q.exam_id === e.id).length,
+        total_mark: (d.exam_questions || []).filter(q => q.exam_id === e.id).reduce((n, q) => n + (Number(q.mark) || 0), 0)
+      }));
+    }
+    let q = sb.from("exams").select("*");
+    if (opts.stage) q = q.eq("stage", opts.stage);
+    if (!opts.all) q = q.eq("status", "published");
+    const { data, error } = await q.order("sort", { ascending: true });
+    if (error) throw error;
+    return data || [];
+  };
+
+  /* الامتحانات اللي الطالب بيشوفها حسب نطاقها (منفرد / شهري / ترم) + المرحلة */
+  const EXAM_SCOPE_KEYS = ["single", "month", "term"];
+
+  function demoOwnsScope(d, exam) {
+    const me = DB.me();
+    if (!me) return false;
+    const flags = exam.scope_flags || [];
+    const now = Date.now();
+    const active = a => a && a.status === "active" && (!a.expires_at || new Date(a.expires_at).getTime() > now);
+    if (flags.indexOf("single") > -1) {
+      if ((d.exam_entitlements || []).some(e => e.student_id === me.id && e.exam_id === exam.id && active(e))) return true;
+    }
+    const kinds = [];
+    if (flags.indexOf("month") > -1) kinds.push("month");
+    if (flags.indexOf("term") > -1) kinds.push("term");
+    if (!kinds.length) return false;
+    return (d.bundle_access || []).some(ba => {
+      if (ba.student_id !== me.id || !active(ba)) return false;
+      const b = (d.bundles || []).find(x => x.id === ba.bundle_id);
+      if (!b || kinds.indexOf(b.kind) < 0) return false;
+      if (exam.stage && b.stage && b.stage !== exam.stage) return false;
+      return true;
+    });
+  }
+
+  DB.examsVisible = async function (stage) {
+    if (!LIVE) {
+      const d = demoLoad();
+      const isAdmin = DB.isAdmin();
+      const me = DB.me();
+      return (d.exams || []).filter(e => {
+        if (stage && (e.stage || "") !== stage) return false;
+        if (isAdmin) return true;
+        if (e.status !== "published") return false;
+        if (e.stage && me && me.stage && me.stage !== e.stage) return false;
+        /* المنفرد بيظهر لكل طلبة المرحلة عشان يشتروه، والباقي بيفتح بالملكية */
+        if ((e.scope_flags || []).indexOf("single") > -1) return true;
+        return demoOwnsScope(d, e);
+      }).sort((a, b) => (a.sort || 100) - (b.sort || 100)).map(e => Object.assign({}, e, {
+        can_open: isAdmin || demoOwnsScope(d, e),
+        qcount: (d.exam_questions || []).filter(q => q.exam_id === e.id).length,
+        total_mark: (d.exam_questions || []).filter(q => q.exam_id === e.id).reduce((n, q) => n + (Number(q.mark) || 0), 0)
+      }));
+    }
+    const { data, error } = await sb.rpc("exams_visible", { p_stage: stage || null });
+    if (error) throw error;
+    return data || [];
+  };
+
+  DB.examInfo = async function (id) {
+    if (!LIVE) {
+      const d = demoLoad();
+      const e = (d.exams || []).find(x => x.id === id);
+      if (!e) return null;
+      const qs = (d.exam_questions || []).filter(q => q.exam_id === id);
+      const sum = qs.reduce((n, q) => n + (Number(q.mark) || 0), 0);
+      return Object.assign({}, e, { qcount: qs.length, marks_sum: sum, total_mark: sum,
+        essay_count: qs.filter(q => q.kind === "essay").length,
+        can_open: DB.isAdmin() || demoOwnsScope(d, e) });
+    }
+    const { data, error } = await sb.rpc("exam_info", { p_exam: id });
+    if (error) throw error;
+    return data;
+  };
+
+  DB.examStart = async function (id) {
+    if (!LIVE) {
+      const me = DB.me();
+      if (!me) throw new Error("سجّل دخول الأول");
+      const d = demoLoad();
+      const e = (d.exams || []).find(x => x.id === id);
+      if (!e) throw new Error("الامتحان مش موجود");
+      if (e.status !== "published" && !DB.isAdmin()) throw new Error("الامتحان مش مفتوح دلوقتي");
+      if (!DB.isAdmin() && !demoOwnsScope(d, e)) throw new Error("الامتحان ده مش متاح على حسابك");
+      d.exam_attempts = d.exam_attempts || [];
+      let a = d.exam_attempts.find(x => x.exam_id === id && x.student_id === me.id);
+      if (a && a.status !== "in_progress") throw new Error("سلّمت الامتحان قبل كده");
+      if (!a) {
+        a = { id: "xa" + Date.now(), exam_id: id, student_id: me.id, started_at: new Date().toISOString(),
+              expires_at: new Date(Date.now() + (Number(e.duration_minutes) || 30) * 60000).toISOString(),
+              submitted_at: null, answers: {}, auto_mark: null, status: "in_progress" };
+        d.exam_attempts.push(a); demoSave(d);
+      }
+      const questions = (d.exam_questions || []).filter(q => q.exam_id === id)
+        .sort((x, y) => (x.sort || 100) - (y.sort || 100))
+        .map(q => ({ id: q.id, kind: q.kind, body: q.body, options: q.options || [], mark: q.mark, sort: q.sort }));
+      return { attempt: a, questions };
+    }
+    const { data, error } = await sb.rpc("exam_start", { p_exam: id });
+    if (error) throw error;
+    return data;
+  };
+
+  DB.myAttempt = async function (examId) {
+    if (!LIVE) {
+      const me = DB.me(); if (!me) return null;
+      const d = demoLoad();
+      return (d.exam_attempts || []).find(x => x.exam_id === examId && x.student_id === me.id) || null;
+    }
+    const me = DB.me(); if (!me) return null;
+    const { data, error } = await sb.from("exam_attempts").select("*").eq("exam_id", examId).eq("student_id", me.id).maybeSingle();
+    if (error) throw error;
+    return data;
+  };
+
+  DB.examSubmit = async function (attemptId, answers) {
+    if (!LIVE) {
+      const d = demoLoad();
+      const a = (d.exam_attempts || []).find(x => x.id === attemptId);
+      if (!a) throw new Error("المحاولة مش موجودة");
+      if (a.status === "submitted") throw new Error("سلّمت الامتحان قبل كده");
+      const e = (d.exams || []).find(x => x.id === a.exam_id) || {};
+      const qs = (d.exam_questions || []).filter(q => q.exam_id === a.exam_id);
+      let mark = 0, pending = false;
+      const rows = qs.map(q => {
+        const key = (d.exam_keys || []).find(k => k.question_id === q.id);
+        const given = answers[q.id] === undefined ? null : answers[q.id];
+        const correct = q.kind === "essay" ? null : (key ? key.answer : null);
+        const ok = q.kind === "essay" ? null : (correct !== null && String(given) === String(correct));
+        if (q.kind === "essay") pending = true;
+        if (ok) mark += Number(q.mark) || 0;
+        return { id: q.id, kind: q.kind, body: q.body, options: q.options || [], mark: q.mark, given, correct, ok };
+      });
+      const total = qs.reduce((n, q) => n + (Number(q.mark) || 0), 0);
+      a.answers = answers; a.submitted_at = new Date().toISOString(); a.auto_mark = mark;
+      a.essay_marks = {}; a.essay_mark = 0; a.final_mark = null;
+      if (pending) {
+        a.status = "submitted"; demoSave(d);
+        return { status: "submitted", pending: true, qcount: qs.length, total_mark: total,
+                 submitted_at: a.submitted_at };
+      }
+      a.status = "graded"; a.final_mark = mark; a.graded_at = new Date().toISOString();
+      demoSave(d);
+      return { status: "graded", pending: false, mark, total_mark: total, pass_mark: Number(e.pass_mark) || 0,
+               passed: mark >= (Number(e.pass_mark) || 0),
+               correct: rows.filter(r => r.ok === true).length,
+               wrong: rows.filter(r => r.kind !== "essay" && r.ok === false).length,
+               qcount: qs.length, submitted_at: a.submitted_at, questions: rows };
+    }
+    const { data, error } = await sb.rpc("exam_submit", { p_attempt: attemptId, p_answers: answers });
+    if (error) throw error;
+    return data;
+  };
+
+  DB.examReview = async function (examId) {
+    if (!LIVE) {
+      const me = DB.me(); if (!me) return null;
+      const d = demoLoad();
+      const a = (d.exam_attempts || []).find(x => x.exam_id === examId && x.student_id === me.id);
+      if (!a) return null;
+      if (a.status === "in_progress") return { status: "in_progress" };
+      if (a.status === "submitted") return { status: "submitted", submitted_at: a.submitted_at };
+      const e = (d.exams || []).find(x => x.id === examId) || {};
+      const qs = (d.exam_questions || []).filter(q => q.exam_id === examId).sort((x, y) => (x.sort || 100) - (y.sort || 100));
+      let mark = 0, pending = false;
+      const rows = qs.map(q => {
+        const key = (d.exam_keys || []).find(k => k.question_id === q.id);
+        const given = (a.answers || {})[q.id] === undefined ? null : a.answers[q.id];
+        const correct = q.kind === "essay" ? null : (key ? key.answer : null);
+        const ok = q.kind === "essay" ? null : (correct !== null && String(given) === String(correct));
+        if (q.kind === "essay") pending = true;
+        if (ok) mark += Number(q.mark) || 0;
+        return { id: q.id, kind: q.kind, body: q.body, options: q.options || [], mark: q.mark, given, correct, ok };
+      });
+      const total = qs.reduce((n, q) => n + (Number(q.mark) || 0), 0);
+      const finalMark = Number(a.final_mark != null ? a.final_mark : 0);
+      const em = a.essay_marks || {};
+      rows.forEach(r => { if (r.kind === "essay") r.essay_mark = em[r.id] != null ? Number(em[r.id]) : null; });
+      return { status: "graded", mark: finalMark, total_mark: total, pass_mark: Number(e.pass_mark) || 0,
+               passed: finalMark >= (Number(e.pass_mark) || 0),
+               correct: rows.filter(r => r.ok === true).length,
+               wrong: rows.filter(r => r.kind !== "essay" && r.ok === false).length,
+               qcount: qs.length, submitted_at: a.submitted_at, graded_at: a.graded_at, questions: rows };
+    }
+    const { data, error } = await sb.rpc("exam_review", { p_exam: examId });
+    if (error) throw error;
+    return data;
+  };
+
+  /* ---------- ملكية الامتحان المنفرد ---------- */
+  DB.examEntitlement = async function (examId) {
+    const me = DB.me(); if (!me) return null;
+    if (!LIVE) {
+      const d = demoLoad();
+      return (d.exam_entitlements || []).find(e => e.exam_id === examId && e.student_id === me.id) || null;
+    }
+    const { data, error } = await sb.from("exam_entitlements")
+      .select("*").eq("exam_id", examId).eq("student_id", me.id).maybeSingle();
+    if (error) return null;
+    return data;
+  };
+
+  DB.requestExamEntitlement = async function ({ exam_id, sender_phone, receipt_path }) {
+    const me = DB.me();
+    if (!me) throw new Error("سجّل دخول الأول");
+    if (!LIVE) {
+      const d = demoLoad();
+      d.exam_entitlements = d.exam_entitlements || [];
+      let row = d.exam_entitlements.find(e => e.exam_id === exam_id && e.student_id === me.id);
+      if (row && row.status === "active") throw new Error("الامتحان مفتوح عندك بالفعل");
+      if (!row) {
+        row = { student_id: me.id, exam_id, status: "pending", started_at: new Date().toISOString(),
+                activated_at: null, expires_at: null, sender_phone: "", receipt_path: null };
+        d.exam_entitlements.push(row);
+      }
+      row.status = "pending";
+      row.sender_phone = sender_phone || "";
+      if (receipt_path) row.receipt_path = receipt_path;
+      demoSave(d); return row;
+    }
+    const payload = { student_id: me.id, exam_id, status: "pending", sender_phone: sender_phone || null };
+    if (receipt_path) payload.receipt_path = receipt_path;
+    const { data, error } = await sb.from("exam_entitlements")
+      .upsert(payload, { onConflict: "student_id,exam_id" }).select().maybeSingle();
+    if (error) throw error;
+    return data;
+  };
+
+  DB.myExamAccess = async function () {
+    if (!profile) return [];
+    if (!LIVE) {
+      const d = demoLoad();
+      return (d.exam_access || []).filter(a => a.student_id === profile.id);
+    }
+    const { data, error } = await sb.from("exam_access")
+      .select("*").eq("student_id", profile.id);
+    if (error) return [];
+    return data || [];
+  };
+
+  DB.hasExamAccess = async function (bundleId) {
+    if (DB.isAdmin()) return true;
+    if (!profile) return false;
+    if (!LIVE) {
+      const d = demoLoad();
+      const own = (d.exam_access || []).some(a => a.student_id === profile.id && a.bundle_id === bundleId &&
+        a.status === "active" && (!a.expires_at || new Date(a.expires_at) > new Date()));
+      if (own) return true;
+      return (d.bundle_access || []).some(a => a.student_id === profile.id && a.bundle_id === bundleId &&
+        a.status === "active" && (!a.expires_at || new Date(a.expires_at) > new Date()));
+    }
+    try {
+      const { data, error } = await sb.rpc("has_exam_access", { p_bundle: bundleId });
+      if (error) return false;
+      return data === true;
+    } catch (e) { return false; }
+  };
+
+  DB.requestExam = async function ({ bundle_id, sender_phone, receipt_path, note }) {
+    if (!profile) throw new Error("سجّل دخول الأول");
+    if (!LIVE) {
+      const d = demoLoad();
+      d.exam_access = d.exam_access || [];
+      let a = d.exam_access.find(x => x.student_id === profile.id && x.bundle_id === bundle_id);
+      if (a && a.status === "active") throw new Error("الامتحان مفعّل بالفعل");
+      if (!a) {
+        a = { id: "ea" + Date.now(), student_id: profile.id, bundle_id, amount: 0, status: "pending",
+              started_at: new Date().toISOString() };
+        d.exam_access.push(a);
+      }
+      a.status = "pending"; a.sender_phone = sender_phone || ""; a.note = note || "";
+      if (receipt_path) a.receipt_path = receipt_path;
+      demoSave(d); return a;
+    }
+    const payload = { student_id: profile.id, bundle_id, status: "pending",
+                      sender_phone: sender_phone || null, note: note || null };
+    if (receipt_path) payload.receipt_path = receipt_path;
+    const { data, error } = await sb.from("exam_access")
+      .upsert(payload, { onConflict: "student_id,bundle_id" }).select().maybeSingle();
+    if (error) throw error;
+    return data;
+  };
+
+  DB.admin.examRequests = async function () {
+    if (!LIVE) {
+      const d = demoLoad();
+      return (d.exam_access || []).map(a => Object.assign({}, a, {
+        student: (d.profiles || []).find(p => p.id === a.student_id),
+        bundle: (d.bundles || []).find(b => b.id === a.bundle_id),
+        exam: (d.bundle_exams || []).find(e => e.bundle_id === a.bundle_id)
+      }));
+    }
+    const { data, error } = await sb.from("exam_access")
+      .select("*, profiles(id,full_name,phone,email), bundles(id,title,price,grade,term)")
+      .order("started_at", { ascending: false });
+    if (error) throw error;
+    return data || [];
+  };
+
+  DB.admin.setExamAccess = async function (id, status) {
+    if (!LIVE) {
+      const d = demoLoad();
+      const a = (d.exam_access || []).find(x => x.id === id);
+      if (a) { a.status = status; if (status === "active") a.activated_at = new Date().toISOString(); }
+      demoSave(d); return true;
+    }
+    const { error } = await sb.rpc("admin_set_exam_access", { p_id: id, p_status: status });
+    if (error) throw error; return true;
+  };
+
+  DB.admin.deleteBundleExam = async function (bundleId) {
+    if (!LIVE) {
+      const d = demoLoad();
+      d.bundle_exams = (d.bundle_exams || []).filter(x => x.bundle_id !== bundleId);
+      demoSave(d); return true;
+    }
+    const { error } = await sb.from("bundle_exams").delete().eq("bundle_id", bundleId);
+    if (error) throw error; return true;
+  };
+
   DB.bundleGate = async function (courseId) {
     if (!profile || DB.isAdmin()) return null;
     const rows = await DB.myBundles();
@@ -1527,6 +2248,17 @@
     const { data, error } = await sb.rpc("admin_users", { q: q || "" });
     if (error) throw error;
     return data || [];
+  };
+
+  DB.admin.setStage = async function (userId, stage) {
+    if (!LIVE) {
+      const d = demoLoad();
+      const p = (d.profiles || []).find(x => x.id === userId);
+      if (p) p.stage = stage || null;
+      demoSave(d); return true;
+    }
+    const { error } = await sb.rpc("admin_set_stage", { p_user: userId, p_stage: stage || null });
+    if (error) throw error; return true;
   };
 
   DB.admin.setScopes = async function (userId, scopes) {
@@ -1716,6 +2448,10 @@
     if (error) throw error;
     return data;
   };
+
+  /* عناصر الأقسام لأكتر من درس في استعلام واحد (صفحة الكورس) */
+  DB.itemsFor = itemsFor;
+  DB.mediaFor = mediaFor;
 
   window.DB = DB;
 })();

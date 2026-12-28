@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ</title>
-<meta name="description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta name="description" content="منصة الوالي — منصة مستر محمد صبحي لشرح الدراسات الاجتماعية والتاريخ للمرحلة الإعدادية والثانوية والابتدائي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
 <meta name="author" content="محمد صبحي — منصة مستر محمد صبحي - الوالي">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="منصة مستر محمد صبحي - الوالي">
 <meta property="og:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
-<meta property="og:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta property="og:description" content="منصة الوالي — منصة مستر محمد صبحي لشرح الدراسات الاجتماعية والتاريخ للمرحلة الإعدادية والثانوية والابتدائي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
 <meta property="og:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ar_EG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
-<meta name="twitter:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta name="twitter:description" content="منصة الوالي — منصة مستر محمد صبحي لشرح الدراسات الاجتماعية والتاريخ للمرحلة الإعدادية والثانوية والابتدائي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
 <meta name="twitter:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
 
 <link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
@@ -45,7 +45,13 @@
     <div class="wrap" style="display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:24px; align-items:start" id="layout">
       <div>
         <div class="player" id="player"></div>
-        <div class="lesson-sections" id="sections"></div>
+        <div class="sec-group">
+          <div class="sec-group-head">
+            <span class="sec-group-title">محتوى الدرس</span>
+            <span class="sec-group-note">الشرح · التطبيق التفاعلي · تسليم الواجب · الامتحان</span>
+          </div>
+          <div class="lesson-sections" id="sections"></div>
+        </div>
         <div class="done-row" id="done-row" hidden></div>
         <div style="display:flex; justify-content:space-between; gap:10px; margin-top:16px; flex-wrap:wrap" id="nav-btns"></div>
       </div>
@@ -70,6 +76,7 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/card.js"></script>
 <script src="assets/js/bundle.js"></script>
 <script src="assets/js/edit.js"></script>
 <script src="assets/js/avatar.js"></script>
@@ -228,6 +235,19 @@
           وأول ما يتسجّل الامتحان بيفتح على طول.
         </div>`;
 
+      /* حالة فاضية واضحة لكل قسم — القسم بيبقى موجود حتى لو المحتوى لسه ما اتحطش */
+      const EMPTY_TEXT = {
+        explain:  "لسه مفيش شرح مرفوع للدرس ده. الفيديو والملزمة بيتضافوا من لوحة التحكم.",
+        practice: "التطبيق التفاعلي لسه ما اتحطش للدرس ده. المستر بيضيفه من لوحة التحكم.",
+        homework: "الواجب لسه ما اتحطش للدرس ده. لما يتضاف هيتفتح هنا وتقدر تسلّمه.",
+        exam:     "الامتحان لسه ما اتحطش للدرس ده. لما يتضاف هيتفتح هنا بعد تسليم الواجب."
+      };
+      const emptySection = k => `<div class="sec-empty-box">
+          <span class="seb-ic">${icon("clock")}</span>
+          <span class="seb-txt"><b>${esc(UI.t("lesson.sec_empty_" + k) || "القسم ده لسه فاضي")}</b>
+          <small>${esc(UI.t("lesson.sec_empty_" + k + "_note") || EMPTY_TEXT[k] || "")}</small></span>
+        </div>`;
+
       sectionsEl.innerHTML = SECTIONS.map(sec => {
         const list = items.filter(x => (x.section || "explain") === sec.k)
           .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
@@ -250,8 +270,8 @@
           return `<div class="item-wrap">${card}
             <button class="hw-btn ${hwDone ? "is-done" : ""}" type="button" data-hw="${esc(it.id)}">
               ${icon("check")} ${hwDone ? "الواجب متسلّم" : "علّم إنك سلّمت الواجب"}</button></div>`;
-        }).join("") : `<div class="sec-empty">${esc(UI.t("lesson.sec_empty") || "مفيش عناصر في القسم ده لسه.")}</div>`;
-        return `<section class="sec-block ${list.length ? "" : "is-empty"}" data-sec="${sec.k}">
+        }).join("") : emptySection(sec.k);
+        return `<section class="sec-block ${list.length ? "" : "is-empty"}" id="sec-${esc(sec.k)}" data-sec="${sec.k}">
           <button type="button" class="sec-head" aria-expanded="true">
             <span class="sec-ic">${icon(sec.ic)}</span>
             <span class="sec-title">${esc(sec.t)}</span>

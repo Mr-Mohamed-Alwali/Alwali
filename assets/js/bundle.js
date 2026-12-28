@@ -6,6 +6,7 @@
   "use strict";
   const esc = s => (window.UI && UI.esc) ? UI.esc(s) : String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const num = n => (window.UI && UI.num) ? UI.num(n) : String(n);
+  const lat = n => (n == null || n === "" || isNaN(Number(n))) ? String(n == null ? "" : n) : Number(n).toLocaleString("en-US");
 
   const KIND = {
     term:   { t: "باقة الترم",  hint: "كل كورسات الترم بالترتيب" },
@@ -106,35 +107,144 @@
    وزرارين تحت بعض: «الدخول للكورس» (إطار) و«الاشتراك في الكورس!» (مليان)
    ========================================================= */
 window.BundleCard = {
+  /* كارت الباقة/الحصة — نفس الكارت الموحّد المستخدم في كل الصفحات */
   card(b, kind) {
-    const esc = UI.esc, icon = UI.icon, num = UI.num;
+    if (!window.ProductCard) return "";
+    const icon = UI.icon, num = UI.num;
     const isLesson = kind === "lesson";
     const kindT = isLesson ? "باقة الحصة" : (b.kind === "month" ? "باقة الشهر" : "باقة الترم");
     const grade = b.grade ? (UI.gradeName(b.grade) || "") : "";
     const href = "product.html?id=" + encodeURIComponent(b.id) + (isLesson ? "&kind=lesson" : "");
-    const cover = b.cover_url
-      ? `<img src="${esc(b.cover_url)}" alt="${esc(b.title)}" loading="lazy">`
-      : `<div class="prod-cover-fallback">${icon(isLesson ? "play" : "books")}
-           <span class="pcf-kind">${esc(kindT)}${grade ? " · " + esc(grade) : ""}</span>
-           <span class="pcf-title">${esc(b.title)}</span>
-         </div>`;
     const d1 = UI.dateShort(b.starts_at), d2 = UI.dateShort(b.ends_at);
-    const meta = [
-      d1 ? `<span class="prod-meta-row">${icon("calendar")}<span>يبدأ: ${esc(d1)}</span></span>` : "",
-      d2 ? `<span class="prod-meta-row">${icon("calendar")}<span>ينتهي: ${esc(d2)}</span></span>` : "",
-      b.description ? `<span class="prod-desc">${esc(b.description)}</span>` : ""
-    ].join("");
-    return `<div class="prod-card">
-      <a class="prod-cover" href="${href}" aria-label="${esc(b.title)}">${cover}</a>
-      <h3 class="prod-title">${esc(b.title)}</h3>
-      <div class="prod-body">
-        <div class="prod-meta">${meta}</div>
-        <div class="prod-price">${b.price ? num(b.price) + " جنيه" : "—"}${b.old_price ? `<s>${num(b.old_price)}</s>` : ""}</div>
+    return ProductCard.render({
+      href: href,
+      cover: b.cover_url || "",
+      coverKind: kindT + (grade ? " · " + grade : ""),
+      coverIcon: isLesson ? "play" : "books",
+      title: b.title,
+      chip: Number(b.price) > 0
+        ? { text: Number(b.price).toLocaleString("en-US") + " جنيه", cls: "is-price" }
+        : { text: "مجاني", icon: "check" },
+      meta: [
+        d1 ? { icon: "calendar", text: "يبدأ: " + d1 } : null,
+        d2 ? { icon: "calendar", text: "ينتهي: " + d2 } : null
+      ],
+      desc: b.description || "",
+      cta: { label: isLesson ? "اشترك في الحصة" : "افتح الباقة", href: href },
+      cta2: b.old_price ? null : null
+    });
+  }
+};
+
+/* =========================================================
+   إطار المحاضرة — المحاضرة هي التقسيمة الكبيرة،
+   وجواها الأربعة أقسام في إطار واحد: الشرح، التطبيق التفاعلي،
+   تسليم الواجب، الامتحان.
+   ========================================================= */
+window.LectureUI = {
+  SECTIONS: [
+    { k: "explain",  t: "الشرح",              ic: "play",   on: "فيديو الشرح + الملزمة", off: "لسه مفيش شرح مرفوع" },
+    { k: "practice", t: "التطبيق التفاعلي",   ic: "spark",  on: "تطبيق تفاعلي",          off: "لسه ما اتحطش" },
+    { k: "homework", t: "تسليم الواجب",       ic: "edit",   on: "سلّم واجبك",            off: "لسه ما اتحطش" },
+    { k: "exam",     t: "الامتحان",           ic: "scroll", on: "امتحان المحاضرة",       off: "لسه ما اتحطش" }
+  ],
+
+  /* الأقسام الأربعة — locked معناه إن المحاضرة نفسها مقفولة */
+  sections(o) {
+    o = o || {};
+    const esc = UI.esc, icon = UI.icon;
+    const locked = !!o.locked;
+    const href = o.href || "";
+    return LectureUI.SECTIONS.map(s => {
+      const on = !locked && (o.has ? !!o.has(s.k) : true);
+      const state = locked ? "is-lock" : on ? "is-on" : "is-empty";
+      const note = locked ? "بيفتح مع الاشتراك" : on ? s.on : s.off;
+      const ic = locked ? "lock" : on ? s.ic : "clock";
+      const inner = `
+        <span class="ls-ic">${icon(ic)}</span>
+        <span class="ls-txt"><b>${esc(s.t)}</b><small>${esc(note)}</small></span>
+        <span class="ls-go">${locked ? "" : "›"}</span>`;
+      if (locked) return `<div class="lec-sec ${state}" data-sec="${s.k}">${inner}</div>`;
+      return `<a class="lec-sec ${state}" data-sec="${s.k}" href="${esc(href ? href + "#sec-" + s.k : "#")}">${inner}</a>`;
+    }).join("");
+  },
+
+  /* الإطار الكامل: رأس المحاضرة + الأقسام + شريط الأزرار */
+  frame(o) {
+    o = o || {};
+    const esc = UI.esc, num = UI.num;
+    const pos = o.pos ? `<div class="lecture-num">${num(o.pos)}</div>` : "";
+    const posLabel = o.pos ? `<span class="lecture-pos">${esc(UI.ordinal ? UI.ordinal(o.pos) : "")}${o.total ? "" : ""}</span>` : "";
+    return `<article class="lecture-card${o.cls ? " " + o.cls : ""}"${o.id ? ` data-lecture-id="${esc(o.id)}"` : ""}>
+      <div class="lecture-head">
+        ${pos}
+        <div class="lecture-titles">
+          ${posLabel ? `<div class="lecture-posrow">${posLabel}${o.of ? `<span class="lecture-of">من ${num(o.of)}</span>` : ""}</div>` : ""}
+          <h3 class="lecture-title">${esc(o.title || "")}</h3>
+          <div class="lecture-meta">${o.meta || ""}</div>
+        </div>
       </div>
-      <div class="prod-actions">
-        <a class="btn btn-outline-brand btn-block" href="${href}">الدخول للكورس</a>
-        <a class="btn btn-brand btn-block" href="${href}&buy=1">الاشتراك في الكورس!</a>
+      <div class="lecture-secs">${o.sections || ""}</div>
+      ${o.foot ? `<div class="lecture-foot">${o.foot}</div>` : ""}
+    </article>`;
+  },
+  /* كارت أسئلة (امتحان) — نفس شكل كارت الدرس، بيستخدم في الامتحان الشامل */
+  quiz(o) {
+    o = o || {};
+    const esc = UI.esc, icon = UI.icon, num = UI.num;
+    const qs = (o.questions || []).filter(q => q && q.q && Array.isArray(q.opts) && q.opts.length >= 2);
+    if (!qs.length) return "";
+    const qid = esc(o.id || "quiz");
+    return `<div class="quiz-card" data-quiz="${qid}">
+      <div class="quiz-top">${icon("quiz")}<b>${esc(o.title || "امتحان")}</b><small>${num(qs.length)} أسئلة</small></div>
+      <div class="quiz-qs">${qs.map((q, qi) => `
+        <div class="quiz-q">
+          <p>${num(qi + 1)}. ${esc(q.q)}</p>
+          ${q.opts.map((op, oi) => `<label class="quiz-opt" data-o="${oi}">
+            <input type="radio" name="bq-${qid}-${qi}" value="${oi}"><span>${esc(op)}</span>
+          </label>`).join("")}
+        </div>`).join("")}</div>
+      <div class="quiz-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-qsubmit disabled>صحّح الإجابات</button>
+        <span class="quiz-result"></span>
       </div>
     </div>`;
+  },
+
+  /* تشغيل التصحيح على أي كارت أسئلة في الصفحة */
+  wireQuiz(root, questions) {
+    const qs = (questions || []).filter(q => q && q.q && Array.isArray(q.opts) && q.opts.length >= 2);
+    (root || document).querySelectorAll(".quiz-card").forEach(card => {
+      if (card.dataset.wired) return;
+      card.dataset.wired = "1";
+      const btn = card.querySelector("[data-qsubmit]");
+      const res = card.querySelector(".quiz-result");
+      let answered = 0, right = 0;
+      const total = card.querySelectorAll(".quiz-q").length;
+      card.querySelectorAll(".quiz-q").forEach((qEl, qi) => {
+        qEl.querySelectorAll("input").forEach(inp => {
+          inp.onchange = () => {
+            const correct = Number(qs[qi] && qs[qi].a) || 0;
+            const picked = Number(inp.value);
+            qEl.querySelectorAll(".quiz-opt").forEach((opt, oi) => {
+              opt.classList.remove("is-right", "is-wrong");
+              if (oi === correct) opt.classList.add("is-right");
+              else if (oi === picked) opt.classList.add("is-wrong");
+            });
+            qEl.querySelectorAll("input").forEach(i => { i.disabled = true; });
+            answered++; if (picked === correct) right++;
+            if (answered >= total && btn) btn.disabled = false;
+          };
+        });
+      });
+      if (btn) btn.onclick = () => {
+        btn.disabled = true;
+        if (res) {
+          res.textContent = "نتيجتك: " + num(right) + " من " + num(total);
+          res.classList.add(right === total ? "is-full" : right >= total / 2 ? "is-half" : "is-low");
+        }
+      };
+    });
   }
+
 };

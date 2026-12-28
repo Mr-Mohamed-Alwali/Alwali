@@ -196,7 +196,7 @@
   const NAV = [
     { href: "index.html", key: "nav.home", label: "الرئيسية" },
     { href: "index.html#stages", key: "nav.stages", label: "الصفوف" },
-    { href: "index.html#courses", key: "nav.courses", label: "الكورسات" },
+    { href: "courses.html", key: "nav.courses", label: "الكورسات" },
     { href: "bundles.html", key: "nav.bundles", label: "الباقات" },
     { href: "index.html#why", key: "nav.why", label: "ليه معانا؟" },
     { href: "index.html#contact", key: "nav.contact", label: "تواصل" }
@@ -306,9 +306,9 @@
             <div>
               <h4 data-edit="footer.pages">الصفحات</h4>
               <a href="index.html">الرئيسية</a>
-              <a href="stage.html?stage=primary">ابتدائي</a>
-              <a href="stage.html?stage=prep">إعدادي</a>
-              <a href="stage.html?stage=secondary">ثانوي</a>
+              <a href="courses.html?stage=primary">ابتدائي</a>
+              <a href="courses.html?stage=prep">إعدادي</a>
+              <a href="courses.html?stage=secondary">ثانوي</a>
               <a href="dashboard.html">لوحة الطالب</a>
             </div>
             <div>
@@ -341,32 +341,27 @@
   }
 
   /* ---------- كارت الكورس (مكوّن واحد مشترك لكل الكورسات) ---------- */
+  /* كارت الكورس — بيتبني من الكارت الموحّد (assets/js/card.js) */
   function courseCard(c) {
+    if (!window.ProductCard) return "";
     const upd = c.updated_at || c.created_at;
-    const oldP = c.old_price && Number(c.old_price) > Number(c.price);
-    return `
-      <article class="course-card reveal" data-course-id="${esc(c.id)}">
-        <a class="course-cover" href="course.html?id=${esc(c.id)}" aria-label="${esc(c.title)}">${cover(c)}</a>
-        <div class="course-body">
-          <h3 class="course-title"><a href="course.html?id=${esc(c.id)}">${esc(c.title)}</a></h3>
-          <div class="course-price">
-            <b>${DB.money(c.price)}</b><small>جنيه</small>
-            ${oldP ? `<s>${DB.money(c.old_price)}</s>` : ""}
-          </div>
-          <p class="course-desc">${esc(c.description || "")}</p>
-          <a class="course-more" href="course.html?id=${esc(c.id)}">عرض باقي التفاصيل</a>
-          <div class="course-foot">
-            <ul class="course-info">
-              <li>${icon("calendar")}<span>${num(c.lesson_count || 0)} دروس</span></li>
-              ${upd ? `<li>${icon("clock")}<span>${dateShort(upd)}</span></li>` : ""}
-            </ul>
-            <div class="course-actions">
-              <a class="btn btn-ghost btn-sm" href="course.html?id=${esc(c.id)}">الدخول للكورس</a>
-              <a class="btn btn-primary btn-sm" href="course.html?id=${esc(c.id)}#subscribe">الاشتراك في الكورس!</a>
-            </div>
-          </div>
-        </div>
-      </article>`;
+    const href = "course.html?id=" + esc(c.id);
+    return ProductCard.render({
+      href: href,
+      cover: c.cover_url || "",
+      coverKind: "كورس",
+      coverIcon: "books",
+      title: c.title,
+      chip: Number(c.price) > 0
+        ? { text: (DB.money ? DB.money(c.price) : c.price) + " جنيه", cls: "is-price" }
+        : { text: "مجاني", icon: "check" },
+      meta: [
+        { icon: "books", text: num(c.lesson_count || 0) + " درس" },
+        upd ? { icon: "clock", text: dateShort(upd) } : null
+      ],
+      desc: c.description || "",
+      cta: { label: "افتح الكورس", href: href }
+    });
   }
 
   function dateShort(iso) {
@@ -500,8 +495,17 @@
     return ({ primary: "ابتدائي", prep: "إعدادي", secondary: "ثانوي" })[k] || k || "";
   };
 
+
+  /* ترتيب عربي: 1 → الأولى … */
+  function ordinal(n) {
+    n = Number(n) || 0;
+    var w = ["", "الأولى","التانية","التالتة","الرابعة","الخامسة","السادسة","السابعة","الثامنة","التاسعة","العاشرة",
+             "الحادية عشرة","التانية عشرة","التالتة عشرة","الرابعة عشرة","الخامسة عشرة","السادسة عشرة","السابعة عشرة","الثامنة عشرة","التاسعة عشرة","العشرين"];
+    return w[n] || ("رقم " + n);
+  }
+
   window.UI = { icon, esc, param, dur, num, waLink, ytId, toast, reveal, applyTheme, brand, gradeName,
-                t, applyContent, cover, courseCard, dateShort, seo, slugify, slugPath, content: () => contentMap };
+                t, applyContent, cover, courseCard, dateShort, ordinal, seo, slugify, slugPath, content: () => contentMap };
 
   window.UI.boot = async function (opts) {
     opts = opts || {};

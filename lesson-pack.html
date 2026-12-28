@@ -32,10 +32,10 @@
 <main>
   <section class="page-head">
     <div class="wrap">
-      <div class="crumbs"><a href="index.html">الرئيسية</a><span>/</span><a href="bundles.html">الباقات</a><span>/</span><span>باقة الحصة</span></div>
-      <span class="prod-kind">باقة الحصة · درس واحد</span>
-      <h1>باقة الحصة</h1>
-      <p class="muted">كل حصة لوحدها بسعرها. تختار الدرس اللي محتاجه وتشترك فيه على طول — مفيش ترتيب ولا كورس كامل، والدرس بيفتح على حسابك أول ما يتفعّل.</p>
+      <div class="crumbs"><a href="index.html">الرئيسية</a><span>/</span><a href="bundles.html">الباقات</a><span>/</span><span>باقة الحصة والامتحان الشامل</span></div>
+      <span class="prod-kind">باقة الحصة · الامتحان الشامل</span>
+      <h1>باقة الحصة والامتحان الشامل</h1>
+      <p class="muted">كل حصة لوحدها بسعرها، والامتحان الشامل على الباقة كمان لوحده. تختار اللي محتاجه وتشترك فيه على طول — مفيش ترتيب ولا كورس كامل، والحاجة بتفتح على حسابك أول ما تتفعّل.</p>
     </div>
   </section>
 
@@ -56,6 +56,7 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/card.js"></script>
 <script src="assets/js/bundle.js"></script>
 <script src="assets/js/avatar.js"></script>
 <script src="assets/js/support.js"></script>
@@ -67,19 +68,20 @@
 
   function card(b, kind) { return BundleCard.card(b, kind); }
 
+  /* الكتابة في العناصر الموجودة بس — الصفحة دي مش فيها كل الجريدات */
+  const put = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+
   try {
     const [terms, months, lessons] = await Promise.all([
       DB.listBundles({ kind: "term" }), DB.listBundles({ kind: "month" }), DB.lessonProducts()
     ]);
     const empty = t => `<div class="empty" style="grid-column:1/-1">${esc(t)}</div>`;
-    document.getElementById("term-grid").innerHTML = terms.length ? terms.map(b => card(b)).join("") : empty("مفيش باقات ترم متاحة دلوقتي.");
-    document.getElementById("month-grid").innerHTML = months.length ? months.map(b => card(b)).join("") : empty("مفيش باقات شهر متاحة دلوقتي.");
-    document.getElementById("lesson-grid").innerHTML = lessons.length
-      ? lessons.map(l => card({ id: l.id, title: l.title, description: (l.course ? l.course.title + " — " : "") + (l.description || ""), price: l.price, grade: l.course && l.course.grade }, "lesson")).join("")
-      : empty("مفيش دروس بتتباع لوحدها دلوقتي.");
+    put("term-grid", terms.length ? terms.map(b => card(b)).join("") : empty("مفيش باقات ترم متاحة دلوقتي."));
+    put("month-grid", months.length ? months.map(b => card(b)).join("") : empty("مفيش باقات شهر متاحة دلوقتي."));
+    put("lesson-grid", lessons.length ? lessons.map(l => card({ id: l.id, title: l.title, description: (l.course ? l.course.title + " — " : "") + (l.description || ""), price: l.price, grade: l.course && l.course.grade }, "lesson")).join("") : empty("مفيش دروس بتتباع لوحدها دلوقتي."));
     UI.reveal();
   } catch (e) {
-    document.getElementById("term-grid").innerHTML = `<div class="empty">مش قادرين نجيب الباقات: ${esc(e.message || "")}</div>`;
+    put("term-grid", `<div class="empty">مش قادرين نجيب الباقات: ${esc(e.message || "")}</div>`);
   }
 })();
 </script>
@@ -93,31 +95,112 @@
   const wantId = UI.param("id") || "";
   const grid = document.getElementById("grid");
   const me = DB.me();
+  const wantStage = DB.stageKey(UI.param("stage"));
 
   try {
-    const [lessons, mine] = await Promise.all([
-      DB.lessonProducts(), me ? DB.myLessonAccess() : Promise.resolve([])
+    let [lessons, exams, mine, myExams, newExams] = await Promise.all([
+      DB.lessonProducts(), DB.examProducts(),
+      me ? DB.myLessonAccess() : Promise.resolve([]),
+      me ? DB.myExamAccess() : Promise.resolve([]),
+      DB.examsVisible(wantStage || null).catch(() => [])
     ]);
+    /* فلترة بالمرحلة: المحاضرات الفردية بقت تفتح من صفحة كل الكورسات */
+    if (wantStage) {
+      lessons = (lessons || []).filter(l => (l.course && l.course.stage) === wantStage);
+      exams = (exams || []).filter(x => !x.stage || x.stage === wantStage);
+      const t = document.querySelector("main .page-head h1");
+      if (t) t.textContent = "المحاضرات الفردية — " + DB.stageName(wantStage);
+      const crumb = document.querySelector("main .page-head .crumbs span:last-child");
+      if (crumb) crumb.textContent = "المحاضرات الفردية — " + DB.stageName(wantStage);
+    }
     const owned = {};
     (mine || []).forEach(a => { if (a.status === "active") owned[a.lesson_id] = true; });
 
-    grid.innerHTML = lessons.length ? lessons.map(l => {
+    /* حالة طلب الشراء لكل امتحان مش مفتوح (عشان الكارت يقول «مستني التفعيل») */
+    const pendingExams = {};
+    await Promise.all((newExams || []).filter(x => !x.can_open && me).map(async x => {
+      try { const e = await DB.examEntitlement(x.id); if (e) pendingExams[x.id] = e; } catch (err) {}
+    }));
+    const ownedExam = {};
+    (myExams || []).forEach(a => { if (a.status === "active") ownedExam[a.bundle_id] = true; });
+
+    /* الكارت الموحّد (assets/js/card.js) — نفس الشكل لكل حاجة */
+    const PC = window.ProductCard;
+
+    const newExamCards = (newExams || []).map(x => {
+      const open = !!x.can_open;
+      const isFull = (x.scope_flags || []).some(f => f === "term" || f === "month");
+      const st = pendingExams[x.id];
+      const pending = !open && st && st.status === "pending";
+      const href = open ? `exam.html?id=${encodeURIComponent(x.id)}` : `product.html?id=${encodeURIComponent(x.id)}&kind=exam`;
+      return PC.render({
+        id: "lp-ex-" + x.id,
+        href: href,
+        cover: x.cover_url || "",
+        coverKind: isFull ? "الامتحان الشامل" : "امتحان",
+        coverIcon: "scroll",
+        title: x.title,
+        chip: open ? { text: "مفتوح عندك", cls: "is-ok", icon: "check" }
+            : pending ? { text: "مستني التفعيل", cls: "is-mid", icon: "clock" }
+            : Number(x.price) > 0 ? { text: money(x.price), cls: "is-price" }
+            : { text: "مجاني", icon: "check" },
+        meta: [
+          x.duration_minutes ? { icon: "clock", text: UI.dur(x.duration_minutes) } : null,
+          x.grade ? { icon: "cap", text: UI.gradeName(x.grade) } : null
+        ],
+        desc: x.description || "",
+        cta: { label: open ? "افتح الامتحان" : pending ? "الطلب مستني التفعيل" : "اشترك في الامتحان", href: href, muted: pending }
+      });
+    }).join("");
+
+    const examCards = (newExamCards ? "" : (exams || []).map(x => {
+      const isOwned = !!ownedExam[x.bundle_id];
+      const href = `product.html?id=${encodeURIComponent(x.bundle_id)}&kind=exam`;
+      return PC.render({
+        id: "lp-ex-" + x.bundle_id,
+        cls: ("ex-" + x.bundle_id) === wantId ? "is-picked" : "",
+        href: href,
+        cover: x.cover_url || "",
+        coverKind: "الامتحان الشامل",
+        coverIcon: "scroll",
+        title: x.title,
+        chip: isOwned ? { text: "مفتوح عندك", cls: "is-ok", icon: "check" }
+             : { text: money(x.price || 0), cls: "is-price" },
+        meta: [
+          x.qcount ? { icon: "scroll", text: UI.num(x.qcount) + " سؤال" } : null,
+          x.grade ? { icon: "cap", text: UI.gradeName(x.grade) } : null
+        ],
+        desc: x.bundle_title || "",
+        cta: { label: isOwned ? "افتح الامتحان" : "اشترك في الامتحان", href: href }
+      });
+    }).join(""));
+
+    const lessonCards = lessons.length ? lessons.map(l => {
       const c = l.course || {};
       const isOwned = !!owned[l.id];
-      return `<div class="prod-card${l.id === wantId ? " is-picked" : ""}" id="lp-${l.id}">
-        <span class="prod-kind">${esc(c.title || "درس")}</span>
-        <h3 class="prod-title">${esc(l.title)}</h3>
-        <p class="prod-desc">${esc(l.description || "")}</p>
-        <div class="path-meta" style="margin-bottom:4px">
-          ${l.duration_minutes ? `<span>${icon("clock")} ${UI.dur(l.duration_minutes)}</span>` : ""}
-          ${c.grade && UI.gradeName ? `<span>${esc(UI.gradeName(c.grade))}</span>` : ""}
-        </div>
-        <div class="prod-price">${isOwned ? `<span class="path-chip is-ok">${icon("check")} مفتوح عندك</span>` : money(l.price || 0)}</div>
-        ${isOwned
-          ? `<a class="btn btn-brand btn-sm" href="lesson.html?id=${l.id}">افتح الدرس</a>`
-          : `<a class="btn btn-brand btn-sm" href="product.html?id=${l.id}&kind=lesson">اشترك في الحصة</a>`}
-      </div>`;
-    }).join("") : `<div class="empty" style="grid-column:1/-1">${icon("books")}<div>مفيش حصص بتتباع لوحدها دلوقتي.</div></div>`;
+      const href = isOwned ? `lesson.html?id=${encodeURIComponent(l.id)}` : `product.html?id=${encodeURIComponent(l.id)}&kind=lesson`;
+      return PC.render({
+        id: "lp-" + l.id,
+        cls: l.id === wantId ? "is-picked" : "",
+        href: href,
+        cover: l.cover_url || c.cover_url || "",
+        coverKind: "محاضرة",
+        coverIcon: "play",
+        title: l.title,
+        chip: isOwned ? { text: "مفتوح عندك", cls: "is-ok", icon: "check" }
+             : Number(l.price) > 0 ? { text: money(l.price), cls: "is-price" }
+             : { text: "مجاني", icon: "check" },
+        meta: [
+          l.duration_minutes ? { icon: "clock", text: UI.dur(l.duration_minutes) } : null,
+          c.grade ? { icon: "cap", text: UI.gradeName(c.grade) } : null
+        ],
+        desc: l.description || c.title || "",
+        cta: { label: isOwned ? "افتح الدرس" : "اشترك في الحصة", href: href }
+      });
+    }).join("") : "";
+
+    const all = lessonCards + (newExamCards || examCards);
+    grid.innerHTML = all || `<div class="empty" style="grid-column:1/-1">${icon("books")}<div>مفيش حصص ولا امتحانات بتتباع لوحدها دلوقتي.</div></div>`;
 
     if (wantId) {
       const el = document.getElementById("lp-" + wantId);

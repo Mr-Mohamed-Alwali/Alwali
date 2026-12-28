@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ</title>
-<meta name="description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta name="description" content="منصة الوالي — منصة مستر محمد صبحي لشرح الدراسات الاجتماعية والتاريخ للمرحلة الإعدادية والثانوية والابتدائي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
 <meta name="author" content="محمد صبحي — منصة مستر محمد صبحي - الوالي">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="منصة مستر محمد صبحي - الوالي">
 <meta property="og:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
-<meta property="og:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta property="og:description" content="منصة الوالي — منصة مستر محمد صبحي لشرح الدراسات الاجتماعية والتاريخ للمرحلة الإعدادية والثانوية والابتدائي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
 <meta property="og:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ar_EG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
-<meta name="twitter:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta name="twitter:description" content="منصة الوالي — منصة مستر محمد صبحي لشرح الدراسات الاجتماعية والتاريخ للمرحلة الإعدادية والثانوية والابتدائي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
 <meta name="twitter:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
 
 <meta name="theme-color" content="#111a0b">
@@ -38,7 +38,7 @@
     "الوالي",
     "محمد صبحي"
    ],
-   "description": "منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.",
+   "description": "منصة الوالي — منصة مستر محمد صبحي لشرح الدراسات الاجتماعية والتاريخ للمرحلة الإعدادية والثانوية والابتدائي: فيديوهات، ملازم PDF، وامتحانات على كل درس.",
    "url": "https://mr-mohamed-alwali.github.io/Alwali/",
    "logo": "https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png",
    "founder": {
@@ -152,7 +152,7 @@
           <h2 data-edit="home.courses.title">ابدأ من أشهر الكورسات</h2>
           <p data-edit="home.courses.text">كل كورس فيه دروس مرتبة، ملازم، وامتحانات — والأول مجاني في كل كورس.</p>
         </div>
-        <a class="btn btn-outline-brand btn-sm" href="stage.html?stage=prep" data-edit="home.courses.cta">شوف كل الكورسات</a>
+        <a class="btn btn-outline-brand btn-sm" href="courses.html" data-edit="home.courses.cta">شوف كل الكورسات</a>
       </div>
       <div class="course-grid" id="featured"></div>
     </div>
@@ -260,6 +260,7 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/card.js"></script>
 <script src="assets/js/avatar.js"></script>
 <script src="assets/js/support.js"></script>
 <script src="assets/js/edit.js"></script>
@@ -280,7 +281,7 @@
     { slug: "secondary", name: "ثانوي", num: "٣", ic: "pyramid", desc: UI.t("home.stage.secondary.desc") }
   ];
   document.getElementById("stage-grid").innerHTML = stages.map(s => `
-    <a class="stage-card reveal" href="stage.html?stage=${s.slug}">
+    <a class="stage-card reveal" href="courses.html?stage=${s.slug}">
       <span class="num">${s.num}</span>
       <div class="ic">${icon(s.ic)}</div>
       <h3>${s.name}</h3>

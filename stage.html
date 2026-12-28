@@ -3,90 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ</title>
-<meta name="description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
-<meta name="author" content="محمد صبحي — منصة مستر محمد صبحي - الوالي">
-<meta name="robots" content="index,follow">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="منصة مستر محمد صبحي - الوالي">
-<meta property="og:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
-<meta property="og:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
-<meta property="og:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:locale" content="ar_EG">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
-<meta name="twitter:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
-<meta name="twitter:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
-
+<meta name="robots" content="noindex,follow">
+<title>كل الكورسات — منصة مستر محمد صبحي - الوالي</title>
+<link rel="canonical" href="https://mr-mohamed-alwali.github.io/Alwali/courses.html">
 <link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
-<script>(function(){try{var s=localStorage.getItem("sobhy_theme");var t=s||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
-<link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/base.css">
-<link rel="stylesheet" href="assets/css/components.css">
-</head>
-<body data-title="الكورسات">
-<div id="site-header"></div>
-
-<main>
-  <section class="page-head">
-    <div class="wrap">
-      <div class="crumbs">
-        <a href="index.html">الرئيسية</a><span>/</span><span id="crumb-stage">الكورسات</span>
-      </div>
-      <h1 id="stage-title">الكورسات</h1>
-      <p id="stage-desc" data-edit="stage.desc">اختار كورسك وابدأ من أول درس — أول درس في كل كورس مجاني.</p>
-    </div>
-  </section>
-
-  <section class="section" style="padding-top:10px">
-    <div class="wrap">
-      <div class="course-grid" id="grid"></div>
-    </div>
-  </section>
-</main>
-
-<div id="site-footer"></div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
-<script src="assets/js/config.js"></script>
-<script src="assets/js/content.js"></script>
-<script src="assets/js/db.js"></script>
-<script src="assets/js/ui.js"></script>
-<script src="assets/js/avatar.js"></script>
-<script src="assets/js/support.js"></script>
-<script src="assets/js/edit.js"></script>
 <script>
-(async function () {
-  await UI.boot();
-  const { esc, icon } = UI;
-  const stage = UI.param("stage");
-  const META = {
-    primary: { name: "ابتدائي", desc: "من الرابع للسادس الابتدائي — تأسيس قوي في الدراسات الاجتماعية بأسلوب سهل وممتع." },
-    prep:    { name: "إعدادي", desc: "الأول للتالت الإعدادي — جغرافيا وتاريخ بشرح مرتب وملازم وامتحانات." },
-    secondary:{ name: "ثانوي", desc: "تاريخ وجغرافيا الثانوي — تحليل وفهم مش حفظ، مع مراجعات قبل الامتحان." }
-  };
-  if (stage && META[stage]) {
-    document.getElementById("stage-title").textContent = "كورسات " + META[stage].name;
-    document.getElementById("crumb-stage").textContent = META[stage].name;
-    document.getElementById("stage-desc").textContent = META[stage].desc;
-    UI.brand("كورسات " + META[stage].name, {
-      description: "كورسات " + META[stage].name + " في الدراسات الاجتماعية والتاريخ — منصة مستر محمد صبحي - الوالي."
-    });
-  }
-
-  try {
-    const list = await DB.listCourses(stage ? { stage } : {});
-    document.getElementById("grid").innerHTML = list.length
-      ? list.map(UI.courseCard).join("")
-      : `<div class="empty">${icon("books")}<div>مفيش كورسات في المرحلة دي لسه.</div>
-         <a class="btn btn-ghost btn-sm" style="margin-top:14px" href="index.html#stages">شوف المراحل التانية</a></div>`;
-    UI.reveal();
-  } catch (e) {
-    document.getElementById("grid").innerHTML = `<div class="empty">مش قادرين نجيب الكورسات: ${esc(e.message || "")}</div>`;
-  }
+(function () {
+  var ok = { primary: 1, prep: 1, secondary: 1 };
+  var st = "";
+  try { st = new URLSearchParams(location.search).get("stage") || ""; } catch (e) {}
+  var to = "courses.html" + (ok[st] ? "?stage=" + st : "");
+  location.replace(to);
 })();
 </script>
+<noscript><meta http-equiv="refresh" content="0; url=courses.html"></noscript>
+</head>
+<body style="font-family:system-ui; background:#0B1220; color:#F8FAFC; padding:40px; text-align:center">
+  بنوديك على صفحة الكورسات… <a href="courses.html" style="color:#4DA6FF">اضغط هنا لو مااتنقلتش</a>
 </body>
 </html>

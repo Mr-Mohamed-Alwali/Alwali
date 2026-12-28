@@ -23,40 +23,40 @@
   --cream-dim:#B5ECFF;   /* dodgerBlue-200 */
 
   /* ===== توكنز الوضع الليلي (من bassthalk dark) ===== */
-  --bg:#080C14;
-  --bg-grad-a:#0C1B33;   /* استنتاج: تدرّج من نفس العائلة */
-  --bg-grad-b:#05080E;   /* استنتاج: تدرّج من نفس العائلة */
+  --bg:#0B1220;
+  --bg-grad-a:#0F172A;   /* استنتاج: تدرّج من نفس العائلة */
+  --bg-grad-b:#080F1C;   /* استنتاج: تدرّج من نفس العائلة */
   --surface:#111827;
   --card:#111827;
   --surface-solid:#111827;
-  --surface-2:#1F2937;
-  --border:#1F2937;
-  --line:#1F2937;
-  --line-strong:#0E335D;
-  --text:#FFFFFF;
-  --muted:#B5ECFF;
+  --surface-2:#16202F;
+  --border:#1E293B;
+  --line:#1E293B;
+  --line-strong:#334155;
+  --text:#F8FAFC;
+  --muted:#94A3B8;
   --primary:#0080FF;
   --accent:#0080FF;
-  --gold:#B5ECFF;
-  --brand-text:#B5ECFF;
+  --gold:#CBD5E1;
+  --brand-text:#4DA6FF;
   --navy:#013399;
   --navy-ink:#FFFFFF;
   --warn:#FDE047;
   --danger:#F43F5E;
   --brand:#0080FF;
   --brand-ink:#FFFFFF;
-  --cta:#0072E5;          /* أزرق الأزرار (قرار المستخدم) — أبيض عليه 4.63:1 */
+  --cta:#0080FF;          /* أزرق الأزرار (قرار المستخدم) — أبيض عليه 4.63:1 */
   --cta-ink:#FFFFFF;
   --shadow:0 26px 64px -32px rgba(0,0,0,.85);
   --shadow-soft:0 12px 32px -20px rgba(0,0,0,.7);
-  --cash-bg:#0E335D;
-  --cash-bd:#0694FF;
-  --cash-label:#B5ECFF;
-  --cash-value:#48CFFF;
+  --cash-bg:#111827;
+  --cash-bd:#0080FF;
+  --cash-label:#94A3B8;
+  --cash-value:#4DA6FF;
   --demo-bg:#0E335D;
-  --demo-fg:#B5ECFF;
+  --demo-fg:#94A3B8;
   --demo-bd:#0694FF;
-  --grid-line:rgba(181,236,255,.08);
+  --grid-line:rgba(148,163,184,.10);
   --hero-a:#0C1B33;        /* تدرّج الهيرو */
   --hero-b:#05080E;
   --cta-hero:#0072E5;      /* زر الهيرو الأساسي */
@@ -65,6 +65,10 @@
   --r:14px;
   --r-lg:22px;
   --r-xl:34px;
+  --ok:#22C55E;
+  --ok-ink:#4ADE80;
+  --ok-soft:rgba(34,197,94,.12);
+  --ok-line:rgba(34,197,94,.45);
   --pill:999px;
 
   --font-body:"IBM Plex Sans Arabic","Tajawal",system-ui,sans-serif;

@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ</title>
-<meta name="description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta name="description" content="منصة الوالي — منصة مستر محمد صبحي لشرح الدراسات الاجتماعية والتاريخ للمرحلة الإعدادية والثانوية والابتدائي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
 <meta name="author" content="محمد صبحي — منصة مستر محمد صبحي - الوالي">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="منصة مستر محمد صبحي - الوالي">
 <meta property="og:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
-<meta property="og:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta property="og:description" content="منصة الوالي — منصة مستر محمد صبحي لشرح الدراسات الاجتماعية والتاريخ للمرحلة الإعدادية والثانوية والابتدائي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
 <meta property="og:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ar_EG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
-<meta name="twitter:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta name="twitter:description" content="منصة الوالي — منصة مستر محمد صبحي لشرح الدراسات الاجتماعية والتاريخ للمرحلة الإعدادية والثانوية والابتدائي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
 <meta name="twitter:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
 
 <link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
@@ -30,46 +30,68 @@
 <div id="site-header"></div>
 
 <main>
-  <section class="page-head">
+  <section class="section" style="padding-top:26px; padding-bottom:40px">
     <div class="wrap">
-      <div class="crumbs">
-        <a href="index.html">الرئيسية</a><span>/</span>
-        <a href="#" id="crumb-stage">الكورسات</a><span>/</span><span id="crumb-title">الكورس</span>
-      </div>
-      <h1 id="title">جاري التحميل…</h1>
-      <p id="desc"></p>
-    </div>
-  </section>
+      <div id="gate-strip" style="margin-bottom:18px"></div>
 
-  <section class="section" style="padding-top:0">
-    <div class="wrap" style="display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:26px; align-items:start" id="layout">
-      <div>
-        <div class="section-head" style="margin-bottom:16px">
-          <div><h2 style="font-size:1.3rem; margin:0" data-edit="course.lessons_title">دروس الكورس</h2></div>
-          <span class="badge badge-free" id="count-badge">—</span>
-        </div>
-        <div id="gate-strip"></div>
-        <div class="lesson-list" id="lessons"></div>
-      </div>
+      <div class="cpage">
+        <!-- ============ المحتوى (يمين) ============ -->
+        <div class="cpage-main">
+          <div class="about-card">
+            <div class="tabs" id="tabs">
+              <button type="button" class="tab is-active" data-tab="about">عن الكورس</button>
+              <button type="button" class="tab" data-tab="forum">المنتدى</button>
+              <button type="button" class="tab" data-tab="live">الجلسات المباشرة</button>
+            </div>
 
-      <aside id="aside">
-        <div class="card-panel" style="position:sticky; top:92px">
-          <div class="price" style="margin-bottom:4px"><b id="price">—</b><small>جنيه</small><s id="old-price" class="hide"></s></div>
-          <p class="muted" style="font-size:.84rem; margin-bottom:16px" id="sub-state" data-edit="course.sub_note">الاشتراك مرة واحدة، والدروس كلها تفتح على حسابك.</p>
-
-          <div id="active-box" class="stack hide">
-            <a class="btn btn-brand btn-block" href="#lessons" data-edit="course.watch">اتفرّج على الدروس</a>
+            <div data-panel="about">
+              <h1 id="title">جاري التحميل…</h1>
+              <div class="about-desc" id="desc"></div>
+              <div class="about-notes" id="notes" hidden>
+                <b>خلّ بالك:</b>
+                <ol id="notes-list"></ol>
+              </div>
+              <div class="teacher-card" id="teacher-card" hidden></div>
+            </div>
+            <div data-panel="forum" class="hide">
+              <div class="tab-empty">المنتدى هيفتح قريبًا — هتلاقي هنا أسئلة الطلاب وإجابات المستر.</div>
+            </div>
+            <div data-panel="live" class="hide">
+              <div class="tab-empty">مفيش جلسات مباشرة متسجلة للكورس ده دلوقتي. أول ما تتحجز هتلاقيها هنا.</div>
+            </div>
           </div>
 
-          <div id="pay-box">
+          <div class="lessons-card">
+            <h2 class="lessons-h">الدروس</h2>
+            <div class="lec-list2" id="lessons"></div>
+          </div>
+        </div>
+
+        <!-- ============ كارت المنتج (شمال) ============ -->
+        <aside class="prod-panel" id="aside">
+          <div class="pp-cover" id="cover"></div>
+          <div class="pp-price" id="price">—</div>
+
+          <div class="pp-lessons">
+            <span class="pp-label">الدروس:</span>
+            <div class="pp-list" id="lessons-chips"></div>
+            <button class="pp-more" type="button" id="more-btn">عرض المزيد</button>
+          </div>
+
+          <div id="active-box" class="stack hide">
+            <a class="btn btn-primary btn-block pp-cta" href="#lessons">اتفرّج على الدروس</a>
+          </div>
+
+          <button class="btn btn-primary btn-block pp-buy-cta" type="button" id="buy-open">اشترك الآن !</button>
+          <div id="pay-box" class="hide">
             <div class="pay-switch" role="tablist" aria-label="طريقة الاشتراك">
-              <button type="button" data-paymode="cash" class="is-active" role="tab" data-edit="course.pay_cash">فودافون كاش</button>
-              <button type="button" data-paymode="code" role="tab" data-edit="course.pay_code">كود سنتر</button>
+              <button type="button" data-paymode="cash" class="is-active" role="tab">فودافون كاش</button>
+              <button type="button" data-paymode="code" role="tab">كود سنتر</button>
             </div>
 
             <div id="pay-cash">
-              <div class="cash-box on-card" style="width:100%; margin:0 0 16px; flex-direction:column; align-items:flex-start; gap:4px">
-                <span data-edit="course.cash_label">حوّل المبلغ على فودافون كاش</span>
+              <div class="cash-box on-card" style="width:100%; margin:0 0 14px; flex-direction:column; align-items:flex-start; gap:4px">
+                <span>حوّل المبلغ على فودافون كاش</span>
                 <b id="cash">—</b>
               </div>
               <form id="sub-form" class="stack" novalidate>
@@ -82,14 +104,14 @@
                   <span class="hint">من رسالة فودافون كاش أو من التطبيق. مش إجباري، بس بيسرّع التفعيل.</span>
                   <img id="sf-receipt-preview" class="receipt-preview hide" alt="صورة التحويل">
                 </div>
-                <button class="btn btn-primary btn-block" type="submit" id="sf-submit" data-edit="course.btn_submit">ابعت طلب الاشتراك</button>
+                <button class="btn btn-primary btn-block" type="submit" id="sf-submit">اشترك الآن !</button>
                 <div class="form-msg" id="sf-msg"></div>
               </form>
-              <p class="muted" style="font-size:.78rem; margin:12px 0 0; line-height:1.6" data-edit="course.form_note">بعد ما تبعت الطلب، بيتسجل على طول في لوحة التحكم، والأدمن يتأكد من التحويل ويفعّل حسابك.</p>
+              <p class="muted" style="font-size:.76rem; margin:10px 0 0; line-height:1.6">بعد ما تبعت الطلب، بيتسجل على طول في لوحة التحكم، والأدمن يتأكد من التحويل ويفعّل حسابك.</p>
             </div>
 
             <div id="pay-code" class="hide">
-              <p class="code-hint" data-edit="course.code_hint">لو انت من طلاب السنتر ودفعت هناك، مش هتدفع تاني على الموقع. اكتب الكود اللي المستر اداهولك، وهيفتحلك كل الكورسات على حسابك على طول.</p>
+              <p class="code-hint">لو انت من طلاب السنتر ودفعت هناك، مش هتدفع تاني على الموقع. اكتب الكود اللي المستر اداهولك، وهيفتحلك الكورس على طول.</p>
               <form id="code-form" class="stack" novalidate>
                 <div class="field">
                   <label for="cf-code">كود السنتر</label>
@@ -97,13 +119,15 @@
                          autocomplete="off" spellcheck="false" autocapitalize="characters">
                   <span class="hint">حروف كبيرة وأرقام. لو الكود مش شغال كلّم المستر.</span>
                 </div>
-                <button class="btn btn-primary btn-block" type="submit" id="cf-submit" data-edit="course.btn_code">دخّل الكود</button>
+                <button class="btn btn-primary btn-block" type="submit" id="cf-submit">دخّل الكود</button>
                 <div class="form-msg" id="cf-msg"></div>
               </form>
             </div>
           </div>
-        </div>
-      </aside>
+
+          <div id="sub-state" class="muted" style="font-size:.8rem; margin-top:12px; line-height:1.8">الاشتراك مرة واحدة، والدروس كلها تفتح على حسابك.</div>
+        </aside>
+      </div>
     </div>
   </section>
 </main>
@@ -115,6 +139,7 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/card.js"></script>
 <script src="assets/js/bundle.js"></script>
 <script src="assets/js/edit.js"></script>
 <script src="assets/js/avatar.js"></script>
@@ -124,10 +149,9 @@
   const me = await UI.boot();
   const { esc, icon } = UI;
   const id = UI.param("id") || window.__FIXED_ID || "";
-  const layout = document.getElementById("layout");
   const lessonsBox = document.getElementById("lessons");
-  /* موبايل: عمود واحد — بدري عشان أي خروج مبكر يلاقي الشكل مظبوط */
-  if (innerWidth < 900) { layout.style.gridTemplateColumns = "1fr"; document.getElementById("aside").style.order = "-1"; }
+  const CHEV = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>`;
+  const CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>`;
 
   if (!id) { document.getElementById("title").textContent = "الكورس مش موجود"; lessonsBox.innerHTML = ""; return; }
 
@@ -143,31 +167,63 @@
       canonicalPath: UI.slugPath("course", course),
       course: course
     });
-    document.getElementById("title").textContent = course.title;
-    document.getElementById("desc").textContent = course.description || "";
-    document.getElementById("crumb-title").textContent = course.title;
-    const st = document.getElementById("crumb-stage");
-    st.textContent = DB.stageName(course.stage);
-    st.href = "stage.html?stage=" + course.stage;
-    document.getElementById("price").textContent = DB.money(course.price);
-    document.getElementById("cash").textContent = SITE_CONFIG.VODAFONE_CASH;
-    const oldEl = document.getElementById("old-price");
-    if (course.old_price && Number(course.old_price) > Number(course.price)) { oldEl.textContent = DB.money(course.old_price); oldEl.classList.remove("hide"); }
-    document.getElementById("count-badge").textContent = UI.num(lessons.length) + " درس";
 
-    /* حالة الاشتراك + فورم الطلب */
+    document.title = course.title + " — منصة الوالي";
+    document.getElementById("title").textContent = course.title;
+
+    /* ---------- كارت المنتج ---------- */
+    const coverEl = document.getElementById("cover");
+    coverEl.innerHTML = course.cover_url
+      ? `<img src="${esc(course.cover_url)}" alt="${esc(course.title)}">`
+      : `<div class="pp-cover-fallback">${icon("books")}<span>${esc(course.title)}</span></div>`;
+    const priceNum = Number(course.price) || 0;
+    document.getElementById("price").textContent = priceNum ? priceNum.toFixed(2) : "مجاني";
+    document.getElementById("cash").textContent = SITE_CONFIG.VODAFONE_CASH;
+
+    /* ---------- وصف الكورس + خلّ بالك ---------- */
+    const descEl = document.getElementById("desc");
+    const lines = String(course.description || "").split("\n").map(l => l.trim()).filter(Boolean);
+    descEl.innerHTML = lines.length
+      ? lines.map(l => `<div class="ln"><svg viewBox="0 0 24 24" fill="#0080FF" aria-hidden="true" style="width:14px;height:14px;flex:0 0 auto;margin-top:7px"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9Z"/></svg><span>${esc(l)}</span></div>`).join("")
+      : "";
+    const notes = String(course.notes || "").split("\n").map(l => l.trim()).filter(Boolean);
+    if (notes.length) {
+      document.getElementById("notes").hidden = false;
+      document.getElementById("notes-list").innerHTML = notes.map(n => `<li>${esc(n)}</li>`).join("");
+    }
+
+    /* ---------- كارت المستر ---------- */
+    const tc = document.getElementById("teacher-card");
+    const tName = UI.t("site.teacher_name") || (window.SITE_CONFIG && SITE_CONFIG.TEACHER_NAME) || "محمد صبحي";
+    const tRole = UI.t("site.teacher_role") || "أستاذ الدراسات الاجتماعية والتاريخ";
+    const tImg = UI.t("site.teacher_photo") || (window.SITE_CONFIG && SITE_CONFIG.TEACHER_PHOTO) || "assets/img/crest.svg";
+    tc.hidden = false;
+    tc.innerHTML = `<div style="text-align:end"><div class="tc-name">أ/ ${esc(tName)}</div>
+        <div class="tc-role">${esc(tRole)}</div></div>
+      <img src="${esc(tImg)}" alt="${esc(tName)}">`;
+
+    /* ---------- تبويبات ---------- */
+    document.querySelectorAll("#tabs .tab").forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll("#tabs .tab").forEach(t => t.classList.toggle("is-active", t === tab));
+        document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("hide", p.dataset.panel !== tab.dataset.tab));
+      };
+    });
+
+    /* ---------- حالة الاشتراك ---------- */
     const mine = (subs || []).find(s => s.course_id === id);
     const active = mine && mine.status === "active" && (!mine.expires_at || new Date(mine.expires_at) > new Date());
     const pending = mine && mine.status === "pending";
     const suspended = mine && mine.status === "suspended";
 
-    /* الباقة: لو الكورس جوه باقة ترم/شهر، البوابة بتحكم */
     let gate = null;
     try { gate = await DB.bundleGate(id); } catch (e) { gate = null; }
     const gated = gate && gate.row;
     const gateLocked = !!(gated && gated.state === "locked");
     const stripHost = document.getElementById("gate-strip");
     if (gated && stripHost) stripHost.innerHTML = BundleUI.stripHTML(gate);
+
+    const buyOpen = document.getElementById("buy-open");
     const stateEl = document.getElementById("sub-state");
     const payBox = document.getElementById("pay-box");
     const activeBox = document.getElementById("active-box");
@@ -175,22 +231,28 @@
     const msg = document.getElementById("sf-msg");
     const submitBtn = document.getElementById("sf-submit");
 
-    document.getElementById("cash").textContent = SITE_CONFIG.VODAFONE_CASH;
-
+    if (buyOpen) buyOpen.onclick = () => {
+      payBox.classList.remove("hide");
+      buyOpen.classList.add("hide");
+      const f = document.getElementById("sf-sender");
+      if (f) { f.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => f.focus(), 250); }
+    };
     if (gated && !gateLocked) {
       stateEl.innerHTML = `<span class="badge badge-active">${icon("check")} مفتوح بالباقة</span>
         <div style="font-size:.8rem; margin-top:8px">الكورس ده جاي مع <b>${esc(gate.bundle.title)}</b> — مش محتاج تدفع تاني.</div>`;
       payBox.classList.add("hide");
+      if (buyOpen) buyOpen.classList.add("hide");
       activeBox.classList.remove("hide");
     } else if (gated && gateLocked) {
       stateEl.innerHTML = `<span class="badge badge-off">${icon("lock")} مقفول لسه</span>
         <div style="font-size:.8rem; margin-top:8px">الكورس ده بيفتح بعد ما تخلّص اللي قبله في الباقة.</div>`;
       payBox.classList.add("hide");
-      activeBox.innerHTML = `<a class="btn btn-brand btn-block" href="product.html?id=${gate.bundle.id}">شوف المسار كله</a>`;
+      activeBox.innerHTML = `<a class="btn btn-primary btn-block" href="product.html?id=${gate.bundle.id}">شوف المسار كله</a>`;
       activeBox.classList.remove("hide");
     } else if (active) {
       stateEl.innerHTML = `<span class="badge badge-active">${icon("check")} اشتراكك مفعّل</span>`;
       payBox.classList.add("hide");
+      if (buyOpen) buyOpen.classList.add("hide");
       activeBox.classList.remove("hide");
     } else if (pending) {
       stateEl.innerHTML = `<span class="badge badge-pending">طلبك وصل ومستني التفعيل</span>
@@ -245,7 +307,7 @@
         } catch (e) {
           msg.className = "form-msg is-error";
           msg.textContent = e.message || "حصلت مشكلة، جرب تاني.";
-          submitBtn.disabled = false; submitBtn.textContent = "ابعت طلب الاشتراك";
+          submitBtn.disabled = false; submitBtn.textContent = "اشترك الآن !";
         }
       };
     }
@@ -265,9 +327,8 @@
 
     if (!me) {
       document.getElementById("pay-code").innerHTML = `
-        <div class="form-msg is-info" style="display:block">سجّل دخولك الأول عشان الكود يفتح على حسابك.</div>
-        <a class="btn btn-primary btn-block" href="login.html?next=${encodeURIComponent("course.html?id=" + id)}">تسجيل الدخول</a>
-        <a class="btn btn-ghost btn-block" href="login.html#register">حساب جديد</a>`;
+        <div class="form-msg is-info" style="display:block">سجّل دخول الأول عشان الكود يفتح على حسابك.</div>
+        <a class="btn btn-primary btn-block" href="login.html?next=${encodeURIComponent("course.html?id=" + id)}">تسجيل الدخول</a>`;
     } else if (codeForm) {
       codeForm.onsubmit = async ev => {
         ev.preventDefault();
@@ -290,63 +351,90 @@
       };
     }
 
-    /* الدروس — القفل على الاشتراك/الأدمن، مش على وجود صف الميديا */
+    /* ---------- الدروس ---------- */
     const hasAccess = (active || DB.isAdmin() || (gated && !gateLocked));
     if (gateLocked) {
-      const prevRow = (gate.rows || [])[gate.rows.findIndex(r => r.course_id === id) - 1];
+      const prevRow = (gate.rows || [])[gate.rows.indexOf(gate.row) - 1];
       lessonsBox.innerHTML = `<div class="empty">
         ${icon("lock")}
         <div style="font-weight:700; margin-bottom:6px">الكورس ده مقفول لسه</div>
         <div style="font-size:.88rem">بيفتح بعد ما تخلّص <b>${esc(prevRow ? prevRow.title : "الكورس اللي قبله")}</b>:
         تسلّم واجبه وتعمل امتحانه.</div>
-        <a class="btn btn-brand btn-sm" style="margin-top:14px" href="product.html?id=${gate.bundle.id}">شوف المسار كله</a>
+        <a class="btn btn-primary btn-sm" style="margin-top:14px" href="product.html?id=${gate.bundle.id}">شوف المسار كله</a>
       </div>`;
+      document.getElementById("lessons-chips").innerHTML = "";
       UI.reveal();
       return;
     }
 
+    const itemsMap = await DB.itemsFor(lessons.map(l => l.id));
+
+    /* قائمة الدروس في كارت المنتج (شكل المرجع: عمودين + علامة صح) */
+    const chips = document.getElementById("lessons-chips");
+    const chipHTML = l => `<div class="pp-item">${CHECK}<span>${esc(l.title)}</span></div>`;
+    const CHIP_LIMIT = 4;
+    let chipsOpen = lessons.length <= CHIP_LIMIT;
+    function drawChips() {
+      const list = chipsOpen ? lessons : lessons.slice(0, CHIP_LIMIT);
+      chips.innerHTML = list.map(chipHTML).join("") || `<div class="pp-item"><span>مفيش دروس لسه</span></div>`;
+      const btn = document.getElementById("more-btn");
+      btn.style.display = lessons.length > CHIP_LIMIT ? "block" : "none";
+      btn.textContent = chipsOpen ? "عرض أقل" : "عرض المزيد";
+    }
+    drawChips();
+    document.getElementById("more-btn").onclick = () => { chipsOpen = !chipsOpen; drawChips(); };
+
+    /* صفوف المحاضرات */
     lessonsBox.innerHTML = lessons.length ? lessons.map((l, i) => {
       const media = (l.lesson_media && l.lesson_media[0]) || null;
       const hasVideo = !!(media && UI.ytId(media.youtube_url));
       const unlocked = l.is_free || hasAccess;
-      const badge = l.is_free ? `<span class="badge badge-free">مجاني</span>`
-        : !unlocked ? `<span class="badge badge-lock">${icon("lock")} مقفول</span>`
-        : hasVideo ? `<span class="badge badge-active">مفتوح</span>`
-        : `<span class="badge badge-pending">${icon("clock")} ${esc(UI.t("lesson.no_video_title"))}</span>`;
-      return `
-        <div class="lesson-row ${l.is_free ? "is-free" : ""} ${unlocked ? "" : "is-locked"}" data-lesson-id="${l.id}">
-          <div class="lesson-num">${i + 1}</div>
-          <div class="lesson-main">
-            <h4>${esc(l.title)}</h4>
-            <div class="sub">${badge}<span>${icon("clock")} ${UI.dur(l.duration_minutes)}</span></div>
-          </div>
-          ${!me
-            ? (l.is_free
-                ? `<a class="btn btn-ghost btn-sm" href="login.html?next=${encodeURIComponent("lesson.html?id=" + l.id)}">${icon("user")} ${esc(UI.t("course.login_cta"))}</a>`
-                : `<a class="btn btn-outline-brand btn-sm" href="#subscribe" id="lock-${l.id}">${esc(UI.t("course.locked"))}</a>`)
-            : !unlocked
-              ? (l.sell_alone
-                  ? `<a class="btn btn-brand btn-sm" href="lesson-pack.html?id=${l.id}">اشتري الدرس ده — ${UI.num(l.price)} جنيه</a>`
-                  : `<a class="btn btn-outline-brand btn-sm" href="#subscribe" id="lock-${l.id}">${esc(UI.t("course.locked"))}</a>`)
-              : hasVideo
-                ? `<a class="btn btn-ghost btn-sm" href="lesson.html?id=${l.id}">${icon("play")} اتفرّج</a>`
-                : `<span class="btn btn-ghost btn-sm" aria-disabled="true" style="opacity:.8; cursor:default">${icon("clock")} ${esc(UI.t("lesson.no_video_title"))}</span>`}
-        </div>`;
-    }).join("") : `<div class="empty">${icon("books")}<div>مفيش دروس مضافة في الكورس ده لسه.</div></div>`;
+      const its = itemsMap[l.id] || [];
+      const has = k => {
+        if (k === "explain" && media && (media.youtube_url || media.pdf_url)) return true;
+        return its.some(x => (x.section || "explain") === k);
+      };
+      const bars = LectureUI.SECTIONS.map(s => {
+        const on = unlocked && has(s.k);
+        const note = !unlocked ? "بيفتح مع الاشتراك" : on ? "عرض" : "لسه ما اتحطش";
+        const inner = `<span class="sb-name">${esc(s.t)}</span>
+          <span class="sb-left">${esc(note)}${CHEV}</span>`;
+        return unlocked
+          ? `<a class="sec-bar" href="lesson.html?id=${l.id}#sec-${s.k}">${inner}</a>`
+          : `<div class="sec-bar is-off">${inner}</div>`;
+      }).join("");
 
-    lessonsBox.querySelectorAll("[id^=lock-]").forEach(a => a.addEventListener("click", e => {
-      e.preventDefault();
-      document.getElementById("aside").scrollIntoView({ behavior: "smooth", block: "center" });
-    }));
+      const badge = l.is_free ? "مجاني" : !unlocked ? "مقفول" : hasVideo ? "" : "الفيديو لسه";
+      return `<div class="lec-item" data-lesson-id="${l.id}">
+        <button type="button" class="lec-row" data-toggle="${l.id}" aria-expanded="false">
+          <span class="lec-toggle">${CHEV}</span>
+          <span class="lec-txt">
+            <b class="lec-title">${esc("المحاضرة " + UI.ordinal(i + 1))}</b>
+            <small class="lec-sub">${esc(l.title)}${badge ? ` · ${esc(badge)}` : ""}</small>
+          </span>
+        </button>
+        <div class="lec-sections hide" data-secs="${l.id}">${bars}</div>
+      </div>`;
+    }).join("") : `<div class="empty">${icon("books")}<div>مفيش محاضرات مضافة في الكورس ده لسه.</div></div>`;
 
+    lessonsBox.querySelectorAll("[data-toggle]").forEach(btn => {
+      btn.onclick = () => {
+        const open = btn.classList.toggle("is-open");
+        btn.setAttribute("aria-expanded", String(open));
+        btn.querySelector(".lec-toggle").innerHTML = open ? CHECK : CHEV;
+        const secs = lessonsBox.querySelector(`[data-secs="${btn.dataset.toggle}"]`);
+        if (secs) secs.classList.toggle("hide", !open);
+      };
+    });
+
+    if (UI.param("open") === "1") { const f = lessonsBox.querySelector("[data-toggle]"); if (f) f.click(); }
     if (UI.param("tab") === "code") document.querySelector("[data-paymode=code]").click();
 
     UI.reveal();
-    /* أفاتار المستر */
     try {
       if (window.Avatar) {
-        if (active || DB.isAdmin()) Avatar.once("joined_" + id, "joined");   /* الاشتراك اتفعّل */
-        if (location.hash === "#subscribe") Avatar.say("subscribe");         /* جاي يشترك */
+        if (active || DB.isAdmin()) Avatar.once("joined_" + id, "joined");
+        if (location.hash === "#subscribe") Avatar.say("subscribe");
       }
     } catch (e) {}
     if (location.hash === "#subscribe") document.getElementById("aside").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -356,15 +444,12 @@
     lessonsBox.innerHTML = `<div class="empty">${esc(e.message || "")}</div>`;
   }
 
-  /* أفاتار: أي دوسة على «اشترك» أو الدخول لقسم الاشتراك */
   document.addEventListener("click", ev => {
     try {
-      const a = ev.target.closest('a[href*="#subscribe"], [id^="lock-"], [data-subscribe-cta]');
+      const a = ev.target.closest('a[href*="#subscribe"], [data-subscribe-cta]');
       if (a && window.Avatar) Avatar.say("subscribe");
     } catch (e) {}
   }, true);
-
-
 })();
 </script>
 </body>

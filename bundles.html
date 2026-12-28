@@ -64,6 +64,7 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/card.js"></script>
 <script src="assets/js/bundle.js"></script>
 <script src="assets/js/avatar.js"></script>
 <script src="assets/js/support.js"></script>
@@ -75,16 +76,19 @@
 
   function card(b, kind) { return BundleCard.card(b, kind); }
 
+  /* الكتابة في العناصر الموجودة بس — الصفحة دي مش فيها كل الجريدات */
+  const put = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+
   try {
     const [terms, months] = await Promise.all([
       DB.listBundles({ kind: "term" }), DB.listBundles({ kind: "month" })
     ]);
     const empty = t => `<div class="empty" style="grid-column:1/-1">${esc(t)}</div>`;
-    document.getElementById("term-grid").innerHTML = terms.length ? terms.map(b => card(b)).join("") : empty("مفيش باقات ترم متاحة دلوقتي.");
-    document.getElementById("month-grid").innerHTML = months.length ? months.map(b => card(b)).join("") : empty("مفيش باقات شهر متاحة دلوقتي.");
+    put("term-grid", terms.length ? terms.map(b => card(b)).join("") : empty("مفيش باقات ترم متاحة دلوقتي."));
+    put("month-grid", months.length ? months.map(b => card(b)).join("") : empty("مفيش باقات شهر متاحة دلوقتي."));
     UI.reveal();
   } catch (e) {
-    document.getElementById("term-grid").innerHTML = `<div class="empty">مش قادرين نجيب الباقات: ${esc(e.message || "")}</div>`;
+    put("term-grid", `<div class="empty">مش قادرين نجيب الباقات: ${esc(e.message || "")}</div>`);
   }
 })();
 </script>

@@ -121,6 +121,7 @@
 <script src="assets/js/bundle.js"></script>
 <script src="assets/js/edit.js"></script>
 <script src="assets/js/avatar.js"></script>
+<script src="assets/js/support.js"></script>
 <script>
 (async function () {
   const me = await UI.boot();
@@ -150,7 +151,7 @@
     document.getElementById("crumb-title").textContent = course.title;
     const st = document.getElementById("crumb-stage");
     st.textContent = DB.stageName(course.stage);
-    st.href = "stage.html?stage=" + course.stage;
+    st.href = "courses.html?stage=" + course.stage;
     document.getElementById("price").textContent = DB.money(course.price);
     document.getElementById("cash").textContent = SITE_CONFIG.VODAFONE_CASH;
     const oldEl = document.getElementById("old-price");

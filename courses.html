@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كل الكورسات — منصة مستر محمد صبحي - الوالي</title>
+<meta name="description" content="كل كورسات منصة الوالي (منصة مستر محمد صبحي) في مكان واحد — دراسات اجتماعية وتاريخ، ابتدائي وإعدادي وثانوي، مقسّمة بالمرحلة الدراسية.">
+<meta name="author" content="محمد صبحي — منصة مستر محمد صبحي - الوالي">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="منصة مستر محمد صبحي - الوالي">
+<meta property="og:title" content="كل الكورسات — منصة مستر محمد صبحي - الوالي">
+<meta property="og:description" content="كل كورسات المنصة في مكان واحد، مقسّمة بالمرحلة الدراسية.">
+<meta property="og:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="كل الكورسات — منصة مستر محمد صبحي - الوالي">
+<meta name="twitter:description" content="كل كورسات المنصة في مكان واحد، مقسّمة بالمرحلة الدراسية.">
+<meta name="twitter:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
+
+<link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
+<script>(function(){try{var s=localStorage.getItem("sobhy_theme");var t=s||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body data-title="الكورسات">
+<div id="site-header"></div>
+
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <div class="crumbs"><a href="index.html">الرئيسية</a><span>/</span><span>كل الكورسات</span></div>
+      <h1>كل الكورسات</h1>
+      <p class="muted" id="sub">كل منتجات المرحلة في مكان واحد: الترمين، الست شهور، والمحاضرات الفردية — اللي المستر ظاهره للطلاب هو اللي بيظهر.</p>
+      <div class="stage-chips" id="stage-chips"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:6px; padding-bottom:44px">
+    <div class="wrap" id="grid"><div class="pv-empty">بيتحمّل…</div></div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/card.js"></script>
+<script src="assets/js/bundle.js"></script>
+<script src="assets/js/avatar.js"></script>
+<script src="assets/js/support.js"></script>
+<script>
+(async function () {
+  await UI.boot();
+  const { esc, icon } = UI;
+  const grid = document.getElementById("grid");
+  const chips = document.getElementById("stage-chips");
+  const me = DB.me();
+  const isAdmin = DB.isAdmin();
+  const myStage = me && me.stage ? me.stage : null;
+  let stage = DB.stageKey(UI.param("stage"));
+
+  /* الطالب: مرحلته بس (والسيرفر بيفلتر كمان) */
+  if (myStage && !isAdmin) {
+    stage = myStage;
+    document.getElementById("sub").textContent = "دي منتجات مرحلة " + DB.stageName(myStage) + " — اللي انت سجلت فيها. لو محتاج تغيّرها كلّم المستر.";
+    chips.innerHTML = "";
+  } else {
+    const opts = [["", "كل المراحل"], ["primary", "ابتدائي"], ["prep", "إعدادي"], ["secondary", "ثانوي"]];
+    chips.innerHTML = opts.map(([v, t]) =>
+      `<button type="button" class="stage-chip${stage === v ? " is-on" : ""}" data-stage="${v}">${t}</button>`).join("");
+    chips.querySelectorAll("[data-stage]").forEach(b => b.onclick = () => {
+      stage = b.dataset.stage;
+      chips.querySelectorAll("[data-stage]").forEach(x => x.classList.toggle("is-on", x === b));
+      load();
+    });
+  }
+
+  /* الشهور: بنقبل رقم (1..6) أو رقم الشهر الميلادي أو اسمه، ونحوّله لترتيب الشهر الدراسي */
+  const MONTH_WORD = { "اكتوبر": 1, "أكتوبر": 1, "نوفمبر": 2, "ديسمبر": 3, "يناير": 4, "فبراير": 5, "مارس": 6 };
+  const MONTH_NUM = { 9: 1, 10: 1, 11: 2, 12: 3, 1: 4, 2: 5, 3: 6 };
+  function monthIdx(v) {
+    if (v === null || v === undefined || v === "") return 0;
+    const s = String(v).trim();
+    if (MONTH_WORD[s]) return MONTH_WORD[s];
+    const n = Number(s);
+    if (!isNaN(n)) { if (n >= 1 && n <= 6) return n; return MONTH_NUM[n] || 0; }
+    return 0;
+  }
+  const lat = n => (n == null || n === "" || isNaN(Number(n))) ? String(n == null ? "" : n) : Number(n).toLocaleString("en-US");
+
+  /* التسعة الثابتة لكل مرحلة */
+  const SLOTS = [
+    { k: "term1",  t: "كورس باقة الترم الأول" },
+    { k: "term2",  t: "كورس باقة الترم الثاني" },
+    { k: "m1", t: "كورس الشهر الأول" },
+    { k: "m2", t: "كورس الشهر الثاني" },
+    { k: "m3", t: "كورس الشهر الثالث" },
+    { k: "m4", t: "كورس الشهر الرابع" },
+    { k: "m5", t: "كورس الشهر الخامس" },
+    { k: "m6", t: "كورس الشهر السادس" },
+    { k: "single", t: "كورس المحاضرات الفردية" }
+  ];
+
+  const PC = window.ProductCard;
+
+  function missingCard(slot) {
+    return PC.render({
+      cls: "cat-missing",
+      cover: "", coverKind: "فاضي", coverIcon: "plus",
+      title: slot.t,
+      desc: "لسه ما اتحطش على المنصة",
+      cta: { label: "ضيفه من لوحة التحكم", href: "admin.html#bundles", cls: "btn-ghost" }
+    });
+  }
+
+  function singleCard(stageKey, lessons) {
+    const pub = lessons.filter(c => c.stage === stageKey);
+    const min = pub.length ? Math.min.apply(null, pub.map(c => Number(c.price) || 0)) : 0;
+    const href = "lesson-pack.html?stage=" + encodeURIComponent(stageKey);
+    return PC.render({
+      href: href,
+      cover: "assets/img/covers/single.jpg", coverKind: "محاضرات فردية", coverIcon: "play",
+      title: "كورس المحاضرات الفردية",
+      chip: pub.length ? { text: "من " + lat(min) + " جنيه", cls: "is-price" } : null,
+      meta: [{ icon: "play", text: UI.num(pub.length) + " محاضرة متاحة" }],
+      desc: "كل محاضرة لوحدها + الامتحان الشامل",
+      cta: { label: "افتح المحاضرات", href: href }
+    });
+  }
+
+  async function load() {
+    grid.innerHTML = `<div class="pv-empty">بيتحمّل…</div>`;
+    try {
+      const [bundles, courses] = await Promise.all([
+        DB.listBundles(stage ? { stage } : {}),
+        DB.listCourses(stage ? { stage } : {})
+      ]);
+      const stages = stage ? [stage] : ["primary", "prep", "secondary"];
+      const out = stages.map(st => {
+        const sb = bundles.filter(b => (b.stage || "") === st);
+        const termB = sb.filter(b => (b.kind || "term") !== "month");
+        const monB = sb.filter(b => (b.kind || "term") === "month");
+        const used = {};
+        const cards = SLOTS.map(slot => {
+          if (slot.k === "single") return singleCard(st, courses);
+          if (slot.k.indexOf("term") === 0) {
+            const n = Number(slot.k.replace("term", ""));
+            let b = termB.find(x => String(x.term || "").replace(/\D/g, "") === String(n) && !used[x.id]);
+            if (!b) b = termB.filter(x => !used[x.id])[n - 1] || null;
+            if (b) { used[b.id] = 1; return BundleCard.card(b); }
+            return isAdmin ? missingCard(slot) : "";
+          }
+          const idx = Number(slot.k.replace("m", ""));
+          const b = monB.find(x => monthIdx(x.month) === idx && !used[x.id]);
+          if (b) { used[b.id] = 1; return BundleCard.card(b); }
+          return isAdmin ? missingCard(slot) : "";
+        }).filter(Boolean);
+        if (!cards.length) return "";
+        return `<section class="cat-stage">
+          <div class="cat-head"><h2 class="cat-h">${esc(DB.stageName(st))}</h2>
+            <span class="muted" style="font-size:.85rem">${UI.num(cards.length)} منتج ظاهر</span></div>
+          <div class="prod-grid">${cards.join("")}</div>
+        </section>`;
+      }).filter(Boolean);
+      grid.innerHTML = out.length ? out.join("")
+        : `<div class="empty">${icon("books")}<div>مفيش كورسات ظاهرة${stage ? " في المرحلة دي" : ""} لسه.</div></div>`;
+      UI.reveal();
+    } catch (e) {
+      grid.innerHTML = `<div class="empty">مش قادرين نجيب الكورسات. ${esc(e.message || "")}</div>`;
+    }
+  }
+  load();
+})();
+</script>
+</body>
+</html>

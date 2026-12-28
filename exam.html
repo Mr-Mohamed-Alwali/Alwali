@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الامتحان الشامل — منصة مستر محمد صبحي - الوالي</title>
+<meta name="description" content="امتحان شامل على منهج المرحلة — أسئلة اختيار من متعدد وصح/غلط ومقالي، بوقت محدد ونتيجة ومراجعة فورية.">
+<meta name="author" content="محمد صبحي — منصة مستر محمد صبحي - الوالي">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="منصة مستر محمد صبحي - الوالي">
+<meta property="og:title" content="كل الكورسات — منصة مستر محمد صبحي - الوالي">
+<meta property="og:description" content="كل كورسات المنصة في مكان واحد، مقسّمة بالمرحلة الدراسية.">
+<meta property="og:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="كل الكورسات — منصة مستر محمد صبحي - الوالي">
+<meta name="twitter:description" content="كل كورسات المنصة في مكان واحد، مقسّمة بالمرحلة الدراسية.">
+<meta name="twitter:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
+
+<link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
+<script>(function(){try{var s=localStorage.getItem("sobhy_theme");var t=s||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body data-title="الامتحان الشامل">
+<div id="site-header"></div>
+
+<main>
+  <section class="page-head" id="head">
+    <div class="wrap">
+      <div class="crumbs"><a href="index.html">الرئيسية</a><span>/</span><a href="courses.html">الكورسات</a><span>/</span><span id="crumb">الامتحان الشامل</span></div>
+      <h1 id="exam-title">الامتحان الشامل</h1>
+      <p class="muted" id="exam-desc">بيتحمّل…</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:6px; padding-bottom:48px">
+    <div class="wrap" id="host"><div class="pv-empty">بيتحمّل…</div></div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/card.js"></script>
+<script src="assets/js/avatar.js"></script>
+<script src="assets/js/support.js"></script>
+<script>
+(async function () {
+  await UI.boot();
+  const { esc, icon } = UI;
+  const host = document.getElementById("host");
+  const id = UI.param("id") || "";
+  const me = DB.me();
+  const KIND_T = { mcq: "اختيار من متعدد", tf: "صح / غلط", essay: "سؤال مقالي" };
+  const OPT_LET = ["أ", "ب", "ج", "د", "هـ", "و"];
+
+  if (!id) { host.innerHTML = `<div class="empty">${icon("quiz")}<div>الامتحان مش محدد.</div></div>`; return; }
+
+  let info = null;
+  try { info = await DB.examInfo(id); } catch (e) { info = null; }
+  if (!info) { host.innerHTML = `<div class="empty">${icon("quiz")}<div>الامتحان ده مش موجود.</div></div>`; return; }
+
+  document.title = info.title + " — منصة الوالي";
+  document.getElementById("exam-title").textContent = info.title;
+  document.getElementById("crumb").textContent = info.title;
+  document.getElementById("exam-desc").textContent = info.description || "امتحان شامل على المنهج.";
+
+  if (!me) {
+    host.innerHTML = `<div class="card-panel" style="max-width:560px; margin:0 auto; text-align:center">
+      <div style="font-weight:800; margin-bottom:8px">سجّل دخول الأول</div>
+      <p class="muted" style="line-height:1.9">الامتحان بيتفتح على حسابك، ودرجتك بتتحفظ في سجلك.</p>
+      <a class="btn btn-primary" href="login.html">تسجيل الدخول</a></div>`;
+    return;
+  }
+
+  /* مش من حقه يفتحه (لا اشترى المنفرد ولا عنده الباقة) */
+  if (info.can_open === false) {
+    host.innerHTML = `<div class="card-panel" style="max-width:600px; margin:0 auto; text-align:center">
+      <div style="font-weight:800; margin-bottom:8px">الامتحان ده مش متاح على حسابك</div>
+      <p class="muted" style="line-height:1.9">الامتحان بيتفتح لما تشترك فيه لوحده، أو لما الباقة اللي هو تابع لها تتفعّل على حسابك.</p>
+      ${Number(info.price) > 0 ? `<a class="btn btn-primary" href="product.html?id=${encodeURIComponent(id)}&kind=exam">اشترك في الامتحان — ${UI.num(info.price)} جنيه</a>`
+        : `<a class="btn btn-primary" href="lesson-pack.html">ارجع لكل الامتحانات</a>`}
+    </div>`;
+    return;
+  }
+
+  const attempt = await DB.myAttempt(id).catch(() => null);
+  if (attempt && attempt.status === "submitted") return showPending();
+  if (attempt && attempt.status === "graded") return showResult();
+
+  /* ---------- شاشة التعليمات ---------- */
+  const dur = Number(info.duration_minutes) || 0;
+  /* جوه الامتحان: صف قسم واحد بس اسمه «الامتحان»، بنفس شكل صفوف المحاضرة */
+  host.innerHTML = `<div class="exam-sheet">
+    <section class="sec-block" id="sec-exam" data-sec="exam">
+      <button type="button" class="sec-head" aria-expanded="false">
+        <span class="sec-ic">${icon("scroll")}</span>
+        <span class="sec-title">الامتحان</span>
+        <span class="sec-count">${UI.num(info.qcount || 0)} سؤال · ${UI.num(dur)} دقيقة</span>
+        <span class="sec-toggle">عرض</span>
+        <span class="sec-chev">${icon("arrow")}</span>
+      </button>
+      <div class="sec-body">
+        <div class="exam-intro">
+          <div class="ei-row"><span>${icon("quiz")}</span><b>${UI.num(info.qcount || 0)}</b><small>سؤال</small></div>
+          <div class="ei-row"><span>${icon("award")}</span><b>${UI.num(info.total_mark || 0)}</b><small>الدرجة الكلية</small></div>
+          <div class="ei-row"><span>${icon("clock")}</span><b>${UI.num(dur)}</b><small>دقيقة</small></div>
+          <div class="ei-row"><span>${icon("lock")}</span><b>محاولة واحدة</b><small>مش هتقدر تعيده</small></div>
+        </div>
+        <ul class="exam-rules">
+          <li>الامتحان بيفتح على طول لما تدوس «دخول الامتحان» — والوقت بيبدأ يعد.</li>
+          <li>سؤال واحد في كل شاشة، وتقدر ترجع تعدّل إجابتك قبل التسليم.</li>
+          <li>لما الوقت يخلص، الامتحان بيتسلّم لوحده باللي إنت مجاوبه.</li>
+          <li>بعد التسليم بتشوف درجتك ومراجعة كل سؤال صح/غلط.</li>
+        </ul>
+        <button class="btn btn-primary btn-lg" id="start">دخول الامتحان</button>
+        <p class="muted" style="font-size:.82rem">درجة النجاح: ${UI.num(info.pass_mark || 0)} من ${UI.num(info.total_mark || 0)}</p>
+      </div>
+    </section>
+  </div>`;
+
+  const secBox = document.getElementById("sec-exam");
+  const secHead = secBox.querySelector(".sec-head");
+  secHead.onclick = () => {
+    const open = secBox.classList.toggle("is-open");
+    secHead.setAttribute("aria-expanded", String(open));
+    secBox.querySelector(".sec-toggle").textContent = open ? "إخفاء" : "عرض";
+  };
+
+  document.getElementById("start").onclick = () => start();
+
+  let timer = null;
+  async function start() {
+    let data;
+    try { data = await DB.examStart(id); }
+    catch (e) { host.innerHTML = `<div class="empty">${icon("quiz")}<div>${esc(e.message || "مش قادرين نفتح الامتحان")}</div></div>`; return; }
+    const qs = (data.questions || []).slice();
+    if (!qs.length) { host.innerHTML = `<div class="empty">${icon("quiz")}<div>الامتحان ده لسه مفيش فيه أسئلة.</div></div>`; return; }
+    const answers = {};
+    let cur = 0;
+    const ends = data.attempt && data.attempt.expires_at ? new Date(data.attempt.expires_at).getTime() : Date.now() + dur * 60000;
+
+    host.innerHTML = `<div class="exam-top"><div class="exam-timer" id="tm">--:--</div>
+        <div class="exam-prog"><span id="prog-t">سؤال ١ من ${UI.num(qs.length)}</span>
+        <div class="exam-bar"><i id="bar" style="width:0%"></i></div></div></div>
+      <div class="exam-q" id="qbox"></div>
+      <div class="exam-nav">
+        <button class="btn btn-ghost" id="prev">السابق</button>
+        <button class="btn btn-primary" id="next">التالي</button>
+        <button class="btn btn-brand" id="send" style="display:none">سلّم الامتحان</button>
+      </div>`;
+
+    const qbox = document.getElementById("qbox");
+    const prevB = document.getElementById("prev"), nextB = document.getElementById("next"), sendB = document.getElementById("send");
+    const bar = document.getElementById("bar"), progT = document.getElementById("prog-t"), tm = document.getElementById("tm");
+
+    function paint() {
+      const q = qs[cur];
+      const val = answers[q.id];
+      let field = "";
+      if (q.kind === "essay") {
+        field = `<textarea class="textarea" id="ans" rows="7" placeholder="اكتب إجابتك هنا…">${esc(val || "")}</textarea>`;
+      } else {
+        const opts = (q.options || []).length ? q.options : (q.kind === "tf" ? ["صح", "غلط"] : []);
+        field = `<div class="exam-opts">${opts.map((o, i) => `
+          <label class="exam-opt${String(val) === String(i) ? " is-on" : ""}">
+            <input type="radio" name="ans" value="${i}" ${String(val) === String(i) ? "checked" : ""}>
+            <span class="eo-i">${OPT_LET[i] || UI.num(i + 1)}</span><span class="eo-t"><bdi>${esc(o)}</bdi></span></label>`).join("")}</div>`;
+      }
+      qbox.innerHTML = `<div class="exam-qhead"><span class="exam-kind">${KIND_T[q.kind] || ""}</span>
+          <span class="exam-mark">${UI.num(q.mark)} درجة</span>
+          <span class="exam-idx">سؤال ${UI.num(cur + 1)}</span></div>
+        <div class="exam-body"><bdi>${esc(q.body)}</bdi></div>${field}`;
+      qbox.querySelectorAll(".exam-opt input").forEach(inp => inp.onchange = () => {
+        answers[q.id] = Number(inp.value);
+        qbox.querySelectorAll(".exam-opt").forEach(l => l.classList.toggle("is-on", l.contains(inp) && inp.checked));
+        progress();
+      });
+      const ta = document.getElementById("ans");
+      if (ta) ta.oninput = () => { answers[q.id] = ta.value; progress(); };
+      prevB.disabled = cur === 0;
+      nextB.style.display = cur < qs.length - 1 ? "" : "none";
+      sendB.style.display = cur === qs.length - 1 ? "" : "none";
+      progress();
+    }
+    function progress() {
+      const done = qs.filter(q => answers[q.id] !== undefined && answers[q.id] !== "").length;
+      progT.textContent = "سؤال " + UI.num(cur + 1) + " من " + UI.num(qs.length) + " · اتجاوب " + UI.num(done);
+      bar.style.width = Math.round(((cur + 1) / qs.length) * 100) + "%";
+    }
+    prevB.onclick = () => { if (cur > 0) { cur--; paint(); } };
+    nextB.onclick = () => { if (cur < qs.length - 1) { cur++; paint(); } };
+    sendB.onclick = () => submit();
+
+    function tick() {
+      const left = Math.max(0, ends - Date.now());
+      const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+      tm.textContent = UI.num(m).padStart(2, "٠") + ":" + UI.num(s).padStart(2, "٠");
+      tm.classList.toggle("is-low", left <= 60000);
+      if (left <= 0) { clearInterval(timer); submit(true); }
+    }
+    timer = setInterval(tick, 1000); tick();
+
+    async function submit(auto) {
+      if (sendB.disabled) return;
+      sendB.disabled = true; nextB.disabled = true; prevB.disabled = true;
+      if (!auto && !confirm("تسلّم الامتحان خلاص؟ مش هتقدر تعدّل بعد كده.")) { sendB.disabled = false; nextB.disabled = false; prevB.disabled = cur === 0; return; }
+      clearInterval(timer);
+      let res;
+      try { res = await DB.examSubmit(data.attempt.id, answers); }
+      catch (e) { host.innerHTML = `<div class="empty">${esc(e.message || "حصلت مشكلة في التسليم")}</div>`; return; }
+      showResult();
+    }
+    paint();
+  }
+
+  /* ---------- جاري التصحيح ---------- */
+  function showPending() {
+    host.innerHTML = `<div class="exam-sheet">
+      <div class="card-panel" style="max-width:620px; margin:0 auto; text-align:center; padding:34px 26px">
+        <div class="pending-ico">${icon("clock")}</div>
+        <div class="pending-t">جاري تصحيح الامتحان</div>
+        <p class="muted" style="line-height:2; margin:12px auto 0; max-width:460px">
+          الامتحان وصل للمستر وإجاباتك محفوظة. فيه أسئلة مقالية بتتصحح يدوي،
+          وأول ما التصحيح يخلص هتلاقي درجتك هنا على طول.
+        </p>
+        <div class="pending-note">مش محتاج تعمل حاجة — متقدرش تعيد الامتحان.</div>
+        <div style="margin-top:22px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap">
+          <a class="btn btn-ghost" href="courses.html">ارجع للكورسات</a>
+          <a class="btn btn-primary" href="dashboard.html">لوحة الطالب</a>
+        </div>
+      </div>
+    </div>`;
+    UI.reveal();
+  }
+
+  /* ---------- النتيجة + المراجعة ---------- */
+  async function showResult() {
+    let data = null;
+    try { data = await DB.examReview(id); } catch (e) { data = null; }
+    if (!data) {
+      host.innerHTML = `<div class="card-panel" style="max-width:600px;margin:0 auto;text-align:center">
+        <div style="font-weight:800;margin-bottom:8px">مفيش نتيجة للامتحان ده لسه</div>
+        <p class="muted">لو لسه ما سلّمتش، ابدأ الامتحان من الأول.</p>
+        <a class="btn btn-primary" href="exam.html?id=${encodeURIComponent(id)}">افتح الامتحان</a></div>`;
+      return;
+    }
+    if (data.status === "submitted") return showPending();
+    if (data.status === "in_progress") { location.replace("exam.html?id=" + encodeURIComponent(id)); return; }
+
+    const mark = Number(data.mark || 0), total = Number(data.total_mark || 0), pass = Number(data.pass_mark || 0);
+    const ok = mark >= pass;
+    const pct = total ? Math.min(100, Math.round((mark / total) * 100)) : 0;
+    const correct = Number(data.correct || 0), wrong = Number(data.wrong || 0);
+    const qs = data.questions || [];
+    const answerText = (q) => {
+      const v = q.given;
+      if (q.kind === "essay") return (v === null || v === undefined || v === "null" || v === "") ? "—" : String(v);
+      if (v === null || v === undefined || v === "null" || v === "") return "مجاوبتش";
+      const opts = (q.options || []).length ? q.options : (q.kind === "tf" ? ["صح", "غلط"] : []);
+      const i = Number(v);
+      return (opts[i] !== undefined ? opts[i] : String(v));
+    };
+    const correctText = (q) => {
+      if (q.correct === null || q.correct === undefined) return "—";
+      const opts = (q.options || []).length ? q.options : (q.kind === "tf" ? ["صح", "غلط"] : []);
+      return (opts[Number(q.correct)] !== undefined ? opts[Number(q.correct)] : String(q.correct));
+    };
+    const wrongQs = qs.filter(q => q.kind !== "essay" && !q.ok);
+    const okQs = qs.filter(q => q.kind !== "essay" && q.ok);
+    const essayQs = qs.filter(q => q.kind === "essay");
+    const nOf = (q) => UI.num(qs.indexOf(q) + 1);
+
+    host.innerHTML = `<div class="exam-sheet">
+      <div class="exam-result ${ok ? "is-pass" : "is-fail"}">
+        <div class="er-ring" style="--p:${pct}"><b>${UI.num(mark)}</b><small>من ${UI.num(total)}</small></div>
+        <div class="er-txt">
+          <div class="er-title">${ok ? "مبروك، ناجح ✅" : "الدرجة أقل من النجاح ❌"}</div>
+          <div class="er-score">الدرجة: <b>${UI.num(mark)}</b> من ${UI.num(total)}</div>
+          <div class="muted">درجة النجاح ${UI.num(pass)} · الدرجة نهائية</div>
+        </div>
+      </div>
+
+      <div class="er-stats">
+        <div class="er-stat is-ok"><b>${UI.num(correct)}</b><small>صح</small></div>
+        <div class="er-stat is-bad"><b>${UI.num(wrong)}</b><small>غلط</small></div>
+        ${essayQs.length ? `<div class="er-stat"><b>${UI.num(essayQs.length)}</b><small>مقالي</small></div>` : ""}
+        <div class="er-stat"><b>${UI.num(qs.length)}</b><small>إجمالي الأسئلة</small></div>
+      </div>
+
+      ${wrongQs.length ? `<h2 class="er-h">الأسئلة اللي غلطت فيها <span class="muted" style="font-weight:400; font-size:.82rem">— دوس على السؤال تشوف الإجابة الصح</span></h2>
+      <div class="exam-review">
+        ${wrongQs.map(q => `<details class="rv-item is-bad">
+            <summary class="rv-head"><span class="rv-n">${nOf(q)}</span><span class="rv-state">غلط ✗</span><span class="rv-m">${UI.num(q.mark)} درجة</span></summary>
+            <div class="rv-q"><bdi>${esc(q.body || "")}</bdi></div>
+            <div class="rv-a"><b>إجابتك:</b> <bdi>${esc(answerText(q))}</bdi></div>
+            <div class="rv-c"><b>الصح:</b> <bdi>${esc(correctText(q))}</bdi></div>
+          </details>`).join("")}
+      </div>` : ""}
+
+      ${okQs.length ? `<h2 class="er-h">الأسئلة الصح</h2>
+      <div class="exam-review">
+        ${okQs.map(q => `<div class="rv-item is-ok">
+            <div class="rv-head"><span class="rv-n">${nOf(q)}</span><span class="rv-state">صح ✓</span><span class="rv-m">${UI.num(q.mark)} درجة</span></div>
+            <div class="rv-q"><bdi>${esc(q.body || "")}</bdi></div>
+          </div>`).join("")}
+      </div>` : ""}
+
+      ${essayQs.length ? `<h2 class="er-h">الأسئلة المقالية</h2>
+      <div class="exam-review">
+        ${essayQs.map(q => `<div class="rv-item is-pending">
+            <div class="rv-head"><span class="rv-n">${nOf(q)}</span><span class="rv-state">${q.essay_mark != null ? "اتصحح" : "مستني تصحيح"}</span><span class="rv-m">${UI.num(q.essay_mark != null ? q.essay_mark : 0)} / ${UI.num(q.mark)} درجة</span></div>
+            <div class="rv-q"><bdi>${esc(q.body || "")}</bdi></div>
+            <div class="rv-a"><b>إجابتك:</b> <bdi>${esc(answerText(q))}</bdi></div>
+          </div>`).join("")}
+      </div>` : ""}
+
+      <div style="margin-top:22px; display:flex; gap:10px; flex-wrap:wrap">
+        <a class="btn btn-ghost" href="courses.html">ارجع للكورسات</a>
+        <a class="btn btn-primary" href="lesson-pack.html">كل الامتحانات</a>
+      </div>
+    </div>`;
+    UI.reveal();
+  }
+})();
+</script>
+</body>
+</html>

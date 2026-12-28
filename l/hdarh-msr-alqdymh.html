@@ -57,37 +57,29 @@
 <script src="assets/js/ui.js"></script>
 <script src="assets/js/bundle.js"></script>
 <script src="assets/js/avatar.js"></script>
+<script src="assets/js/support.js"></script>
 <script>
 (async function () {
   await UI.boot();
   const { esc } = UI;
   const money = n => UI.num(n) + " جنيه";
 
-  function card(b, kind) {
-    const kindT = kind === "lesson" ? "باقة الحصة" : (b.kind === "month" ? "باقة الشهر" : "باقة الترم");
-    const grade = b.grade ? (UI.gradeName ? UI.gradeName(b.grade) : "") : "";
-    return `<div class="prod-card">
-      <span class="prod-kind">${esc(kindT)}${grade ? " · " + esc(grade) : ""}</span>
-      <h3 class="prod-title">${esc(b.title)}</h3>
-      <p class="prod-desc">${esc(b.description || "")}</p>
-      <div class="prod-price">${b.price ? money(b.price) : "—"}${b.old_price ? `<s>${money(b.old_price)}</s>` : ""}</div>
-      <a class="btn btn-brand btn-sm" href="product.html?id=${b.id}${kind === "lesson" ? "&kind=lesson" : ""}">شوف الباقة</a>
-    </div>`;
-  }
+  function card(b, kind) { return BundleCard.card(b, kind); }
+
+  /* الكتابة في العناصر الموجودة بس — الصفحة دي مش فيها كل الجريدات */
+  const put = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
 
   try {
     const [terms, months, lessons] = await Promise.all([
       DB.listBundles({ kind: "term" }), DB.listBundles({ kind: "month" }), DB.lessonProducts()
     ]);
     const empty = t => `<div class="empty" style="grid-column:1/-1">${esc(t)}</div>`;
-    document.getElementById("term-grid").innerHTML = terms.length ? terms.map(b => card(b)).join("") : empty("مفيش باقات ترم متاحة دلوقتي.");
-    document.getElementById("month-grid").innerHTML = months.length ? months.map(b => card(b)).join("") : empty("مفيش باقات شهر متاحة دلوقتي.");
-    document.getElementById("lesson-grid").innerHTML = lessons.length
-      ? lessons.map(l => card({ id: l.id, title: l.title, description: (l.course ? l.course.title + " — " : "") + (l.description || ""), price: l.price, grade: l.course && l.course.grade }, "lesson")).join("")
-      : empty("مفيش دروس بتتباع لوحدها دلوقتي.");
+    put("term-grid", terms.length ? terms.map(b => card(b)).join("") : empty("مفيش باقات ترم متاحة دلوقتي."));
+    put("month-grid", months.length ? months.map(b => card(b)).join("") : empty("مفيش باقات شهر متاحة دلوقتي."));
+    put("lesson-grid", lessons.length ? lessons.map(l => card({ id: l.id, title: l.title, description: (l.course ? l.course.title + " — " : "") + (l.description || ""), price: l.price, grade: l.course && l.course.grade }, "lesson")).join("") : empty("مفيش دروس بتتباع لوحدها دلوقتي."));
     UI.reveal();
   } catch (e) {
-    document.getElementById("term-grid").innerHTML = `<div class="empty">مش قادرين نجيب الباقات: ${esc(e.message || "")}</div>`;
+    put("term-grid", `<div class="empty">مش قادرين نجيب الباقات: ${esc(e.message || "")}</div>`);
   }
 })();
 </script>
@@ -104,6 +96,13 @@
   const me = DB.me();
 
   if (!id) { box.innerHTML = `<div class="empty">مفيش باقة محددة في الرابط.</div>`; return; }
+  /* «الاشتراك في الكورس!» بيفتح الصفحة على فورم الطلب على طول */
+  const wantBuy = UI.param("buy") === "1";
+
+  if (wantBuy) setTimeout(() => {
+    const f = document.getElementById("buy-form");
+    if (f) f.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, 700);
 
   function buyForm(kindWord, price, onSubmit) {
     return `

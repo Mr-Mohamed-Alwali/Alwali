@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ</title>
-<meta name="description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta name="description" content="منصة الوالي — منصة مستر محمد صبحي لشرح الدراسات الاجتماعية والتاريخ للمرحلة الإعدادية والثانوية والابتدائي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
 <meta name="author" content="محمد صبحي — منصة مستر محمد صبحي - الوالي">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="منصة مستر محمد صبحي - الوالي">
 <meta property="og:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
-<meta property="og:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta property="og:description" content="منصة الوالي — منصة مستر محمد صبحي لشرح الدراسات الاجتماعية والتاريخ للمرحلة الإعدادية والثانوية والابتدائي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
 <meta property="og:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ar_EG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="منصة مستر محمد صبحي - الوالي | دراسات اجتماعية وتاريخ">
-<meta name="twitter:description" content="منصة مستر محمد صبحي - الوالي — التاريخ يُروى.. ولا يُنسى. شرح الدراسات الاجتماعية والتاريخ للابتدائي والإعدادي والثانوي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
+<meta name="twitter:description" content="منصة الوالي — منصة مستر محمد صبحي لشرح الدراسات الاجتماعية والتاريخ للمرحلة الإعدادية والثانوية والابتدائي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
 <meta name="twitter:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
 
 <link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
@@ -60,7 +60,17 @@
         <input class="input" id="phone" name="phone" type="tel" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx">
         <span class="hint">هنستخدمه في التفعيل والتواصل بس.</span>
       </div>
-      <button class="btn btn-primary btn-block" type="submit" id="submit-btn">دخول</button>
+      
+      <div class="field" data-only="register">
+        <label for="stage">المرحلة الدراسية</label>
+        <select class="select" id="stage" name="stage">
+          <option value="primary">ابتدائي</option>
+          <option value="prep" selected>إعدادي</option>
+          <option value="secondary">ثانوي</option>
+        </select>
+        <span class="hint">هتشوف كورسات مرحلتك بس — الأدمن يقدر يغيّرها بعدين.</span>
+      </div>
+<button class="btn btn-primary btn-block" type="submit" id="submit-btn">دخول</button>
     </form>
 
     <div id="demo-box" class="hide" style="margin-top:20px; border-top:1px dashed var(--line); padding-top:16px">
@@ -84,6 +94,7 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/card.js"></script>
 <script src="assets/js/avatar.js"></script>
 <script>
 (async function () {
@@ -126,7 +137,8 @@
         const full_name = document.getElementById("full_name").value.trim();
         const phone = document.getElementById("phone").value.trim();
         if (!full_name) throw new Error("اكتب اسمك بالكامل.");
-        await DB.signUp({ email, password, full_name, phone });
+        const stage = document.getElementById("stage").value || "prep";
+        await DB.signUp({ email, password, full_name, phone, stage });
         show("تمام! حسابك اتعمل.", "ok");
       } else {
         await DB.signIn(email, password);

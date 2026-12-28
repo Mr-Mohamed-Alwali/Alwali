@@ -134,8 +134,8 @@
 
 /* ============ كارت خط سير الطالب (شكل مطبوع) ============ */
 :root{
-  --step-card:#111827; --step-ink:#B5ECFF; --step-pill:#B5ECFF; --step-pill-ink:#05080E;
-  --step-last:#0694FF; --step-last-ink:#05080E; --step-shadow:#0072E5;
+  --step-card:#111827; --step-ink:#F8FAFC; --step-pill:#0080FF; --step-pill-ink:#FFFFFF;
+  --step-last:#0080FF; --step-last-ink:#FFFFFF; --step-shadow:rgba(0,128,255,.35);
 }
 [data-theme="light"]{
   --step-card:#FFFFFF; --step-ink:#0C1B33; --step-pill:#0C1B33; --step-pill-ink:#FFFFFF;
@@ -621,14 +621,22 @@ input[type="file"].input{padding:9px 12px; font-size:.84rem; cursor:pointer}
 .file-btn.has-file{border-style:solid; border-color:var(--brand); color:var(--brand-text); background:color-mix(in srgb, var(--brand) 10%, transparent)}
 
 /* ============ أقسام الدرس (الشرح / التطبيق / الواجب / الامتحان) ============ */
-.lesson-sections{display:grid; gap:12px; margin-top:18px}
-.sec-block{border:1px solid var(--line); border-radius:var(--r); overflow:hidden; background:var(--card)}
+/* الأقسام الأربعة داخل صندوق واحد تابع للدرس */
+.sec-group{margin-top:18px; border:1px solid var(--line); border-radius:var(--r-lg); background:var(--card); overflow:hidden}
+.sec-group-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  padding:14px 16px; background:var(--surface-2); border-bottom:1px solid var(--line)}
+.sec-group-title{font-weight:800; font-size:.98rem}
+.sec-group-note{font-size:.74rem; color:var(--muted)}
+.lesson-sections{display:block; margin:0}
+.sec-block{border:0; border-top:1px solid var(--line); border-radius:0; overflow:hidden; background:transparent}
+.sec-block:first-child{border-top:0}
 .sec-head{
-  width:100%; display:flex; align-items:center; gap:10px; padding:13px 15px;
-  background:var(--surface-2); border:0; color:var(--text);
+  width:100%; display:flex; align-items:center; gap:10px; padding:14px 16px;
+  background:transparent; border:0; color:var(--text);
   font-family:inherit; font-size:.95rem; font-weight:700; cursor:pointer; text-align:start;
 }
 .sec-block.is-open .sec-head{border-bottom:1px solid var(--line)}
+.sec-head:hover{background:color-mix(in srgb, var(--brand) 6%, transparent)}
 .sec-head:hover .sec-title{color:var(--brand-text)}
 .sec-ic{
   width:30px; height:30px; flex:0 0 auto; border-radius:9px; display:grid; place-items:center;
@@ -641,7 +649,7 @@ input[type="file"].input{padding:9px 12px; font-size:.84rem; cursor:pointer}
 .sec-chev{display:inline-flex; color:var(--muted); transition:transform .2s}
 .sec-chev svg{width:15px; height:15px; transform:rotate(-90deg)}
 .sec-block.is-open .sec-chev svg{transform:rotate(90deg)}
-.sec-body{padding:10px; display:grid; gap:8px}
+.sec-body{padding:12px 16px 16px; display:grid; gap:8px}
 .sec-block:not(.is-open) .sec-body{display:none}
 
 .item-card{
@@ -921,7 +929,8 @@ input[type="file"].input{padding:9px 12px; font-size:.84rem; cursor:pointer}
 .path-strip-pos{color:var(--muted); margin-inline-start:auto; font-size:.78rem}
 .path-strip-msg{font-size:.82rem; margin:8px 0 0; color:var(--ink)}
 .path-strip-link{display:inline-block; margin-top:8px; font-size:.8rem; font-weight:700; color:var(--accent); text-decoration:none}
-.prod-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:18px}
+.prod-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:20px}
+@media (min-width:1100px){.prod-grid{grid-template-columns:repeat(2, minmax(0,1fr)); max-width:1000px; margin:0 auto}}
 .prod-card{border:1px solid var(--line); border-radius:var(--r-lg); background:var(--surface); padding:12px 12px 16px; display:flex; flex-direction:column}
 .prod-cover{display:block; width:100%; aspect-ratio:16/10; border-radius:14px; overflow:hidden; background:var(--surface-2); margin-bottom:14px; border:1px solid var(--line)}
 .prod-cover img{width:100%; height:100%; object-fit:cover; display:block}
@@ -938,6 +947,29 @@ input[type="file"].input{padding:9px 12px; font-size:.84rem; cursor:pointer}
 .prod-price{color:var(--accent); font-weight:800; font-size:1.4rem; white-space:nowrap; line-height:1.15; flex:0 0 auto}
 .prod-price s{display:block; font-size:.76rem; color:var(--muted); font-weight:500; margin-top:2px}
 .prod-actions{display:flex; flex-direction:column; gap:8px; margin-top:14px}
+/* شيب الحالة/السعر على كارت المنتج (زي «كورس مجاني» في المرجع) */
+#active-box .prod-chip{justify-self:start; width:max-content; max-width:100%}
+.prod-chip{display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:999px;
+  font-size:.78rem; font-weight:800; white-space:nowrap; flex:0 0 auto;
+  border:1px solid var(--line-strong); background:var(--surface-2); color:var(--muted)}
+.prod-chip svg{width:14px; height:14px}
+.prod-chip.is-price{color:var(--accent); border-color:rgba(0,128,255,.45); background:rgba(0,128,255,.10)}
+.prod-chip.is-ok{color:#34D399; border-color:rgba(52,211,153,.40); background:rgba(52,211,153,.10)}
+.prod-chip.is-mid{color:#FBBF24; border-color:rgba(251,191,36,.40); background:rgba(251,191,36,.10)}
+/* الكارت المرجعي: الغلاف جوه الكارت بهامش صغير، والعنوان تحته، والمعلومات على سطرين */
+.prod-card .prod-cover{margin-bottom:14px}
+.prod-card .prod-title{margin:0 4px 12px}
+.prod-card .prod-body{align-items:center; margin-bottom:2px}
+.prod-card .prod-desc{margin:8px 4px 0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.prod-card .prod-actions .btn{width:100%}
+.prod-actions .btn.is-muted{background:var(--surface-2); color:var(--muted); box-shadow:none}
+/* نسخة الصفّ للوحات التحكم — نفس الكارت بمعلوماته، وأزرار إدارة على الشمال */
+.pc-row .pc-row-cover{width:66px; height:48px; border-radius:10px; overflow:hidden; flex:0 0 auto;
+  background:var(--surface-2); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; color:var(--muted)}
+.pc-row .pc-row-cover img{width:100%; height:100%; object-fit:cover; display:block}
+.pc-row .pc-row-cover svg{width:20px; height:20px}
+.pc-row .pc-row-chip{margin:3px 0 5px}
+.pc-row .t h4{margin-bottom:2px}
 
 /* مساحة أمان تحت كل صفحة — الأفاتار العائم ما يغطّيش آخر نص أو زرار */
 main{padding-bottom:96px}
@@ -996,3 +1028,280 @@ main{padding-bottom:96px}
 .sup-wrap .hide{display:none}
 .sup-dot{position:absolute; top:2px; inset-inline-end:2px; width:13px; height:13px; border-radius:50%; background:#EF4444; border:2px solid var(--bg)}
 .sup-fab{position:relative}
+
+/* حالة فاضية داخل قسم من أقسام الدرس */
+.sec-empty-box{display:flex; align-items:flex-start; gap:10px; padding:12px 14px; border:1px dashed var(--line-strong); border-radius:12px; background:color-mix(in srgb, var(--brand) 4%, transparent)}
+.sec-empty-box .seb-ic{width:28px; height:28px; flex:0 0 auto; border-radius:8px; display:grid; place-items:center; background:color-mix(in srgb, var(--brand) 14%, transparent); color:var(--brand-text)}
+.sec-empty-box .seb-ic svg{width:14px; height:14px}
+.sec-empty-box .seb-txt{display:flex; flex-direction:column; gap:2px; min-width:0}
+.sec-empty-box .seb-txt b{font-size:.86rem}
+.sec-empty-box .seb-txt small{font-size:.76rem; color:var(--muted); line-height:1.7}
+
+/* ===== إطار المحاضرة: المحاضرة تقسيمة كبيرة والأربعة أقسام جواها ===== */
+.lec-list{display:flex; flex-direction:column; gap:16px}
+.lecture-card{background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg); overflow:hidden; box-shadow:var(--shadow-soft)}
+.lecture-head{display:flex; gap:12px; align-items:flex-start; padding:16px 18px 14px; border-bottom:1px solid var(--line)}
+.lecture-num{flex:0 0 auto; width:42px; height:42px; border-radius:13px; display:grid; place-items:center;
+  background:color-mix(in srgb, var(--brand) 14%, transparent); color:var(--brand-text); font-weight:800; font-size:.98rem}
+.lecture-titles{min-width:0; flex:1}
+.lecture-posrow{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.lecture-pos{font-size:.72rem; font-weight:800; color:var(--brand-text); letter-spacing:.01em}
+.lecture-of{font-size:.7rem; color:var(--muted)}
+.lecture-title{margin:3px 0 7px; font-size:1.02rem; line-height:1.5}
+.lecture-meta{display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:.8rem; color:var(--muted)}
+.lecture-secs{display:flex; flex-direction:column}
+.lec-sec{display:flex; align-items:center; gap:10px; padding:11px 18px; border-bottom:1px dashed var(--line);
+  text-decoration:none; color:var(--text); background:none; width:100%; text-align:start}
+.lec-sec:last-child{border-bottom:0}
+.lec-sec:hover{background:color-mix(in srgb, var(--brand) 7%, transparent)}
+.lec-sec .ls-ic{flex:0 0 auto; width:30px; height:30px; border-radius:9px; display:grid; place-items:center;
+  background:color-mix(in srgb, var(--brand) 13%, transparent); color:var(--brand-text)}
+.lec-sec .ls-ic svg{width:16px; height:16px}
+.lec-sec .ls-txt{display:flex; flex-direction:column; gap:2px; min-width:0; flex:1}
+.lec-sec .ls-txt b{font-size:.9rem; font-weight:700}
+.lec-sec .ls-txt small{font-size:.74rem; color:var(--muted)}
+.lec-sec .ls-go{color:var(--muted); font-size:1.1rem; line-height:1}
+.lec-sec.is-empty .ls-ic{background:color-mix(in srgb, var(--muted) 15%, transparent); color:var(--muted)}
+.lec-sec.is-lock{opacity:.75; cursor:default}
+.lecture-foot{padding:12px 18px 15px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+  border-top:1px solid var(--line); background:color-mix(in srgb, var(--brand) 5%, transparent)}
+@media (max-width:520px){
+  .lecture-head{padding:14px 14px 12px}
+  .lec-sec{padding:10px 14px}
+  .lecture-foot{padding:11px 14px 13px}
+}
+
+/* =========================================================
+   صفحة الكورس — تخطيط المرجع (كارت المنتج شمال + المحتوى يمين)
+   ========================================================= */
+.cpage{display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,40%); gap:22px; align-items:start}
+@media (max-width:980px){
+  .cpage{grid-template-columns:1fr}
+  .cpage-main{order:1}
+  .prod-panel{order:2}
+}
+.prod-panel{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px}
+.pp-cover{border-radius:10px; overflow:hidden; aspect-ratio:16/10; background:var(--surface-2); display:grid; place-items:center}
+.pp-cover img{width:100%; height:100%; object-fit:cover; display:block}
+.pp-cover-fallback{display:grid; place-items:center; gap:8px; color:var(--muted); font-weight:700; padding:20px; text-align:center}
+.pp-price{font-size:1.9rem; font-weight:800; color:var(--brand); text-align:center; margin:14px 0 4px}
+.pp-price.is-owned{font-size:1rem; font-weight:700; color:var(--ok, #21c07a); letter-spacing:0}
+.pp-label{display:block; text-align:end; color:var(--muted); font-size:.82rem; margin:10px 0 8px}
+.pp-list{display:grid; grid-template-columns:1fr 1fr; gap:8px 12px}
+.pp-item{display:flex; align-items:center; gap:6px; font-size:.82rem; color:var(--text); min-width:0}
+.pp-item svg{width:15px; height:15px; color:var(--brand); flex:0 0 auto}
+.pp-item span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pp-more{display:block; width:100%; background:none; border:0; color:var(--text); font-weight:700; font-size:.9rem; padding:10px 0; cursor:pointer; font-family:inherit}
+.pp-more:hover{color:var(--brand)}
+.pp-cta{margin-top:6px}
+
+.about-card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px 24px 24px}
+.tabs{display:flex; gap:22px; border-bottom:1px solid var(--line); margin:0 0 20px}
+.tab{background:none; border:0; padding:10px 2px; font-size:.92rem; color:var(--muted); cursor:pointer;
+  border-bottom:2px solid transparent; font-family:inherit; font-weight:700}
+.tab.is-active{color:var(--text); border-bottom-color:var(--brand)}
+.about-card h1{font-size:clamp(1.35rem,2.4vw,2rem); line-height:1.5; margin:0 0 16px}
+.about-desc{color:var(--muted); font-size:.95rem; line-height:2; display:grid; gap:6px}
+.about-desc .ln{display:flex; gap:8px; align-items:flex-start}
+.about-notes{margin-top:18px; color:var(--muted); font-size:.9rem; line-height:2}
+.about-notes b{display:block; color:var(--text); margin-bottom:6px}
+.about-notes ol{margin:0; padding-inline-start:20px}
+.teacher-card{margin-top:22px; display:flex; gap:12px; align-items:center; justify-content:flex-end}
+.teacher-card img{width:118px; height:104px; object-fit:cover; border-radius:8px}
+.teacher-card .tc-name{font-weight:800}
+.teacher-card .tc-role{font-size:.8rem; color:var(--muted)}
+.tab-empty{color:var(--muted); font-size:.9rem; line-height:2; padding:10px 0}
+
+.lessons-card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px 20px 24px; margin-top:20px}
+.lessons-h{font-size:clamp(1.5rem,2.4vw,2rem); margin:0 0 16px}
+.lec-list2{display:flex; flex-direction:column; gap:14px}
+.lec-item{display:flex; flex-direction:column; gap:8px}
+.lec-row{display:flex; align-items:center; gap:12px; background:var(--surface-2); border-radius:14px;
+  padding:14px 16px; cursor:pointer; border:1px solid transparent; width:100%; text-align:start; font-family:inherit}
+.lec-row:hover{border-color:var(--line-strong)}
+.lec-row.is-open{background:var(--brand)}
+.lec-toggle{flex:0 0 auto; width:36px; height:36px; border-radius:50%; border:0; display:grid; place-items:center;
+  background:linear-gradient(180deg,#38BDF8,#0080FF); color:#fff; pointer-events:none}
+.lec-toggle svg{width:18px; height:18px; transition:transform .2s}
+.lec-row.is-open .lec-toggle{background:#fff; color:var(--brand)}
+.lec-row.is-open .lec-toggle svg{transform:none; width:20px; height:20px}
+.lec-count{color:var(--muted); font-size:.85rem; flex:0 0 auto}
+.lec-row.is-open .lec-count{color:rgba(255,255,255,.85)}
+.lec-txt{flex:1; min-width:0}
+.lec-title{display:block; font-weight:800; font-size:1rem; color:var(--text)}
+.lec-sub{display:block; color:var(--muted); font-size:.82rem; margin-top:4px; line-height:1.7}
+.lec-row.is-open .lec-title, .lec-row.is-open .lec-sub{color:#fff}
+.lec-sections{display:flex; flex-direction:column; gap:8px}
+.sec-bar{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%;
+  background:var(--ok-soft); border:1px solid var(--ok-line); color:#DCFCE7; border-radius:8px;
+  padding:11px 14px; font-size:.92rem; text-decoration:none; font-family:inherit; cursor:pointer}
+.sec-bar:hover{background:rgba(34,197,94,.2)}
+.sec-bar .sb-left{display:flex; align-items:center; gap:6px; color:var(--ok-ink); font-weight:700; font-size:.85rem}
+.sec-bar svg{width:16px; height:16px}
+.sec-bar.is-off{opacity:.55; cursor:default}
+.sec-bar.is-off:hover{background:var(--ok-soft)}
+
+/* ===== هيدر الوضع الليلي على شكل المرجع: بار أزرق pill ===== */
+[data-theme="dark"] .site-header{background:transparent; border:0; box-shadow:none}
+[data-theme="dark"] .site-header .nav{
+  background:var(--brand); border-radius:999px; height:80px; padding:0 22px; margin-top:14px;
+  box-shadow:0 14px 30px -18px rgba(0,0,0,.85);
+}
+[data-theme="dark"] .site-header .brand-name,
+[data-theme="dark"] .site-header .brand-sub{color:#fff}
+[data-theme="dark"] .site-header .brand-mark{background:rgba(255,255,255,.16); color:#fff}
+[data-theme="dark"] .site-header .nav-links a{color:rgba(255,255,255,.9)}
+[data-theme="dark"] .site-header .nav-links a:hover,
+[data-theme="dark"] .site-header .nav-links a.is-active{color:#fff}
+[data-theme="dark"] .site-header .icon-btn{color:#fff; background:rgba(255,255,255,.14); border-color:transparent}
+[data-theme="dark"] .site-header .btn-brand{background:#4BF7A1; border-color:#4BF7A1; color:#0E335D}
+[data-theme="dark"] .site-header .btn-brand:hover{filter:brightness(.95)}
+[data-theme="dark"] .site-header .btn-outline-brand{background:#fff; border-color:#fff; color:#0E335D}
+[data-theme="dark"] .site-header .btn-ghost{background:rgba(255,255,255,.16); border-color:transparent; color:#fff}
+@media (max-width:760px){
+  [data-theme="dark"] .site-header .nav{height:64px; padding:0 14px; margin-top:10px}
+}
+.lec-flag{display:inline-block; margin-inline-start:8px; font-size:.72rem; padding:1px 8px; border-radius:999px;
+  background:rgba(255,255,255,.12); color:inherit}
+.lec-row.is-open .lec-flag{background:rgba(255,255,255,.25)}
+/* كارت الباقة: ترتيب المرجع — غلاف، عنوان، سعر أزرق، ميتا، وصف، زرين */
+.prod-price{color:var(--brand); font-weight:800; font-size:1rem; margin:0 4px 8px; display:flex; align-items:center; gap:8px}
+.prod-price s{color:var(--muted); font-weight:600; font-size:.8rem}
+.prod-actions{display:grid; gap:8px; margin-top:auto; padding-top:14px}
+.stage-chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+.stage-chip{background:var(--surface-2); border:1px solid var(--line); color:var(--muted); border-radius:999px;
+  padding:7px 16px; font-size:.85rem; font-family:inherit; cursor:pointer; font-weight:700}
+.stage-chip.is-on{background:var(--brand); border-color:var(--brand); color:#fff}
+/* هيدر الوضع الليلي: منع الزحمة */
+[data-theme="dark"] .site-header .brand-sub{display:none}
+[data-theme="dark"] .site-header .nav{gap:10px; justify-content:space-between}
+[data-theme="dark"] .site-header .nav-links{gap:14px; font-size:.82rem; flex:1 1 auto; justify-content:center; overflow:hidden}
+[data-theme="dark"] .site-header .nav-actions{gap:8px; flex:0 0 auto}
+[data-theme="dark"] .site-header .brand-text{flex-direction:row; align-items:center}
+[data-theme="dark"] .site-header .brand-name{font-size:1.15rem}
+.pp-buy-cta{margin-top:10px}
+
+/* عنصر قايمة الدروس في لوحة الشراء: رقم المحاضرة عنوان + اسم الدرس تحته */
+.pp-item{align-items:flex-start}
+.pp-t{display:block; font-weight:800; font-size:.9rem; line-height:1.6}
+.pp-s{display:block; color:var(--muted); font-size:.78rem; line-height:1.6; margin-top:1px}
+
+/* صفحة كل الكورسات: أقسام بالمرحلة + كارت «لسه ما اتحطش» للأدمن */
+.cat-stage{margin-bottom:34px}
+.cat-head{display:flex; align-items:baseline; gap:12px; justify-content:space-between; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--line)}
+.cat-h{font-size:1.15rem; font-weight:800; color:var(--text); margin:0}
+.cat-missing{opacity:.65; border-style:dashed}
+.cat-missing .prod-cover-fallback{background:var(--surface-2)}
+
+/* ================= صفحة الامتحان ================= */
+.exam-sheet{max-width:840px; margin:0 auto}
+/* الامتحان جواه صف قسم واحد — بنفس إطار صفوف المحاضرة */
+.exam-sheet .sec-block,
+.lec-list2 .sec-block{border:1px solid var(--line); border-radius:var(--r-lg); background:var(--surface); overflow:hidden}
+.exam-sheet .sec-block .sec-head,
+.lec-list2 .sec-block .sec-head{padding:16px 18px}
+.exam-sheet .sec-block .sec-body,
+.lec-list2 .sec-block .sec-body{padding:16px 18px 20px}
+.exam-intro{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:18px}
+.ei-row{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px; text-align:center; display:flex; flex-direction:column; gap:4px; align-items:center}
+.ei-row span svg{width:20px; height:20px; color:var(--brand-text)}
+.ei-row b{font-size:1.05rem; color:var(--text)}
+.ei-row small{color:var(--muted); font-size:.76rem}
+.exam-rules{list-style:none; padding:0; margin:0 0 20px; display:flex; flex-direction:column; gap:8px}
+.exam-rules li{background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:11px 14px; color:var(--muted); font-size:.86rem; line-height:1.8; position:relative; padding-inline-start:30px}
+.exam-rules li::before{content:"•"; position:absolute; inset-inline-start:14px; color:var(--brand-text); font-weight:900}
+
+.exam-top{position:sticky; top:8px; z-index:5; display:flex; align-items:center; gap:14px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:10px 14px; margin-bottom:14px}
+.exam-timer{font-variant-numeric:tabular-nums; font-weight:900; font-size:1.15rem; color:var(--brand-text); background:var(--surface-2); border-radius:10px; padding:6px 12px; min-width:82px; text-align:center}
+.exam-timer.is-low{color:#FCA5A5; background:rgba(239,68,68,.12)}
+.exam-prog{flex:1; min-width:0}
+.exam-prog #prog-t{font-size:.8rem; color:var(--muted); display:block; margin-bottom:6px}
+.exam-bar{height:6px; border-radius:99px; background:var(--surface-2); overflow:hidden}
+.exam-bar i{display:block; height:100%; background:var(--cta); border-radius:99px; transition:width .25s ease}
+
+.exam-q{background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:20px}
+.exam-qhead{display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:wrap}
+.exam-kind{background:var(--surface-2); color:var(--brand-text); border-radius:99px; padding:4px 12px; font-size:.75rem; font-weight:700}
+.exam-mark{background:var(--ok-soft); color:var(--ok-ink); border:1px solid var(--ok-line); border-radius:99px; padding:4px 12px; font-size:.75rem; font-weight:700}
+.exam-idx{margin-inline-start:auto; color:var(--muted); font-size:.78rem}
+.exam-body{font-size:1.05rem; font-weight:800; line-height:1.9; color:var(--text); margin-bottom:16px}
+.exam-opts{display:flex; flex-direction:column; gap:10px}
+.exam-opt{display:flex; align-items:center; gap:16px; background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:14px 16px; cursor:pointer; transition:border-color .15s, background .15s, box-shadow .15s}
+.exam-opt:hover{border-color:var(--line-strong)}
+.exam-opt input{position:absolute; opacity:0; pointer-events:none}
+.exam-opt.is-on{border-color:var(--brand); background:color-mix(in srgb, var(--brand) 14%, var(--surface-2)); box-shadow:inset 0 0 0 1px var(--brand)}
+.eo-i{flex:0 0 auto; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:var(--surface); border:1px solid var(--line-strong); font-weight:800; font-size:.95rem; line-height:1; color:var(--text)}
+.exam-opt.is-on .eo-i{background:var(--cta); border-color:var(--cta); color:#fff}
+.eo-t{flex:1 1 auto; min-width:0; color:var(--text); line-height:1.8; text-align:start}
+.eo-t bdi{unicode-bidi:isolate}
+.exam-body bdi, .rv-q bdi, .rv-a bdi, .rv-c bdi{unicode-bidi:isolate}
+.exam-nav{display:flex; gap:10px; margin-top:16px}
+.exam-nav .btn{flex:1}
+
+.exam-result{display:flex; align-items:center; gap:20px; background:var(--surface); border:1px solid var(--line); border-radius:20px; padding:20px}
+.exam-result.is-pass{border-color:var(--ok-line); background:linear-gradient(180deg, var(--ok-soft), transparent)}
+.exam-result.is-fail{border-color:rgba(239,68,68,.4)}
+.er-ring{--p:0; flex:0 0 auto; width:112px; height:112px; border-radius:50%; display:grid; place-items:center; text-align:center;
+  background:conic-gradient(var(--brand) calc(var(--p) * 1%), var(--surface-2) 0); position:relative}
+.er-ring::before{content:""; position:absolute; inset:9px; border-radius:50%; background:var(--surface)}
+.er-ring b{position:relative; font-size:1.5rem; color:var(--text); line-height:1}
+.er-ring small{position:relative; color:var(--muted); font-size:.72rem; display:block; margin-top:4px}
+.er-title{font-weight:900; font-size:1.1rem; margin-bottom:6px; color:var(--text)}
+
+.exam-review{display:flex; flex-direction:column; gap:12px}
+.rv-item{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px 16px; border-inline-start:4px solid var(--line-strong)}
+.rv-item.is-ok{border-inline-start-color:#22C55E}
+.rv-item.is-bad{border-inline-start-color:#EF4444}
+.rv-item.is-pending{border-inline-start-color:#F59E0B}
+.rv-head{display:flex; align-items:center; gap:10px; margin-bottom:8px}
+.rv-n{width:26px; height:26px; border-radius:8px; display:grid; place-items:center; background:var(--surface-2); font-weight:800; font-size:.8rem}
+.rv-state{font-weight:800; font-size:.82rem}
+.is-ok .rv-state{color:var(--ok-ink)}
+.is-bad .rv-state{color:#FCA5A5}
+.is-pending .rv-state{color:#FCD34D}
+.rv-m{margin-inline-start:auto; color:var(--muted); font-size:.78rem}
+.rv-q{color:var(--text); font-weight:700; line-height:1.9; margin-bottom:8px}
+.rv-a, .rv-c{font-size:.85rem; color:var(--muted); line-height:1.8}
+.rv-c{color:var(--ok-ink)}
+@media (max-width:700px){ .exam-intro{grid-template-columns:repeat(2,1fr)} .exam-result{flex-direction:column; text-align:center} }
+
+/* ---------- الامتحان: جاري التصحيح + إحصائيات النتيجة + مراجعة قابلة للفتح ---------- */
+.pending-ico{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;
+  background:color-mix(in srgb, var(--brand) 14%, var(--surface-2));color:var(--brand-text)}
+.pending-ico svg{width:30px;height:30px}
+.pending-t{font-size:1.25rem;font-weight:900;color:var(--ink)}
+.pending-note{margin-top:14px;font-size:.82rem;color:var(--muted)}
+.er-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:18px}
+.er-stat{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center}
+.er-stat b{display:block;font-size:1.35rem;font-weight:900;color:var(--ink);line-height:1.2}
+.er-stat small{color:var(--muted);font-size:.78rem}
+.er-stat.is-ok b{color:#4ADE80}
+.er-stat.is-bad b{color:#F87171}
+.er-h{font-size:1.02rem;margin:24px 0 10px}
+details.rv-item{cursor:pointer}
+details.rv-item>summary{list-style:none;cursor:pointer}
+details.rv-item>summary::-webkit-details-marker{display:none}
+details.rv-item>summary::after{content:"▾";margin-inline-start:8px;color:var(--muted);font-size:.9rem}
+details.rv-item[open]>summary::after{content:"▴"}
+.rv-item.is-pending{border-color:color-mix(in srgb, #F59E0B 40%, var(--line))}
+
+/* ---------- لوحة تصحيح المقالي ---------- */
+.grade-item{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.gq{font-weight:800;font-size:.9rem;margin-bottom:6px;color:var(--ink)}
+.ga{color:var(--text);line-height:1.8;font-size:.9rem}
+.ga-ans{margin-top:8px;font-size:.88rem;color:var(--muted);line-height:1.85}
+.gm-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+.gm-row label{font-size:.85rem;color:var(--muted)}
+.gm-in{width:110px;text-align:center}
+
+/* ---------- نطاق الامتحان (منفرد / شهري / ترم) ---------- */
+.scope-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px}
+.scope-chk{display:flex; align-items:center; gap:8px; background:var(--surface-2); border:1px solid var(--line);
+  border-radius:12px; padding:10px 14px; cursor:pointer; font-size:.88rem; transition:border-color .15s, background .15s}
+.scope-chk:hover{border-color:var(--line-strong)}
+.scope-chk input{width:16px; height:16px; accent-color:var(--brand)}
+.scope-chk:has(input:checked){border-color:var(--brand); background:color-mix(in srgb, var(--brand) 12%, var(--surface-2))}
+
+.ar-num{font-variant-numeric:tabular-nums; text-align:center}
+.er-score{font-size:.92rem; color:var(--muted); margin-top:2px}
+.er-score b{color:var(--ink); font-weight:900; font-size:1.05rem}

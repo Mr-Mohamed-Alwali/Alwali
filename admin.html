@@ -39,6 +39,7 @@
       <button data-panel="codes">أكواد السنتر</button>
       <button data-panel="scodes">أكواد الطلاب</button>
       <button data-panel="bundles">الباقات</button>
+      <button data-panel="exams">الامتحانات</button>
       <button data-panel="users">المستخدمين</button>
       <button data-panel="support">دعم المنصة</button>
       <button data-panel="payments">المدفوعات</button>
@@ -97,7 +98,7 @@
               </label>
             </div>
             <div class="stack" style="margin-bottom:16px">
-              <label class="switch"><input type="checkbox" name="is_published" checked> منشور على الموقع</label>
+              <label class="switch"><input type="checkbox" name="is_published" checked> ظاهر للطلاب (إظهار/إخفاء — الإخفاء مش مسح)</label>
               <label class="switch"><input type="checkbox" name="is_featured"> يظهر في «الكورسات المقترحة»</label>
             </div>
             <div class="btn-row">
@@ -130,6 +131,8 @@
               <div class="field"><label>المدة (دقيقة)</label><input class="input" name="duration_minutes" type="number" min="0" value="0"></div>
               <div class="field"><label>الترتيب</label><input class="input" name="sort" type="number" min="1" value="1"></div>
             </div>
+            <div class="field"><label>صفحات المحاضرة <span class="hint">(اختياري — زي 29/186 وبتظهر جنب المحاضرة)</span></label>
+              <input class="input" name="pages" dir="ltr" placeholder="29/186"></div>
             <div class="field"><label>لينك اليوتيوب (Unlisted)</label>
               <input class="input" name="youtube_url" dir="ltr" placeholder="https://www.youtube.com/watch?v=...">
               <span class="hint">اللينك ده مش بيوصل للطالب غير لو مشترك أو الدرس مجاني.</span>
@@ -335,6 +338,142 @@
       </div>
     </section>
 
+    <!-- ============ الامتحانات ============ -->
+    <section data-view="exams" class="hide">
+      <div class="panel-grid">
+        <div class="card-panel">
+          <div class="section-head" style="margin-bottom:14px">
+            <div><h2 style="font-size:1.15rem; margin:0">الامتحانات</h2>
+              <div class="muted" style="font-size:.82rem; margin-top:4px">كل امتحان ليه أسئلته ودرجته. النشر بيحصل بعد ما تحدد الدرجة الكلية ودرجة النجاح.</div></div>
+            <button class="btn btn-primary btn-sm" id="exam-new">امتحان جديد</button>
+          </div>
+          <div id="exams-list"></div>
+
+          <div style="margin-top:20px; border-top:1px solid var(--line); padding-top:16px">
+            <div class="section-head" style="margin-bottom:10px">
+              <h3 style="font-size:.98rem; margin:0">طلبات الامتحانات المنفردة</h3>
+              <span class="badge badge-free" id="exam-ent-count">٠ طلب</span>
+            </div>
+            <div id="exam-ent-list"></div>
+          </div>
+        </div>
+        <div class="card-panel">
+          <h2 style="font-size:1.05rem; margin-bottom:14px" id="exam-form-title">امتحان جديد</h2>
+          <form id="exam-form">
+            <input type="hidden" name="id">
+            <div class="field"><label>اسم الامتحان</label>
+              <input class="input" name="title" required placeholder="مثال: الامتحان الشامل — الترم الأول">
+            </div>
+            <div class="field"><label>وصف قصير <span class="hint">(اختياري)</span></label>
+              <textarea class="textarea" name="description" placeholder="امتحان على منهج الترم الأول كله"></textarea>
+            </div>
+            <div class="form-row">
+              <div class="field"><label>المرحلة</label>
+                <select class="select" name="stage" id="exam-stage">
+                  <option value="primary">ابتدائي</option>
+                  <option value="prep" selected>إعدادي</option>
+                  <option value="secondary">ثانوي</option>
+                </select>
+              </div>
+              <div class="field"><label>المدة (دقيقة)</label>
+                <input class="input ar-num" name="duration_minutes" type="text" inputmode="numeric" value="٣٠">
+              </div>
+            </div>
+            <div class="field"><label>الصف <span class="hint">(اختياري — بيظهر على كارت الامتحان)</span></label>
+              <select class="select" name="grade" id="exam-grade">
+                <option value="">كل صفوف المرحلة</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>الامتحان ده ينزل فين؟ <span class="hint">(اختار واحدة على الأقل)</span></label>
+              <div class="scope-row">
+                <label class="scope-chk"><input type="checkbox" name="scope" value="single"> <span>منفرد — مع المحاضرات الفردية</span></label>
+                <label class="scope-chk"><input type="checkbox" name="scope" value="month"> <span>الباقة الشهرية</span></label>
+                <label class="scope-chk"><input type="checkbox" name="scope" value="term"> <span>باقة الترم</span></label>
+              </div>
+              <div class="hint" id="scope-hint" style="margin-top:6px">الطالب بيشوف الامتحان لو عنده واحد من الأماكن اللي تختارها.</div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label>الدرجة الكلية <span class="hint">(بتتحسب أوتوماتيك)</span></label>
+                <input class="input ar-num" name="total_mark" type="text" readonly tabindex="-1"
+                       style="background:var(--surface-2); cursor:not-allowed" value="٠">
+                <div class="hint" id="marks-hint" style="margin-top:6px">مجموع درجات الأسئلة: ٠</div>
+              </div>
+              <div class="field"><label>درجة النجاح</label>
+                <input class="input ar-num" name="pass_mark" type="text" inputmode="decimal" value="٠">
+              </div>
+            </div>
+            <div class="field"><label>السعر (جنيه) <span class="hint">(لو الامتحان منفرد وبيتباع لوحده)</span></label>
+              <input class="input ar-num" name="price" type="text" inputmode="decimal" value="٠">
+              <div class="hint" style="margin-top:6px">بيظهر للطالب اللي مش عنده الامتحان ولا باقة فيها. سيبها ٠ لو مجاني.</div>
+            </div>
+            <div class="field"><label>صورة غلاف الامتحان <span class="hint">(اختياري — بتظهر فوق الكارت)</span></label>
+              <input class="input" name="cover_url" dir="ltr" placeholder="https://... أو ارفع صورة">
+              <label class="mini-btn" style="cursor:pointer; margin-top:8px; display:inline-block">
+                ارفع صورة من جهازك
+                <input type="file" accept="image/*" id="exam-cover-file" style="display:none">
+              </label>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-block" type="submit">حفظ الامتحان</button>
+              <button class="btn btn-ghost" type="button" id="exam-reset">جديد</button>
+            </div>
+          </form>
+
+          <div id="exam-qbox" class="hide" style="margin-top:22px; border-top:1px solid var(--line); padding-top:18px">
+            <div class="section-head" style="margin-bottom:12px">
+              <h3 style="font-size:1rem; margin:0">أسئلة الامتحان</h3>
+              <span class="badge badge-free" id="exam-qcount">٠ سؤال</span>
+            </div>
+            <div id="exam-questions"></div>
+            <form id="exam-qform" style="margin-top:14px; border-top:1px dashed var(--line); padding-top:14px">
+              <input type="hidden" name="qid">
+              <div class="form-row">
+                <div class="field"><label>نوع السؤال</label>
+                  <select class="select" name="kind" id="q-kind">
+                    <option value="mcq">اختيار من متعدد</option>
+                    <option value="tf">صح / غلط</option>
+                    <option value="essay">مقالي</option>
+                  </select>
+                </div>
+                <div class="field"><label>درجة السؤال</label>
+                  <input class="input ar-num" name="mark" type="text" inputmode="decimal" value="١">
+                </div>
+              </div>
+              <div class="field"><label>نص السؤال</label>
+                <textarea class="textarea" name="body" rows="2" required placeholder="اكتب السؤال"></textarea>
+              </div>
+              <div id="q-opts">
+                <div class="field"><label>الاختيارات <span class="hint">(حدد الصح بالدايرة)</span></label>
+                  <div id="q-opt-rows"></div>
+                </div>
+              </div>
+              <div class="field" id="q-tf-wrap" style="display:none">
+                <label>الإجابة الصح</label>
+                <div style="display:flex; gap:14px; padding:6px 0">
+                  <label style="display:flex; gap:6px; align-items:center"><input type="radio" name="tf" value="0" checked> صح</label>
+                  <label style="display:flex; gap:6px; align-items:center"><input type="radio" name="tf" value="1"> غلط</label>
+                </div>
+              </div>
+              <div class="field" id="q-essay-wrap" style="display:none">
+                <div class="hint">السؤال المقالي بيتسجّل إجابته ومستني تصحيح يدوي من المستر.</div>
+              </div>
+              <button class="btn btn-primary btn-block" type="submit" id="q-save">ضيف السؤال</button>
+            </form>
+
+            <div id="exam-attempts-wrap" class="hide" style="margin-top:24px; border-top:1px solid var(--line); padding-top:18px">
+              <div class="section-head" style="margin-bottom:12px">
+                <h3 style="font-size:1rem; margin:0">محاولات الطلاب</h3>
+                <span class="badge badge-free" id="exam-att-count">٠ محاولة</span>
+              </div>
+              <div id="exam-attempts"></div>
+              <div id="exam-grade-panel"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section data-view="payments" class="hide">
       <div class="panel-grid">
         <div class="card-panel">
@@ -370,6 +509,7 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/card.js"></script>
 <script src="assets/js/edit.js"></script>
 <script>
 (async function () {
@@ -416,6 +556,7 @@
     if (b.dataset.panel === "content") loadContentEditor().catch(e => toast(e.message, "err"));
     if (b.dataset.panel === "scodes") loadSCodes().catch(e => toast(e.message, "err"));
     if (b.dataset.panel === "bundles") loadBundles().catch(e => toast(e.message, "err"));
+    if (b.dataset.panel === "exams") loadExams().catch(e => toast(e.message, "err"));
     if (b.dataset.panel === "users") loadUsers().catch(e => toast(e.message, "err"));
     if (b.dataset.panel === "support") loadSupport().catch(e => toast(e.message, "err"));
   });
@@ -427,20 +568,32 @@
     document.getElementById("lesson-course").innerHTML = opts;
     document.getElementById("pay-course").innerHTML = opts;
     document.getElementById("code-course").innerHTML = `<option value="">كل الكورسات (الافتراضي)</option>` + opts;
-    document.getElementById("courses-list").innerHTML = courses.length ? courses.map(c => `
-      <div class="admin-item">
-        <div class="t">
-          <h4>${esc(c.title)}</h4>
-          <div class="s">${DB.stageName(c.stage)} · ${DB.money(c.price)} جنيه · ${c.lesson_count || 0} درس
-            ${c.is_published ? "" : " · <span class='badge badge-off'>مخفي</span>"}
-            ${c.is_featured ? " · <span class='badge badge-free'>مقترح</span>" : ""}</div>
-        </div>
-        <div class="row-actions">
+    document.getElementById("courses-list").innerHTML = courses.length ? courses.map(c => ProductCard.render({
+      variant: "row",
+      cover: c.cover_url || "", coverIcon: "books",
+      title: c.title,
+      chip: { text: c.is_published ? "ظاهر" : "مخفي", cls: c.is_published ? "is-ok" : "is-mid", icon: c.is_published ? "check" : "lock" },
+      meta: [
+        { text: DB.stageName(c.stage) },
+        { text: DB.money(c.price) + " جنيه" },
+        { text: (c.lesson_count || 0) + " درس" }
+      ],
+      actions: `
+          <button class="mini-btn${c.is_published ? "" : " danger"}" data-pub-course="${c.id}" data-on="${c.is_published ? 1 : 0}">${c.is_published ? "إخفاء" : "إظهار"}</button>
           <button class="mini-btn" data-edit-course="${c.id}">تعديل</button>
           <button class="mini-btn" data-lessons-course="${c.id}">دروسه</button>
-          <button class="mini-btn danger" data-del-course="${c.id}">حذف</button>
-        </div>
-      </div>`).join("") : `<div class="empty">مفيش كورسات — ابدأ بإضافة كورس من الفورم.</div>`;
+          <button class="mini-btn danger" data-del-course="${c.id}">حذف</button>`
+    })).join("") : `<div class="empty">مفيش كورسات — ابدأ بإضافة كورس من الفورم.</div>`;
+
+    document.querySelectorAll("[data-pub-course]").forEach(b => b.onclick = async () => {
+      const on = b.dataset.on === "1";
+      b.disabled = true;
+      try {
+        await DB.admin.setCoursePublished(b.dataset.pubCourse, !on);
+        toast(on ? "الكورس بقى مخفي عن الطلاب" : "الكورس ظهر للطلاب", "ok");
+        await loadCourses();
+      } catch (e) { toast(e.message || "حصلت مشكلة", "err"); b.disabled = false; }
+    });
 
     document.querySelectorAll("[data-edit-course]").forEach(b => b.onclick = () => {
       const c = courses.find(x => x.id === b.dataset.editCourse);
@@ -547,7 +700,8 @@
       const m = (l.lesson_media && l.lesson_media[0]) || {};
       return `<div class="admin-item">
         <div class="lesson-num">${i + 1}</div>
-        <div class="t"><h4>${esc(l.title)}</h4>
+        <div class="t"><h4>${esc("المحاضرة " + UI.ordinal(i + 1))}</h4>
+          <div class="s" style="font-weight:700; color:var(--text)">${esc(l.title)}</div>
           <div class="s">${UI.dur(l.duration_minutes)} ${l.is_free ? "· مجاني" : "· مدفوع"} ${m.youtube_url ? "· فيديو ✓" : "· <span style='color:var(--danger)'>مفيش فيديو</span>"} ${m.pdf_url ? "· PDF ✓" : ""}</div>
         </div>
         <div class="row-actions">
@@ -565,6 +719,7 @@
       f.description.value = l.description || ""; f.duration_minutes.value = l.duration_minutes;
       f.sort.value = l.sort; f.youtube_url.value = m.youtube_url || ""; f.pdf_url.value = m.pdf_url || "";
       f.is_free.checked = l.is_free;
+      f.pages.value = l.pages || "";
       f.price.value = l.price || 0; f.sell_alone.checked = !!l.sell_alone;
       document.getElementById("lesson-form-title").textContent = "تعديل: " + l.title;
       f.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -744,7 +899,7 @@
       </tr>`).join("") : `<tr><td colspan="5" class="muted" style="text-align:center; padding:24px">مفيش مدفوعات مسجلة.</td></tr>`;
   }
 
-  async function refresh() { await loadCourses(); await loadStudents(); await loadLessons(); await loadPayments(); await loadCodes(); }
+  async function refresh() { await loadCourses(); await loadStudents(); await loadLessons(); await loadPayments(); await loadCodes(); if (document.querySelector('[data-view="exams"]:not(.hide)')) await loadExams(); }
 
   /* ---------- فورم الكورس ---------- */
   document.getElementById("course-form").onsubmit = async e => {
@@ -766,6 +921,18 @@
   }
   document.getElementById("course-reset").onclick = resetCourse;
 
+  document.getElementById("exam-cover-file").onchange = async e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      toast("بيرفع الصورة…", "ok");
+      const url = await DB.admin.uploadImage(file);
+      document.querySelector('#exam-form [name="cover_url"]').value = url;
+      toast("اترفعت ✅ — دوس «حفظ الامتحان»", "ok");
+    } catch (err) { toast(err.message, "err"); }
+    e.target.value = "";
+  };
+
   document.getElementById("cover-file").onchange = async e => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -786,6 +953,7 @@
       id: f.id.value || null, course_id: f.course_id.value || document.getElementById("lesson-course").value,
       title: f.title.value.trim(), description: f.description.value.trim(),
       duration_minutes: f.duration_minutes.value, sort: f.sort.value, is_free: f.is_free.checked,
+      pages: (f.pages.value || "").trim(),
       youtube_url: f.youtube_url.value.trim(), pdf_url: f.pdf_url.value.trim(),
       price: f.price.value, sell_alone: f.sell_alone.checked
     };
@@ -973,8 +1141,9 @@
   async function loadBundles() {
     const box = document.getElementById("bundles-list");
     const reqBox = document.getElementById("bundle-reqs");
-    const [list, courses, reqs, lessonReqs] = await Promise.all([
-      DB.admin.bundles(), DB.listCourses({}), DB.admin.bundleRequests(), DB.admin.lessonRequests()
+    const [list, courses, reqs, lessonReqs, examReqs] = await Promise.all([
+      DB.admin.bundles(), DB.listCourses({}), DB.admin.bundleRequests(), DB.admin.lessonRequests(),
+      DB.admin.examRequests()
     ]);
 
     /* اختيارات الصف والكورسات في الفورم */
@@ -992,22 +1161,32 @@
         const c = courses.find(x => x.id === id) || (b.courses || []).find(x => x.id === id);
         return c ? c.title : "—";
       });
-      return `<div class="card-panel" style="margin-bottom:12px; padding:14px 16px">
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
-          <span class="badge badge-free">${esc(B_KIND[b.kind] || B_KIND.term)}</span>
-          <b>${esc(b.title)}</b>
-          <span class="muted" style="font-size:.8rem">${UI.num(b.price)} جنيه</span>
-          ${b.active ? "" : `<span class="badge badge-off">مقفولة</span>`}
-          <div style="margin-inline-start:auto; display:flex; gap:6px">
+      return ProductCard.render({
+        variant: "row",
+        cover: b.cover_url || "", coverIcon: "books",
+        title: b.title,
+        chip: { text: (B_KIND[b.kind] || B_KIND.term) + " · " + UI.num(b.price) + " جنيه", cls: b.active ? "is-price" : "is-mid", icon: "card" },
+        meta: [
+          { text: b.active ? "ظاهرة" : "مقفولة" },
+          { text: names.length ? names.map((n, i) => UI.num(i + 1) + ". " + n).join(" · ") : "مفيش كورسات" }
+        ],
+        actions: `
+            <a class="btn btn-ghost btn-sm" href="product.html?id=${b.id}#bundle-exam" target="_blank" rel="noopener">الامتحان الشامل</a>
+            <button class="btn btn-ghost btn-sm" data-bpub="${b.id}" data-on="${b.active ? 1 : 0}">${b.active ? "إخفاء" : "إظهار"}</button>
             <button class="btn btn-ghost btn-sm" data-bedit="${b.id}">تعديل</button>
-            <button class="btn btn-ghost btn-sm" data-bdel="${b.id}">مسح</button>
-          </div>
-        </div>
-        <div class="muted" style="font-size:.8rem; margin-top:8px; line-height:1.8">
-          ${names.length ? names.map((n, i) => UI.num(i + 1) + ". " + esc(n)).join(" · ") : "مفيش كورسات"}
-        </div>
-      </div>`;
+            <button class="btn btn-ghost btn-sm" data-bdel="${b.id}">مسح</button>`
+      });
     }).join("") : `<div class="empty">مفيش باقات لسه — اعمل واحدة من الفورم.</div>`;
+
+    box.querySelectorAll("[data-bpub]").forEach(btn => btn.onclick = async () => {
+      const on = btn.dataset.on === "1";
+      btn.disabled = true;
+      try {
+        await DB.admin.setBundleActive(btn.dataset.bpub, !on);
+        toast(on ? "الباقة بقت مخفية عن الطلاب" : "الباقة ظهرت للطلاب", "ok");
+        await loadBundles();
+      } catch (e) { toast(e.message || "حصلت مشكلة", "err"); btn.disabled = false; }
+    });
 
     box.querySelectorAll("[data-bedit]").forEach(btn => btn.onclick = () => {
       const b = list.find(x => x.id === btn.dataset.bedit);
@@ -1049,12 +1228,17 @@
         a.started_at, a.amount || (a.bundle && a.bundle.price), a.status, a.id, "bundle")).join("") : "") +
       (lessonReqs.length ? `<h3 style="font-size:.95rem; margin:16px 0 6px">باقة الحصة (دروس)</h3>` + lessonReqs.map(a => row(
         (a.lesson && a.lesson.title) || "درس", a.student && (a.student.full_name || a.student.email),
-        a.started_at, a.amount || (a.lesson && a.lesson.price), a.status, a.id, "lesson")).join("") : "") ||
+        a.started_at, a.amount || (a.lesson && a.lesson.price), a.status, a.id, "lesson")).join("") : "") +
+      (examReqs.length ? `<h3 style="font-size:.95rem; margin:16px 0 6px">الامتحان الشامل (بيتباع لوحده)</h3>` + examReqs.map(a => row(
+        ((a.exam && a.exam.title) || "الامتحان الشامل") + (a.bundle ? " — " + a.bundle.title : ""),
+        a.student && (a.student.full_name || a.student.email),
+        a.started_at, a.amount || (a.exam && a.exam.price), a.status, a.id, "exam")).join("") : "") ||
       `<div class="empty">مفيش طلبات باقات لسه.</div>`;
 
     const act = async (id, kind, status) => {
       try {
         if (kind === "lesson") await DB.admin.setLessonAccess(id, status);
+        else if (kind === "exam") await DB.admin.setExamAccess(id, status);
         else await DB.admin.setBundleAccess(id, status);
         toast(status === "active" ? "اتفعّلت ✅" : "اتوقفت", "ok");
         await loadBundles();
@@ -1157,9 +1341,21 @@
           <span class="muted" style="font-size:.8rem" dir="ltr">${esc(u.email || "")} · ${esc(u.phone || "")}</span>
         </div>
         <span class="badge ${isAdm ? "badge-ok" : ""}">${isAdm ? "أدمن" : "طالب"}</span>
+        <select class="select" data-stage="${u.id}" style="max-width:130px; font-size:.8rem">
+          <option value=""${!u.stage ? " selected" : ""}>— المرحلة —</option>
+          <option value="primary"${u.stage === "primary" ? " selected" : ""}>ابتدائي</option>
+          <option value="prep"${u.stage === "prep" ? " selected" : ""}>إعدادي</option>
+          <option value="secondary"${u.stage === "secondary" ? " selected" : ""}>ثانوي</option>
+        </select>
         <div class="scope-chips">${chips}</div>
       </div>`;
     }).join("");
+    box.querySelectorAll("[data-stage]").forEach(sel => {
+      sel.onchange = async () => {
+        try { await DB.admin.setStage(sel.dataset.stage, sel.value); toast("المرحلة اتحدثت ✅", "ok"); }
+        catch (e) { toast(e.message || "مش قادر أغير المرحلة", "err"); }
+      };
+    });
     box.querySelectorAll(".scope-chip").forEach(btn => {
       btn.onclick = async () => {
         const uid = btn.dataset.uid, scope = btn.dataset.scope;
@@ -1251,6 +1447,391 @@
 
   await refresh();
   const wantTab = new URLSearchParams(location.search).get("tab");
+  /* ---------- الامتحانات ---------- */
+  let examsCache = [], currentExam = null, examQs = [];
+  const EX_ST = { draft: "مسودة", published: "منشور", closed: "مقفول" };
+  const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+  const toAr = v => String(v == null ? "" : v).replace(/[0-9]/g, d => AR_DIGITS[+d]);
+  const toEn = v => String(v == null ? "" : v)
+    .replace(/[٠-٩]/g, d => String(AR_DIGITS.indexOf(d)))
+    .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+  const numOf = v => { const n = Number(toEn(v).replace(/[^\d.\-]/g, "")); return isNaN(n) ? 0 : n; };
+  const EX_SCOPE = { single: "منفرد", month: "شهري", term: "ترم" };
+  const scopeOf = e => (e && Array.isArray(e.scope_flags) ? e.scope_flags : []);
+  const scopeText = e => {
+    const f = scopeOf(e);
+    return f.length ? f.map(k => EX_SCOPE[k] || k).join(" + ") : "مش محدد";
+  };
+
+  function examForm() { return document.getElementById("exam-form"); }
+  function fillExamGrades(keep) {
+    const st = examForm().stage.value;
+    const sel = document.getElementById("exam-grade");
+    const list = (window.SITE_CONFIG && SITE_CONFIG.GRADES || []).filter(g => g.stage === st);
+    sel.innerHTML = `<option value="">كل صفوف المرحلة</option>` +
+      list.map(g => `<option value="${g.k}">${UI.esc(g.n)}</option>`).join("");
+    sel.value = keep || "";
+  }
+  function examTotal(examId) {
+    if (!examId) return examQs.reduce((n, q) => n + (Number(q.mark) || 0), 0);
+    const e = examsCache.find(x => x.id === examId);
+    if (e && e.total_mark != null) return Number(e.total_mark) || 0;
+    return examQs.reduce((n, q) => n + (Number(q.mark) || 0), 0);
+  }
+  function markHint() {
+    const sum = examQs.reduce((n, q) => n + (Number(q.mark) || 0), 0);
+    const totalEl = examForm().total_mark;
+    if (totalEl) totalEl.value = toAr(sum);
+    const pass = numOf(examForm().pass_mark.value);
+    const hint = document.getElementById("marks-hint");
+    hint.textContent = "مجموع درجات الأسئلة: " + UI.num(sum) + " — دي الدرجة الكلية";
+    hint.style.color = pass > sum ? "#F87171" : "";
+    if (pass > sum && sum > 0) hint.textContent += " · درجة النجاح أكبر من الدرجة الكلية، ظبطها";
+  }
+
+  async function loadExamEnts() {
+    const box = document.getElementById("exam-ent-list");
+    let rows = [];
+    try { rows = await DB.admin.examEntitlementRequests(); } catch (e) { rows = []; }
+    document.getElementById("exam-ent-count").textContent = UI.num(rows.length) + " طلب";
+    if (!rows.length) { box.innerHTML = `<div class="empty">مفيش طلبات لسه.</div>`; return; }
+    const ST = { pending: "مستني تفعيل", active: "مفعّل", revoked: "ملغي" };
+    box.innerHTML = rows.map(r => {
+      const st = (r.student || {}).full_name || (r.student || {}).email || "طالب";
+      const ex = (r.exam || {}).title || "امتحان";
+      const when = r.started_at ? new Date(r.started_at).toLocaleDateString("ar-EG") : "";
+      return `<div class="admin-item">
+        <div class="t">
+          <h4>${esc(st)} <span class="badge ${r.status === "active" ? "badge-active" : "badge-off"}">${ST[r.status] || r.status}</span></h4>
+          <div class="s">${esc(ex)} · ${esc(when)}${(r.student && r.student.phone) ? " · " + esc(r.student.phone) : ""}${r.sender_phone ? " · حوّل من " + esc(r.sender_phone) : ""}</div>
+        </div>
+        <div class="row-actions">
+          ${r.status !== "active" ? `<button class="mini-btn" data-ent-on="${r.student_id}|${r.exam_id}">تفعيل</button>` : ""}
+          ${r.status === "active" ? `<button class="mini-btn danger" data-ent-off="${r.student_id}|${r.exam_id}">إلغاء</button>` : ""}
+        </div>
+      </div>`;
+    }).join("");
+    box.querySelectorAll("[data-ent-on]").forEach(b => b.onclick = async () => {
+      const [sid, eid] = b.dataset.entOn.split("|");
+      try { await DB.admin.setExamEntitlement(sid, eid, "active"); toast("الامتحان اتفعّل للطالب", "ok"); await loadExamEnts(); }
+      catch (err) { toast(err.message || "حصلت مشكلة", "err"); }
+    });
+    box.querySelectorAll("[data-ent-off]").forEach(b => b.onclick = async () => {
+      const [sid, eid] = b.dataset.entOff.split("|");
+      try { await DB.admin.setExamEntitlement(sid, eid, "revoked"); toast("اتلغى", "ok"); await loadExamEnts(); }
+      catch (err) { toast(err.message || "حصلت مشكلة", "err"); }
+    });
+  }
+
+  async function loadExams() {
+    loadExamEnts().catch(() => {});
+    examsCache = await DB.admin.exams();
+    const box = document.getElementById("exams-list");
+    box.innerHTML = examsCache.length ? examsCache.map(e => ProductCard.render({
+      variant: "row",
+      cover: e.cover_url || "", coverIcon: "scroll",
+      title: e.title,
+      chip: { text: EX_ST[e.status] || e.status, cls: e.status === "published" ? "is-ok" : "is-mid", icon: e.status === "published" ? "check" : "edit" },
+      meta: [
+        { text: DB.stageName(e.stage) },
+        { text: UI.num(e.duration_minutes) + " دقيقة" },
+        { text: UI.num(e.total_mark) + " درجة (نجاح " + UI.num(e.pass_mark) + ")" },
+        { text: UI.num(e.qcount || 0) + " سؤال" },
+        { text: "بينزل في: " + scopeText(e) }
+      ],
+      actions: `
+          <button class="mini-btn" data-ex-qs="${e.id}">الأسئلة</button>
+          <button class="mini-btn" data-ex-edit="${e.id}">تعديل</button>
+          ${e.status === "published"
+            ? `<button class="mini-btn danger" data-ex-close="${e.id}">إغلاق</button>`
+            : `<button class="mini-btn" data-ex-pub="${e.id}">نشر</button>`}
+          <button class="mini-btn danger" data-ex-del="${e.id}">مسح</button>`
+    })).join("") : `<div class="empty">مفيش امتحانات لسه — اضغط «امتحان جديد».</div>`;
+
+    box.querySelectorAll("[data-ex-edit]").forEach(b => b.onclick = () => {
+      const e = examsCache.find(x => x.id === b.dataset.exEdit);
+      if (!e) return;
+      const f = examForm();
+      f.id.value = e.id; f.title.value = e.title; f.description.value = e.description || "";
+      f.stage.value = e.stage || "prep"; fillExamGrades(e.grade || ""); f.duration_minutes.value = toAr(e.duration_minutes || 30);
+      f.pass_mark.value = toAr(e.pass_mark || 0);
+      f.price.value = toAr(e.price || 0);
+      f.cover_url.value = e.cover_url || "";
+      const chosen = scopeOf(e);
+      f.querySelectorAll('input[name="scope"]').forEach(c => { c.checked = chosen.indexOf(c.value) > -1; });
+      document.getElementById("exam-form-title").textContent = "تعديل: " + e.title;
+      openQuestions(e.id);
+    });
+    box.querySelectorAll("[data-ex-qs]").forEach(b => b.onclick = () => openQuestions(b.dataset.exQs));
+    box.querySelectorAll("[data-ex-pub]").forEach(b => b.onclick = async () => {
+      const e = examsCache.find(x => x.id === b.dataset.exPub);
+      if (!e) return;
+      if (!(Number(e.qcount) > 0)) return toast("ضيف أسئلة الأول قبل النشر", "err");
+      if (!(Number(e.total_mark) > 0)) return toast("مجموع درجات الأسئلة لازم يكون أكبر من صفر", "err");
+      if (!(Number(e.pass_mark) > 0)) return toast("حدد درجة النجاح قبل النشر", "err");
+      if (Number(e.pass_mark) > Number(e.total_mark)) return toast("درجة النجاح أكبر من الدرجة الكلية", "err");
+      if (!scopeOf(e).length) return toast("حدد الامتحان ده ينزل فين (منفرد / شهري / ترم) قبل النشر", "err");
+      if (!confirm("نشر الامتحان للطلاب؟ المحاولة واحدة لكل طالب.")) return;
+      try { await DB.admin.setExamStatus(e.id, "published"); toast("الامتحان اتنشر", "ok"); await loadExams(); }
+      catch (err) { toast(err.message || "حصلت مشكلة", "err"); }
+    });
+    box.querySelectorAll("[data-ex-close]").forEach(b => b.onclick = async () => {
+      try { await DB.admin.setExamStatus(b.dataset.exClose, "closed"); toast("الامتحان اتقفل", "ok"); await loadExams(); }
+      catch (err) { toast(err.message || "حصلت مشكلة", "err"); }
+    });
+    box.querySelectorAll("[data-ex-del]").forEach(b => b.onclick = async () => {
+      if (!confirm("مسح الامتحان وكل أسئلته؟")) return;
+      try { await DB.admin.deleteExam(b.dataset.exDel); toast("اتمسح", "ok"); currentExam = null; document.getElementById("exam-qbox").classList.add("hide"); await loadExams(); }
+      catch (err) { toast(err.message || "حصلت مشكلة", "err"); }
+    });
+  }
+
+  /* ---------- محاولات الطلاب + تصحيح المقالي ---------- */
+  let attemptsCache = [], openAttempt = null;
+
+  const ATT_ST = { submitted: "جاري تصحيح الامتحان", graded: "اتصحح" };
+
+  async function loadAttempts(examId) {
+    const wrap = document.getElementById("exam-attempts-wrap");
+    const box = document.getElementById("exam-attempts");
+    const panel = document.getElementById("exam-grade-panel");
+    if (!examId) { wrap.classList.add("hide"); box.innerHTML = ""; panel.innerHTML = ""; return; }
+    attemptsCache = await DB.admin.examAttempts(examId);
+    wrap.classList.remove("hide");
+    document.getElementById("exam-att-count").textContent = UI.num(attemptsCache.length) + " محاولة";
+    if (!attemptsCache.length) {
+      box.innerHTML = `<div class="empty">مفيش محاولات لسه — المحاولات بتظهر هنا أول ما الطلاب يسلّموا.</div>`;
+      panel.innerHTML = ""; return;
+    }
+    box.innerHTML = attemptsCache.map(a => {
+      const when = a.submitted_at ? new Date(a.submitted_at).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+      const pending = a.status !== "graded";
+      return `<div class="admin-item">
+        <div class="t">
+          <h4>${esc(a.student || "طالب")} <span class="badge ${pending ? "badge-off" : "badge-active"}">${ATT_ST[a.status] || a.status}</span></h4>
+          <div class="s">موضوعي ${UI.num(a.auto_mark || 0)} · مقالي ${UI.num(a.essay_mark || 0)} · النهائي ${a.status === "graded" ? UI.num(a.final_mark || 0) : "—"} · ${esc(when)}</div>
+        </div>
+        <div class="row-actions">
+          <button class="mini-btn" data-att-open="${a.id}">${pending ? "صحّح" : "عرض"}</button>
+        </div>
+      </div>`;
+    }).join("");
+    box.querySelectorAll("[data-att-open]").forEach(b => b.onclick = () => renderGrade(attemptsCache.find(a => a.id === b.dataset.attOpen)));
+    if (openAttempt) {
+      const again = attemptsCache.find(a => a.id === openAttempt);
+      if (again) renderGrade(again); else { openAttempt = null; panel.innerHTML = ""; }
+    } else { panel.innerHTML = ""; }
+  }
+
+  function renderGrade(a) {
+    const panel = document.getElementById("exam-grade-panel");
+    if (!a) { panel.innerHTML = ""; openAttempt = null; return; }
+    openAttempt = a.id;
+    const essays = a.essays || [];
+    const saved = a.essay_marks || {};
+    if (!essays.length) {
+      panel.innerHTML = `<div class="card-panel" style="margin-top:14px">
+        <div style="font-weight:800; margin-bottom:6px">${esc(a.student || "طالب")}</div>
+        <div class="muted">الامتحان ده مفيش فيه أسئلة مقالية — الدرجة النهائية ${UI.num(a.final_mark || 0)}.</div></div>`;
+      return;
+    }
+    panel.innerHTML = `<div class="card-panel" style="margin-top:14px">
+      <div class="section-head" style="margin-bottom:10px">
+        <div>
+          <div style="font-weight:800">تصحيح: ${esc(a.student || "طالب")}</div>
+          <div class="muted" style="font-size:.8rem; margin-top:4px">موضوعي ${UI.num(a.auto_mark || 0)} · مقالي ${UI.num(a.essay_mark || 0)} · الحالة ${ATT_ST[a.status] || a.status}</div>
+        </div>
+        <button class="mini-btn" data-att-close="1">إغلاق</button>
+      </div>
+      ${essays.map((q, i) => `
+        <div class="grade-item">
+          <div class="gq">سؤال مقالي ${UI.num(i + 1)} — من ${UI.num(q.mark)} درجة</div>
+          <div class="ga"><bdi>${esc(q.body || "")}</bdi></div>
+          <div class="ga-ans"><b>إجابة الطالب:</b> <bdi>${esc(q.given == null || q.given === "" ? "—" : String(q.given))}</bdi></div>
+          <div class="gm-row">
+            <label>الدرجة</label>
+            <input class="input gm-in" type="number" min="0" max="${q.mark}" step="0.5"
+                   data-gm="${q.id}" value="${saved[q.id] != null ? saved[q.id] : ""}" placeholder="0">
+            <span class="muted">/ ${UI.num(q.mark)}</span>
+          </div>
+        </div>`).join("")}
+      <button class="btn btn-primary btn-block" data-grade-save="${a.id}" style="margin-top:12px">حفظ الدرجات</button>
+      <div class="hint" style="margin-top:8px">لحد ما كل الأسئلة المقالية تاخد درجة، المحاولة بتفضل «جاري تصحيح الامتحان» والطالب مش شايف درجة.</div>
+    </div>`;
+    panel.querySelector("[data-att-close]").onclick = () => { openAttempt = null; panel.innerHTML = ""; };
+    panel.querySelector("[data-grade-save]").onclick = async ev => {
+      const btn = ev.currentTarget;
+      const marks = {};
+      panel.querySelectorAll("[data-gm]").forEach(inp => {
+        if (inp.value !== "" && inp.value != null) marks[inp.dataset.gm] = Number(inp.value);
+      });
+      if (!Object.keys(marks).length) return toast("اكتب درجة لسؤال واحد على الأقل", "err");
+      btn.disabled = true;
+      try {
+        const r = await DB.admin.gradeAttempt(a.id, marks);
+        if (r && r.graded) toast("خلص التصحيح — درجة الطالب ظهرت", "ok");
+        else toast("اتحفظ · فاضل " + UI.num((r && r.remaining) || 0) + " سؤال", "ok");
+        await loadExams(); await loadAttempts(currentExam);
+      } catch (err) { toast(err.message || "حصلت مشكلة", "err"); }
+      btn.disabled = false;
+    };
+  }
+
+  async function openQuestions(id) {
+    currentExam = id;
+    const e = examsCache.find(x => x.id === id);
+    document.getElementById("exam-qbox").classList.remove("hide");
+    document.getElementById("exam-qcount").textContent = UI.num(e ? e.qcount || 0 : 0) + " سؤال";
+    examQs = await DB.admin.examQuestions(id);
+    markHint();
+    loadAttempts(id).catch(() => {});
+    const box = document.getElementById("exam-questions");
+    box.innerHTML = examQs.length ? examQs.map((q, i) => `
+      <div class="admin-item" style="align-items:flex-start">
+        <div class="t">
+          <h4 style="font-size:.92rem">${UI.num(i + 1)}. ${esc(q.body)}</h4>
+          <div class="s">${{ mcq: "اختيار من متعدد", tf: "صح/غلط", essay: "مقالي" }[q.kind] || q.kind} · ${UI.num(q.mark)} درجة
+            ${q.kind !== "essay" && q.answer !== null && q.answer !== undefined ? " · الصح: " + esc(String((q.options || [])[Number(q.answer)] ?? q.answer)) : ""}
+            ${(q.options || []).length ? "<br>" + q.options.map((o, k) => esc(o)).join(" · ") : ""}</div>
+        </div>
+        <div class="row-actions">
+          <button class="mini-btn" data-q-up="${q.id}" ${i === 0 ? "disabled" : ""}>▲</button>
+          <button class="mini-btn" data-q-down="${q.id}" ${i === examQs.length - 1 ? "disabled" : ""}>▼</button>
+          <button class="mini-btn" data-q-edit="${q.id}">تعديل</button>
+          <button class="mini-btn danger" data-q-del="${q.id}">مسح</button>
+        </div>
+      </div>`).join("") : `<div class="empty">مفيش أسئلة لسه — ضيف أول سؤال من تحت.</div>`;
+
+    box.querySelectorAll("[data-q-edit]").forEach(b => b.onclick = () => fillQuestion(examQs.find(q => q.id === b.dataset.qEdit)));
+    box.querySelectorAll("[data-q-del]").forEach(b => b.onclick = async () => {
+      if (!confirm("مسح السؤال؟")) return;
+      try { await DB.admin.deleteQuestion(b.dataset.qDel); toast("اتمسح", "ok"); await loadExams(); await openQuestions(currentExam); }
+      catch (err) { toast(err.message || "حصلت مشكلة", "err"); }
+    });
+    const move = async (id, dir) => {
+      const i = examQs.findIndex(q => q.id === id);
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= examQs.length) return;
+      const a = examQs[i], b = examQs[j];
+      const sa = a.sort || (i + 1) * 10, sb = b.sort || (j + 1) * 10;
+      try {
+        await DB.admin.saveQuestion(Object.assign({}, a, { sort: sb }));
+        await DB.admin.saveQuestion(Object.assign({}, b, { sort: sa }));
+        await loadExams(); await openQuestions(currentExam);
+      } catch (err) { toast(err.message || "حصلت مشكلة", "err"); }
+    };
+    box.querySelectorAll("[data-q-up]").forEach(b => b.onclick = () => move(b.dataset.qUp, -1));
+    box.querySelectorAll("[data-q-down]").forEach(b => b.onclick = () => move(b.dataset.qDown, 1));
+  }
+
+  function paintQOpts(kind, opts, answer) {
+    const rows = document.getElementById("q-opt-rows");
+    document.getElementById("q-tf-wrap").style.display = kind === "tf" ? "" : "none";
+    document.getElementById("q-essay-wrap").style.display = kind === "essay" ? "" : "none";
+    document.getElementById("q-opts").style.display = kind === "mcq" ? "" : "none";
+    const list = kind === "mcq" ? (opts && opts.length ? opts : ["", "", "", ""]) : [];
+    rows.innerHTML = list.map((o, i) => `
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px">
+        <input type="radio" name="qanswer" value="${i}" ${Number(answer) === i ? "checked" : ""} style="flex:0 0 auto">
+        <input class="input q-opt" data-i="${i}" value="${esc(o)}" placeholder="اختيار ${UI.num(i + 1)}">
+      </div>`).join("");
+    if (kind === "tf") {
+      const tf = document.querySelectorAll('#q-tf-wrap input[name="tf"]');
+      tf.forEach(r => r.checked = Number(answer) === Number(r.value));
+    }
+  }
+
+  function fillQuestion(q) {
+    if (!q) return;
+    const f = document.getElementById("exam-qform");
+    f.qid.value = q.id; f.kind.value = q.kind; f.body.value = q.body; f.mark.value = toAr(q.mark);
+    paintQOpts(q.kind, q.options || [], q.answer);
+    document.getElementById("q-save").textContent = "حفظ التعديل";
+  }
+
+  function resetQuestionForm() {
+    const f = document.getElementById("exam-qform");
+    f.reset(); f.qid.value = ""; f.mark.value = "١";
+    fillExamGrades("");
+  examForm().stage.onchange = () => fillExamGrades("");
+
+  paintQOpts("mcq", ["", "", "", ""], 0);
+    document.getElementById("q-save").textContent = "ضيف السؤال";
+  }
+
+  document.getElementById("q-kind").onchange = () => paintQOpts(document.getElementById("q-kind").value, ["", "", "", ""], 0);
+
+  document.getElementById("exam-qform").onsubmit = async ev => {
+    ev.preventDefault();
+    if (!currentExam) return toast("اختار امتحان الأول", "err");
+    const f = ev.target;
+    const kind = f.kind.value;
+    const body = f.body.value.trim();
+    if (!body) return toast("اكتب نص السؤال", "err");
+    let options = [], answer = null;
+    if (kind === "mcq") {
+      options = Array.from(document.querySelectorAll(".q-opt")).map(i => i.value.trim()).filter(Boolean);
+      if (options.length < 2) return toast("لازم اختيارين على الأقل", "err");
+      const r = document.querySelector('#q-opt-rows input[name="qanswer"]:checked');
+      if (!r) return toast("حدد الاختيار الصح", "err");
+      answer = Number(r.value);
+      if (answer >= options.length) return toast("الاختيار الصح مش من ضمن الاختيارات", "err");
+    } else if (kind === "tf") {
+      options = ["صح", "غلط"];
+      const r = document.querySelector('#q-tf-wrap input[name="tf"]:checked');
+      answer = r ? Number(r.value) : 0;
+    }
+    const sort = examQs.length ? Math.max.apply(null, examQs.map(q => Number(q.sort) || 0)) + 10 : 10;
+    try {
+      await DB.admin.saveQuestion({
+        id: f.qid.value || undefined, exam_id: currentExam, kind, body,
+        options, answer, mark: numOf(f.mark.value) || 1,
+        sort: f.qid.value ? (examQs.find(q => q.id === f.qid.value)?.sort || sort) : sort
+      });
+      resetQuestionForm();
+      await loadExams(); await openQuestions(currentExam);
+      const ex = examsCache.find(x => x.id === currentExam);
+      if (ex && Number(ex.pass_mark) > Number(ex.total_mark)) {
+        toast("اتحفظ · خلي بالك: درجة النجاح بقت أكبر من الدرجة الكلية", "err");
+      } else { toast("اتحفظ", "ok"); }
+    } catch (err) { toast(err.message || "حصلت مشكلة", "err"); }
+  };
+
+  document.getElementById("exam-form").onsubmit = async ev => {
+    ev.preventDefault();
+    const f = ev.target;
+    if (!f.title.value.trim()) return toast("اكتب اسم الامتحان", "err");
+    try {
+      const saved = await DB.admin.saveExam({
+        id: f.id.value || undefined, title: f.title.value.trim(), description: f.description.value.trim(),
+        stage: f.stage.value, grade: f.grade.value || null, duration_minutes: numOf(f.duration_minutes.value) || 30,
+        pass_mark: numOf(f.pass_mark.value),
+        price: numOf(f.price.value),
+        cover_url: (f.cover_url.value || "").trim(),
+        sell_alone: Array.from(f.querySelectorAll('input[name="scope"]:checked')).some(c => c.value === "single"),
+        scope_flags: Array.from(f.querySelectorAll('input[name="scope"]:checked')).map(c => c.value),
+        status: f.id.value ? (examsCache.find(x => x.id === f.id.value)?.status || "draft") : "draft"
+      });
+      toast("اتحفظ ✅", "ok");
+      await loadExams();
+      if (saved && saved.id) { f.id.value = saved.id; openQuestions(saved.id); }
+    } catch (err) { toast(err.message || "حصلت مشكلة", "err"); }
+  };
+
+  document.getElementById("exam-new").onclick = () => {
+    examForm().reset(); examForm().id.value = "";
+    examForm().querySelectorAll('input[name="scope"]').forEach(c => { c.checked = false; });
+    document.getElementById("exam-form-title").textContent = "امتحان جديد";
+    fillExamGrades("");
+    document.querySelector('#exam-form [name="cover_url"]').value = "";
+    document.getElementById("exam-qbox").classList.add("hide");
+    document.getElementById("exam-attempts-wrap").classList.add("hide");
+    currentExam = null; examQs = []; openAttempt = null; markHint();
+  };
+  document.getElementById("exam-reset").onclick = () => document.getElementById("exam-new").click();
+
+  paintQOpts("mcq", ["", "", "", ""], 0);
+
   if (wantTab) document.querySelector(`[data-panel="${wantTab}"]`).click();
 })();
 </script>
