@@ -1059,7 +1059,7 @@
           .select("id,code,scope,note,status,student_id,max_devices,created_at,used_at,approved_at,revoked_at,profiles(full_name,phone,email),code_devices(device_id,label,first_seen,last_seen)")
           .order("created_at", { ascending: false });
         if (error) throw error;
-        return (data || []).map(k => Object.assign({}, k, { device_count: (k.code_devices || []).length }));
+        return (data || []).map(k => Object.assign({}, k, { devices: k.code_devices || [], device_count: (k.code_devices || []).length }));
       },
 
       async genStudentCodes(scope, count, note, maxDevices) {
@@ -1660,7 +1660,12 @@
     }
     const { data, error } = await sb.from("exams").select("*").order("sort", { ascending: true });
     if (error) throw error;
-    return data || [];
+    /* qcount لازم يتحسب هنا زي وضع الديمو — من غيره زرار النشر بيقفل على طول */
+    const { data: qrows, error: qerr } = await sb.from("exam_questions").select("exam_id").range(0, 9999);
+    if (qerr) throw qerr;
+    const counts = {};
+    (qrows || []).forEach(q => { counts[q.exam_id] = (counts[q.exam_id] || 0) + 1; });
+    return (data || []).map(e => Object.assign({}, e, { qcount: counts[e.id] || 0 }));
   };
 
   DB.admin.saveExam = async function (e) {
@@ -1793,7 +1798,7 @@
       .select("*, profiles(id,full_name,phone,email), exams(id,title,stage,price)")
       .order("started_at", { ascending: false });
     if (error) throw error;
-    return data || [];
+    return (data || []).map(a => Object.assign({}, a, { student: a.profiles, exam: a.exams }));
   };
 
   DB.admin.setExamEntitlement = async function (studentId, examId, status) {
@@ -2520,7 +2525,7 @@
       .select("*, profiles(id,full_name,phone,email), bundles(id,title,price,grade,term)")
       .order("started_at", { ascending: false });
     if (error) throw error;
-    return data || [];
+    return (data || []).map(a => Object.assign({}, a, { student: a.profiles, bundle: a.bundles }));
   };
 
   DB.admin.setExamAccess = async function (id, status) {
@@ -2698,6 +2703,14 @@
       }
       const { error } = await sb.from("support_messages").insert({ thread_id: threadId, from_admin: !!fromAdmin, body: text });
       if (error) throw error;
+      /* الديمو بيعدّل عدّاد الرسائل ووقت آخر رسالة بنفسه — لازم نفس الحاجة لايف،
+         وإلا الشات مش بيطلع فوق في الوارد والعداد ما بيزيدش */
+      const { data: th } = await sb.from("support_threads").select("admin_unread,student_unread").eq("id", threadId).maybeSingle();
+      const patch = { last_at: new Date().toISOString() };
+      if (fromAdmin) patch.student_unread = (Number(th && th.student_unread) || 0) + 1;
+      else patch.admin_unread = (Number(th && th.admin_unread) || 0) + 1;
+      const { error: tErr } = await sb.from("support_threads").update(patch).eq("id", threadId);
+      if (tErr) console.warn("support thread counter:", tErr.message);
       return true;
     },
 
