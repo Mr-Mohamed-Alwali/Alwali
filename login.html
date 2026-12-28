@@ -47,9 +47,10 @@
         <label for="full_name">الاسم بالكامل</label>
         <input class="input" id="full_name" name="full_name" autocomplete="name" placeholder="مثال: أحمد محمد علي">
       </div>
-      <div class="field">
-        <label for="email">الإيميل</label>
-        <input class="input" id="email" name="email" type="email" dir="ltr" autocomplete="email" placeholder="you@example.com" required>
+      <div class="field" data-only="login">
+        <label for="identifier">الموبايل أو الإيميل</label>
+        <input class="input" id="identifier" name="identifier" type="text" dir="ltr" autocomplete="username" placeholder="01xxxxxxxxx أو you@example.com">
+        <span class="hint">اكتب رقم موبايلك اللي سجلت بيه، أو إيميلك لو كنت كتبته.</span>
       </div>
       <div class="field">
         <label for="password">الباسورد</label>
@@ -57,11 +58,17 @@
         <span class="hint" data-only="register">٦ حروف على الأقل.</span>
       </div>
       <div class="field" data-only="register">
-        <label for="phone">رقم الموبايل (واتساب)</label>
+        <label for="phone">رقم الموبايل</label>
         <input class="input" id="phone" name="phone" type="tel" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx">
-        <span class="hint">هنستخدمه في التفعيل والتواصل بس.</span>
+        <span class="hint">ده اللي هتدخل بيه، وهو اللي هنكلمك عليه في التفعيل.</span>
       </div>
       
+      <div class="field" data-only="register">
+        <label for="email_opt">الإيميل <span class="hint">(اختياري)</span></label>
+        <input class="input" id="email_opt" name="email_opt" type="email" dir="ltr" autocomplete="email" placeholder="you@example.com">
+        <span class="hint">لو كتبته هيبقى تقدر تدخل بيه كمان. مش مطلوب.</span>
+      </div>
+
       <div class="field" data-only="register">
         <label style="display:flex; gap:9px; align-items:flex-start; cursor:pointer; font-weight:400">
           <input type="checkbox" id="team_request" style="margin-top:5px">
@@ -143,9 +150,10 @@
   form.onsubmit = async e => {
     e.preventDefault();
     msg.className = "form-msg";
-    const email = document.getElementById("email").value.trim();
+    const identifier = ((document.getElementById("identifier") || {}).value || "").trim();
     const password = document.getElementById("password").value;
-    if (!email || !password) return show("اكتب الإيميل والباسورد.", "error");
+    if (mode === "login" && !identifier) return show("اكتب رقم موبايلك أو إيميلك.", "error");
+    if (!password) return show("اكتب الباسورد.", "error");
     if (mode === "register" && password.length < 6) return show("الباسورد لازم ٦ حروف على الأقل.", "error");
     btn.disabled = true;
     btn.textContent = "لحظة…";
@@ -153,14 +161,16 @@
       if (mode === "register") {
         const full_name = document.getElementById("full_name").value.trim();
         const phone = document.getElementById("phone").value.trim();
+        const email = ((document.getElementById("email_opt") || {}).value || "").trim();
         if (!full_name) throw new Error("اكتب اسمك بالكامل.");
+        if (String(phone).replace(/\D/g, "").length < 10) throw new Error("اكتب رقم موبايل صح.");
         const stage = document.getElementById("stage").value || "prep";
         const parent_phone = (document.getElementById("parent_phone") || {}).value || "";
         const team_request = !!(document.getElementById("team_request") || {}).checked;
         await DB.signUp({ email, password, full_name, phone, parent_phone: parent_phone.trim(), stage, team_request });
         show("تمام! حسابك اتعمل.", "ok");
       } else {
-        await DB.signIn(email, password);
+        await DB.signIn(identifier, password);
         show("أهلاً بيك 👋", "ok");
       }
       setTimeout(() => location.href = next, 600);
@@ -176,7 +186,7 @@
     document.getElementById("demo-box").classList.remove("hide");
     document.querySelectorAll("[data-demo]").forEach(b => b.onclick = async () => {
       const isAdmin = b.dataset.demo === "admin";
-      document.getElementById("email").value = isAdmin ? "admin@demo.com" : "sara@demo.com";
+      document.getElementById("identifier").value = isAdmin ? "admin@demo.com" : "sara@demo.com";
       document.getElementById("password").value = "123456";
       setMode("login");
       try { await DB.signIn(isAdmin ? "admin@demo.com" : "sara@demo.com", "123456"); location.href = isAdmin ? "admin.html" : next; }
