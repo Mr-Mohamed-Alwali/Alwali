@@ -233,7 +233,7 @@
          <a class="btn btn-outline-brand btn-sm" href="login.html">تسجيل الدخول</a>`;
 
     host.innerHTML = `
-      ${DB.live ? "" : `<div class="demo-bar">وضع المعاينة: بيانات وهمية على متصفحك — مش مربوطة بـ Supabase لسه. <a href="guide.html">خطوات التشغيل</a></div>`}
+      ${DB.live ? "" : `<div class="demo-bar">وضع المعاينة: بيانات وهمية على متصفحك — مش مربوطة بـ Supabase لسه.</div>`}
       <header class="site-header">
         <div class="wrap nav">
           <a class="brand" href="index.html">
@@ -312,9 +312,8 @@
               </div>
               <p class="muted" style="font-size:.88rem; max-width:34ch" data-edit="footer.about">منصة شرح للدراسات الاجتماعية والتاريخ لطلاب الابتدائي والإعدادي والثانوي — فيديوهات، ملازم، وامتحانات على كل درس.</p>
               <div class="socials">
-                <a href="#" title="يوتيوب">${icon("youtube")}</a>
-                <a href="#" title="فيسبوك">${icon("facebook")}</a>
-                <a href="#" title="انستجرام">${icon("instagram")}</a>
+                <a href="https://www.facebook.com/mr.mohamed.sobhy.535987" target="_blank" rel="noopener" title="فيسبوك">${icon("facebook")}</a>
+                <a href="https://www.instagram.com/mohamed.gomaa.99" target="_blank" rel="noopener" title="انستجرام">${icon("instagram")}</a>
               </div>
             </div>
             <div>
@@ -330,7 +329,6 @@
               <a href="index.html#faq">الأسئلة الشائعة</a>
               <a href="courses.html">الكورسات</a>
               <a href="login.html">تسجيل الدخول</a>
-              <a href="guide.html">دليل التشغيل</a>
             </div>
           </div>
           <div class="copyright">

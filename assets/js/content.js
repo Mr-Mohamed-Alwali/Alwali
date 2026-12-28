@@ -29,62 +29,35 @@
       items: [
         { k: "image.logo", label: "الشعار (اللوجو)", def: "" },
         { k: "image.teacher", label: "صورة المدرس (مكان الشعار في أول شاشة)", def: "" },
-        { k: "image.teacher_card", label: "صورة كارت المستر (صفحة الكورس والباقة)", def: "",
-          note: "مستقلة عن صورة أول شاشة. سيبها فاضية وهياخد صورة المدرس اللي فوق." },
         { k: "image.teacher_hide_caption", label: "إخفاء الاسم والتاجلاين فوق صورة الغلاف", type: "toggle", def: "0",
           note: "شغّلها لو الصورة نفسها فيها اللوجو والاسم (بوستر جاهز)." },
         { k: "image.hero", label: "خلفية أول شاشة (اختياري)", def: "" }
       ]
     },
     {
-      id: "loginform", title: "صفحة تسجيل الدخول",
-      note: "اختار الخانات اللي تظهر للطالب وهو بيسجل. الاسم والموبايل والباسورد أساسيين ومش بيتشالوا.",
-      items: [
-        { k: "login.show_email", label: "خانة الإيميل — تظهر؟", type: "toggle", def: "1" },
-        { k: "login.req_email", label: "الإيميل إجباري؟", type: "toggle", def: "0",
-          note: "بيشتغل بس لو الخانة ظاهرة فوق." },
-        { k: "login.show_parent_phone", label: "خانة رقم ولي الأمر — تظهر؟", type: "toggle", def: "1",
-          note: "لو شيلتها، الطلبة الجدد مش هيبقى ليهم رقم ولي أمر، وصفحة المتابعة مش هتلاقيهم." },
-        { k: "login.req_parent_phone", label: "رقم ولي الأمر إجباري؟", type: "toggle", def: "0",
-          note: "بيشتغل بس لو الخانة ظاهرة فوق." },
-        { k: "login.show_stage", label: "خانة المرحلة الدراسية", type: "toggle", def: "1",
-          note: "لو شيلتها، كل حساب جديد بيتسجل إعدادي، وتغيّرها من تبويب الطلاب." },
-        { k: "login.show_team", label: "خانة «أنا من فريق المنصة»", type: "toggle", def: "1" }
-      ]
-    },
-    {
       id: "avatar", title: "أفاتار المستر (بيطلّ ويقول جملة)",
-      note: "لكل لحظة صورتها وجملتها. لو لحظة معندهاش صورة، بياخد الصورة الافتراضية؛ ولو مفيش صورة افتراضية كمان، اللحظة دي مش هتظهر. كل جملة بتظهر مرة واحدة في الجلسة — ما عدا صفحة تسجيل الدخول، أفاتار «أهلا بك» بيظهر فيها كل مرة. ومدة ظهور كل واحد بتتحدد من القايمة اللي جنبه، وبيختفي قبلها لو الطالب دوس عليه.",
+      note: "لكل لحظة صورتها وجملتها. لو لحظة معندهاش صورة، بياخد الصورة الافتراضية؛ ولو مفيش صورة افتراضية كمان، اللحظة دي مش هتظهر. كل جملة بتظهر مرة واحدة في الجلسة، وبتختفي لوحدها بعد ٦ ثواني أو أول ما الطالب يدوس عليها.",
       items: [
         { k: "avatar.enabled", label: "تشغيل الأفاتار", type: "toggle", def: "1",
           note: "اقفلها لو مش عايزه يظهر خالص." },
         { k: "image.avatar", label: "الصورة الافتراضية (لأي لحظة مفيهاش صورة خاصة)", def: "assets/img/avatar/avatar-default.png" },
         { k: "image.avatar.welcome", label: "١) أول ما يفتح المنصة — الصورة", def: "assets/img/avatar/avatar-welcome.png" },
-        { k: "avatar.ms.welcome", label: "مدة ظهوره — أول ما يفتح المنصة", type: "select", options: [{v:"6000",t:"٦ ثواني"},{v:"30000",t:"٣٠ ثانية"},{v:"60000",t:"دقيقة"},{v:"120000",t:"دقيقتين"},{v:"180000",t:"٣ دقايق"},{v:"300000",t:"٥ دقايق"}], def: "6000" },
         { k: "avatar.line.welcome", label: "١) أول ما يفتح المنصة — الجملة", def: "أهلا بك يا بطل" },
         { k: "image.avatar.subscribe", label: "٢) لما يروح يشترك في كورس — الصورة", def: "assets/img/avatar/avatar-subscribe.png" },
-        { k: "avatar.ms.subscribe", label: "مدة ظهوره — لما يروح يشترك", type: "select", options: [{v:"6000",t:"٦ ثواني"},{v:"30000",t:"٣٠ ثانية"},{v:"60000",t:"دقيقة"},{v:"120000",t:"دقيقتين"},{v:"180000",t:"٣ دقايق"},{v:"300000",t:"٥ دقايق"}], def: "6000" },
         { k: "avatar.line.subscribe", label: "٢) لما يروح يشترك في كورس — الجملة", def: "تمام، انت كده في الخطوة الصح" },
         { k: "image.avatar.joined", label: "٣) بعد ما الاشتراك يتأكد — الصورة", def: "assets/img/avatar/avatar-joined.png" },
-        { k: "avatar.ms.joined", label: "مدة ظهوره — بعد ما الاشتراك يتأكد", type: "select", options: [{v:"6000",t:"٦ ثواني"},{v:"30000",t:"٣٠ ثانية"},{v:"60000",t:"دقيقة"},{v:"120000",t:"دقيقتين"},{v:"180000",t:"٣ دقايق"},{v:"300000",t:"٥ دقايق"}], def: "6000" },
         { k: "avatar.line.joined", label: "٣) بعد ما الاشتراك يتأكد — الجملة", def: "أهلا بيك في عيلتنا" },
         { k: "image.avatar.lesson_open", label: "٤) أول ما يفتح درس — الصورة", def: "assets/img/avatar/avatar-lesson.png" },
-        { k: "avatar.ms.lesson_open", label: "مدة ظهوره — أول ما يفتح درس", type: "select", options: [{v:"6000",t:"٦ ثواني"},{v:"30000",t:"٣٠ ثانية"},{v:"60000",t:"دقيقة"},{v:"120000",t:"دقيقتين"},{v:"180000",t:"٣ دقايق"},{v:"300000",t:"٥ دقايق"}], def: "6000" },
         { k: "avatar.line.lesson_open", label: "٤) أول ما يفتح درس — الجملة", def: "اسمع بتركيز عشان في امتحان" },
         { k: "image.avatar.wrong", label: "٥) لما يجاوب غلط — الصورة", def: "assets/img/avatar/avatar-wrong.png" },
-        { k: "avatar.ms.wrong", label: "مدة ظهوره — لما يجاوب غلط", type: "select", options: [{v:"6000",t:"٦ ثواني"},{v:"30000",t:"٣٠ ثانية"},{v:"60000",t:"دقيقة"},{v:"120000",t:"دقيقتين"},{v:"180000",t:"٣ دقايق"},{v:"300000",t:"٥ دقايق"}], def: "6000" },
         { k: "avatar.line.wrong", label: "٥) لما يجاوب غلط — الجملة", def: "ركز" },
         { k: "image.avatar.right", label: "٦) لما يجاوب صح — الصورة", def: "assets/img/avatar/avatar-right.png" },
-        { k: "avatar.ms.right", label: "مدة ظهوره — لما يجاوب صح", type: "select", options: [{v:"6000",t:"٦ ثواني"},{v:"30000",t:"٣٠ ثانية"},{v:"60000",t:"دقيقة"},{v:"120000",t:"دقيقتين"},{v:"180000",t:"٣ دقايق"},{v:"300000",t:"٥ دقايق"}], def: "6000" },
         { k: "avatar.line.right", label: "٦) لما يجاوب صح — الجملة", def: "برافو، كده تمام" },
         { k: "image.avatar.lesson_done", label: "٧) لما يخلّص درس — الصورة", def: "assets/img/avatar/avatar-lesson_done.png" },
-        { k: "avatar.ms.lesson_done", label: "مدة ظهوره — لما يخلّص درس", type: "select", options: [{v:"6000",t:"٦ ثواني"},{v:"30000",t:"٣٠ ثانية"},{v:"60000",t:"دقيقة"},{v:"120000",t:"دقيقتين"},{v:"180000",t:"٣ دقايق"},{v:"300000",t:"٥ دقايق"}], def: "6000" },
         { k: "avatar.line.lesson_done", label: "٧) لما يخلّص درس — الجملة", def: "خلاص كده، الدرس ده تمام" },
         { k: "image.avatar.pass", label: "٨) لما ينجح في الامتحان — الصورة", def: "assets/img/avatar/avatar-pass.png" },
-        { k: "avatar.ms.pass", label: "مدة ظهوره — لما ينجح", type: "select", options: [{v:"6000",t:"٦ ثواني"},{v:"30000",t:"٣٠ ثانية"},{v:"60000",t:"دقيقة"},{v:"120000",t:"دقيقتين"},{v:"180000",t:"٣ دقايق"},{v:"300000",t:"٥ دقايق"}], def: "6000" },
         { k: "avatar.line.exam_pass", label: "٨) لما ينجح في الامتحان — الجملة", def: "مبروك يا بطل" },
         { k: "image.avatar.fail", label: "٩) لما مينجحش في الامتحان — الصورة", def: "assets/img/avatar/avatar-fail.png" },
-        { k: "avatar.ms.fail", label: "مدة ظهوره — لما مينجحش", type: "select", options: [{v:"6000",t:"٦ ثواني"},{v:"30000",t:"٣٠ ثانية"},{v:"60000",t:"دقيقة"},{v:"120000",t:"دقيقتين"},{v:"180000",t:"٣ دقايق"},{v:"300000",t:"٥ دقايق"}], def: "6000" },
         { k: "avatar.line.exam_fail", label: "٩) لما مينجحش في الامتحان — الجملة", def: "متزعلش، راجع تاني" },
       ]
     },
@@ -132,7 +105,14 @@
         { k: "home.stage.primary.desc", label: "وصف الابتدائي", def: "من الرابع للسادس الابتدائي — تأسيس قوي في الدراسات." },
         { k: "home.stage.prep.desc", label: "وصف الإعدادي", def: "الأول للتالت الإعدادي — جغرافيا وتاريخ بشرح مرتب." },
         { k: "home.stage.secondary.desc", label: "وصف الثانوي", def: "تاريخ وجغرافيا الثانوي — تحليل وفهم مش حفظ." },
-        { k: "home.stages.cta", label: "لينك الدخول", def: "الدخول لجميع الكورسات" }
+        { k: "home.stages.cta", label: "لينك الدخول", def: "الدخول لجميع الكورسات" },
+        { k: "home.stages.figure", label: "صورة المدرس ورا كروت المراحل (كمبيوتر وتابلت بس)", type: "image",
+          def: "assets/img/teacher-stand.webp",
+          note: "سيبها فاضية لو مش عايز الصورة تظهر خالص — الكروت هتفضل زي ما هي." },
+        { k: "home.stages.figure_h", label: "حجم صورة المدرس (ارتفاع بالبكسل)", type: "range", min: 300, max: 1600, step: 10,
+          def: "1080", note: "أكبر رقم = صورة أكبر. ١٠٨٠ هو المقاس اللي متظبط عليه الشكل." },
+        { k: "home.stages.figure_lift", label: "الصورة بتنزل تحت الكروت بكام بكسل", type: "range", min: 0, max: 1600, step: 10,
+          def: "720", note: "كل ما تزوّد، الكروت تطلع لفوق أكتر على الصورة. ٧٢٠ معناها إن راسه وكتافه وإيديه فوق الكروت." }
       ]
     },
     {
