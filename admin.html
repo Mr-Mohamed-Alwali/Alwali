@@ -729,22 +729,6 @@
 
   async function loadStudents() {
     students = await DB.admin.students();
-    /* عدّاد طلبات الفريق — من نفس الليستة اللي اتجابت، من غير أي استعلام زيادة */
-    try {
-      const pending = (students || []).filter(s => s.team_request && s.role === "student").length;
-      const teamTab = document.querySelector('.admin-tabs [data-panel="team"]');
-      if (teamTab) {
-        const old = teamTab.querySelector(".tab-badge");
-        if (old) old.remove();
-        if (pending) {
-          const b = document.createElement("span");
-          b.className = "tab-badge";
-          b.textContent = UI.num(pending);
-          b.style.cssText = "margin-inline-start:6px; background:var(--warn); color:#101418; border-radius:999px; padding:0 7px; font-size:.72rem; font-weight:700";
-          teamTab.appendChild(b);
-        }
-      }
-    } catch (e) {}
     const q = (document.getElementById("student-search").value || "").trim().toLowerCase();
     const list = students.filter(s => !q || [s.full_name, s.email, s.phone].join(" ").toLowerCase().includes(q));
     document.getElementById("pay-student").innerHTML = students
@@ -1125,7 +1109,7 @@
   function fieldHtml(it) {
     const base = savedContent[it.k] !== undefined ? savedContent[it.k] : (SC.defaults[it.k] || "");
     const val = draft[it.k] !== undefined ? draft[it.k] : base;
-    const isImg = it.k.indexOf("image.") === 0;
+    const isImg = it.type === "image" || it.k.indexOf("image.") === 0;
     const changed = draft[it.k] !== undefined || savedContent[it.k] !== undefined;
 
     if (it.type === "toggle") {
@@ -1159,15 +1143,22 @@
         </div>`;
     }
 
-    if (it.type === "select") {
-      const opts = (it.options || []).map(o => `<option value="${esc(o.v)}"${String(val) === String(o.v) ? " selected" : ""}>${esc(o.t)}</option>`).join("");
+    if (it.type === "range") {
+      const min = it.min != null ? it.min : 0;
+      const max = it.max != null ? it.max : 100;
+      const step = it.step || 1;
+      const num = Math.max(min, Math.min(max, Number(val) || min));
       return `
-      <div class="content-field" data-k="${it.k}">
-        <label>${esc(it.label)}${changed ? ` <span class="badge badge-pending" style="font-size:.66rem">معدّل</span>` : ""}</label>
-        <select class="select" data-field="${it.k}">${opts}</select>
-        ${it.note ? `<p class="muted" style="font-size:.76rem; margin:6px 0 0">${esc(it.note)}</p>` : ""}
-        ${changed ? `<button type="button" class="mini-btn danger" data-reset="${it.k}" style="margin-top:6px">رجّع الافتراضي</button>` : ""}
-      </div>`;
+        <div class="content-field" data-k="${it.k}">
+          <label>${esc(it.label)}${changed ? ` <span class="badge badge-pending" style="font-size:.66rem">معدّل</span>` : ""}</label>
+          <div style="display:flex; gap:12px; align-items:center">
+            <input type="range" data-range="${it.k}" min="${min}" max="${max}" step="${step}" value="${num}"
+              style="flex:1; accent-color:var(--brand); cursor:pointer">
+            <b data-range-val="${it.k}" style="min-width:58px; text-align:left; font-variant-numeric:tabular-nums; font-size:.9rem">${UI.num(num)}</b>
+          </div>
+          ${it.note ? `<p class="muted" style="font-size:.76rem; margin:6px 0 0">${esc(it.note)}</p>` : ""}
+          ${changed ? `<button type="button" class="mini-btn danger" data-reset="${it.k}" style="margin-top:8px">رجّع الافتراضي</button>` : ""}
+        </div>`;
     }
 
     const tag = it.type === "area" ? "textarea" : "input";
@@ -1211,7 +1202,6 @@
         else draft[k] = el.value;
         setStatus();
       };
-      el.onchange = el.oninput;   /* القوايم المنسدلة بتطلق change مش input في بعض المتصفحات */
     });
 
     box.querySelectorAll("[data-toggle]").forEach(el => {
@@ -1221,6 +1211,18 @@
         const val = el.checked ? "1" : "0";
         if (val === String(base).trim()) delete draft[k];
         else draft[k] = val;
+        setStatus();
+      };
+    });
+
+    box.querySelectorAll("[data-range]").forEach(el => {
+      el.oninput = () => {
+        const k = el.dataset.range;
+        const base = savedContent[k] !== undefined ? savedContent[k] : (SC.defaults[k] || "");
+        if (String(el.value) === String(base).trim()) delete draft[k];
+        else draft[k] = el.value;
+        const out = box.querySelector(`[data-range-val="${k}"]`);
+        if (out) out.textContent = UI.num(el.value);
         setStatus();
       };
     });
@@ -1594,11 +1596,11 @@
       const chips = SCOPES.map(s => `<button class="scope-chip${(hasAll || sc.indexOf(s.k) > -1) ? " is-on" : ""}" data-team-scope="${s.k}" data-uid="${u.id}">${s.n}</button>`).join("");
       return `<div class="user-row">
         <div class="user-main">
-          <b>${esc(u.full_name || "بدون اسم")}${u.is_owner ? ' <span title="حساب الأساس" style="display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:50%; background:#1d9bf0; color:#fff; font-size:11px; font-weight:800; vertical-align:middle; margin-inline-start:5px">✓</span>' : ""}${u.id === myId ? ' <span class="muted" style="font-weight:400; font-size:.78rem">(انت)</span>' : ""}</b>
+          <b>${esc(u.full_name || "بدون اسم")}${u.id === myId ? ' <span class="muted" style="font-weight:400; font-size:.78rem">(انت)</span>' : ""}</b>
           <span class="muted" style="font-size:.8rem; text-align:right" dir="ltr">${esc(u.email || "")}${u.phone ? " · " + esc(u.phone) : ""}</span>
           <span class="muted" style="font-size:.76rem">${esc(teamMeta(u, lastSeen))}</span>
         </div>
-        <div class="scope-chips">${chips}${u.is_owner ? "" : `<button class="mini-btn danger" style="margin-inline-start:auto" data-team-remove="${u.id}">شيل الصلاحية</button>`}</div>
+        <div class="scope-chips">${chips}<button class="mini-btn danger" style="margin-inline-start:auto" data-team-remove="${u.id}">شيل الصلاحية</button></div>
       </div>`;
     }).join("");
 
@@ -1606,17 +1608,13 @@
       const u = rows.find(x => x.id === btn.dataset.uid);
       if (!u) return;
       const k = btn.dataset.teamScope;
-      const had = (u.admin_scopes || []).slice();
-      let sc = had.slice();
-      if (k === "full") {
-        /* «أدمن كامل» بتتولّع وتتقفل — مش بتفضّي كل حاجة */
-        sc = had.indexOf("full") > -1 ? [] : ["full"];
-      } else {
-        /* لو كان «أدمن كامل» وبيشيل تخصص واحد، بنفكّها لقايمة صريحة ناقصة التخصص ده */
-        if (sc.indexOf("full") > -1) sc = SCOPES.filter(x => x.k !== "full").map(x => x.k);
-        sc = sc.indexOf(k) > -1 ? sc.filter(x => x !== k) : sc.concat([k]);
-      }
-      if (!sc.length && had.length && !confirm(`ده هيشيل صلاحية ${u.full_name || u.email} خالص ويرجّعه طالب. تكمل؟`)) return;
+      let sc = (u.admin_scopes || []).slice();
+      /* «أدمن كامل» قبل أي تعديل بيتفكّ لقايمة صريحة،
+         عشان مايشيلش كل الصلاحيات لما تدوس على تخصص واحد */
+      if (sc.indexOf("full") > -1) sc = SCOPES.filter(x => x.k !== "full").map(x => x.k);
+      if (k === "full") sc = [];
+      else sc = sc.indexOf(k) > -1 ? sc.filter(x => x !== k) : sc.concat([k]);
+      if (!sc.length && !confirm(`ده هيشيل صلاحية ${u.full_name || u.email} خالص ويرجّعه طالب. تكمل؟`)) return;
       try {
         await DB.admin.setScopes(u.id, sc);
         /* دالة admin_set_scopes في الداتابيز بتشيل أي تخصص مش في قايمتها،

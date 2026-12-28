@@ -140,7 +140,12 @@
           <p data-edit="home.stages.text">اختار مرحلتك وهتلاقي كورسات الترم كاملة، مقسّمة درس ورا درس.</p>
         </div>
       </div>
-      <div class="stage-grid" id="stage-grid"></div>
+      <div class="stages-hero" id="stages-hero">
+        <div class="stages-figure-wrap" id="stages-figure-wrap">
+          <img class="stages-figure" id="stages-figure" alt="" aria-hidden="true" decoding="async">
+        </div>
+        <div class="stage-grid" id="stage-grid"></div>
+      </div>
     </div>
   </section>
 
@@ -349,6 +354,22 @@
   /* آخر صف في الأسئلة الشائعة: بيفتح دعم المنصة */
   const faqSupport = document.getElementById("faq-support");
   if (faqSupport) faqSupport.onclick = () => { if (window.SUPPORT) window.SUPPORT.open(); };
+
+  /* صورة المدرس ورا كروت المراحل — المقاس والتداخل بيتظبطوا من «محتوى الموقع» */
+  (function stageFigure() {
+    const hero = document.getElementById("stages-hero");
+    const fig = document.getElementById("stages-figure");
+    if (!hero || !fig) return;
+    const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+    const src = String(UI.t("home.stages.figure") || "").trim();
+    const h = clamp(Number(UI.t("home.stages.figure_h")) || 1080, 300, 1600);
+    const liftRaw = UI.t("home.stages.figure_lift");
+    const lift = clamp(liftRaw === "" || liftRaw == null ? Math.round(h * 0.667) : Number(liftRaw) || 0, 0, h);
+    hero.style.setProperty("--stages-h", h + "px");
+    hero.style.setProperty("--stages-lift", lift + "px");
+    if (!src) { fig.remove(); return; }
+    fig.src = src;
+  })();
 
   /* الصفوف */
   const stages = [
