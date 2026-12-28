@@ -63,13 +63,13 @@
         <span class="hint">ده اللي هتدخل بيه، وهو اللي هنكلمك عليه في التفعيل.</span>
       </div>
       
-      <div class="field" data-only="register">
+      <div class="field" data-only="register" id="field-email-opt">
         <label for="email_opt">الإيميل <span class="hint">(اختياري)</span></label>
         <input class="input" id="email_opt" name="email_opt" type="email" dir="ltr" autocomplete="email" placeholder="you@example.com">
         <span class="hint">لو كتبته هيبقى تقدر تدخل بيه كمان. مش مطلوب.</span>
       </div>
 
-      <div class="field" data-only="register">
+      <div class="field" data-only="register" id="field-team">
         <label style="display:flex; gap:9px; align-items:flex-start; cursor:pointer; font-weight:400">
           <input type="checkbox" id="team_request" style="margin-top:5px">
           <span>أنا من فريق المنصة
@@ -78,13 +78,13 @@
         </label>
       </div>
 
-      <div class="field" data-only="register">
+      <div class="field" data-only="register" id="field-parent">
         <label for="parent_phone">رقم ولي الأمر</label>
         <input class="input" id="parent_phone" name="parent_phone" type="tel" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx">
         <span class="hint">ولي أمرك يفتح صفحة المتابعة بالرقم ده ويشوف درجاتك وواجبك — من غير ما يعمل حساب.</span>
       </div>
 
-      <div class="field" data-only="register">
+      <div class="field" data-only="register" id="field-stage">
         <label for="stage">المرحلة الدراسية</label>
         <select class="select" id="stage" name="stage">
           <option value="primary">ابتدائي</option>
@@ -135,6 +135,13 @@
     mode = m;
     document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("is-active", b.dataset.tab === m));
     document.querySelectorAll("[data-only=register]").forEach(el => el.classList.toggle("hide", m !== "register"));
+    /* خانات اختيارية بتتشال من لوحة التحكم → محتوى الموقع → صفحة تسجيل الدخول */
+    [["login.show_email", "field-email-opt"], ["login.show_parent_phone", "field-parent"],
+     ["login.show_stage", "field-stage"], ["login.show_team", "field-team"]].forEach(pair => {
+      const el = document.getElementById(pair[1]);
+      const v = String(UI.t(pair[0]) == null ? "" : UI.t(pair[0])).toLowerCase();
+      if (el && (v === "0" || v === "false" || v === "off")) el.classList.add("hide");
+    });
     document.getElementById("auth-title").textContent = m === "register" ? UI.t("login.register_title") : UI.t("login.title");
     document.getElementById("auth-sub").textContent = m === "register" ? UI.t("login.register_sub") : UI.t("login.sub");
     btn.textContent = m === "register" ? UI.t("login.btn_register") : UI.t("login.btn_login");
@@ -167,6 +174,9 @@
         const stage = document.getElementById("stage").value || "prep";
         const parent_phone = (document.getElementById("parent_phone") || {}).value || "";
         const team_request = !!(document.getElementById("team_request") || {}).checked;
+        const reqOn = k => ["1", "true", "on"].indexOf(String(UI.t(k) == null ? "" : UI.t(k)).toLowerCase()) > -1;
+        if (reqOn("login.req_email") && !email) throw new Error("اكتب إيميلك.");
+        if (reqOn("login.req_parent_phone") && !String(parent_phone).trim()) throw new Error("اكتب رقم ولي أمرك.");
         await DB.signUp({ email, password, full_name, phone, parent_phone: parent_phone.trim(), stage, team_request });
         show("تمام! حسابك اتعمل.", "ok");
       } else {
