@@ -468,6 +468,16 @@
 
   function emit() { listeners.forEach(fn => { try { fn(profile); } catch (e) { console.error(e); } }); }
 
+  /* ---------- الموبايل هو الأساسي، والإيميل الشكلي مجرد اسم حساب ---------- */
+  const SYNTH_DOMAIN = "@students.alawli.local";
+  function normPhone(v) {
+    let d = String(v || "").replace(/\D/g, "");
+    if (d.length === 12 && d.indexOf("20") === 0) d = "0" + d.slice(2);
+    return d;
+  }
+  function emailForPhone(v) { return normPhone(v) + SYNTH_DOMAIN; }
+  function isSynthEmail(e) { return String(e || "").toLowerCase().indexOf(SYNTH_DOMAIN) > -1; }
+
   const DB = {
     live: LIVE,
     stages: STAGES,
@@ -726,17 +736,23 @@
     },
 
     async signUp({ email, password, full_name, phone, parent_phone, stage, team_request }) {
+      /* الموبايل إجباري. الإيميل لو اكتب بيتستخدم كحساب، ولو لأ بنصنع واحد من الرقم. */
+      const realEmail = String(email || "").trim().toLowerCase();
+      if (!normPhone(phone)) throw new Error("اكتب رقم موبايلك.");
+      const authEmail = realEmail || emailForPhone(phone);
       if (!LIVE) {
         const d = demoLoad();
-        if (d.profiles.some(p => p.email === email)) throw new Error("الإيميل ده مسجل قبل كده");
-        d.profiles.push({ id: "u-" + Date.now(), email, full_name, phone, parent_phone: parent_phone || null,
+        if (d.profiles.some(p => p.email === authEmail || normPhone(p.phone) === normPhone(phone)))
+          throw new Error("الرقم أو الإيميل ده مسجل قبل كده");
+        d.profiles.push({ id: "u-" + Date.now(), email: authEmail, full_name, phone, parent_phone: parent_phone || null,
                           stage: stage || null, role: "student", created_at: new Date().toISOString(),
                           team_request: !!team_request, team_requested_at: team_request ? new Date().toISOString() : null });
         demoSave(d); localStorage.setItem(SESSION_KEY, email);
         await DB.loadProfile(); return profile;
       }
       const { data, error } = await sb.auth.signUp({
-        email, password, options: { data: { full_name, phone, parent_phone: parent_phone || null, stage: stage || null, team_request: !!team_request } }
+        email: authEmail, password,
+        options: { data: { full_name, phone, parent_phone: parent_phone || null, stage: stage || null, team_request: !!team_request } }
       });
       if (error) throw error;
       if (!data.session) {
@@ -746,10 +762,13 @@
       await DB.loadProfile(); return profile;
     },
 
-    async signIn(email, password) {
+    async signIn(identifier, password) {
+      /* يقبل رقم موبايل أو إيميل — الاتنين بيوصلوا لنفس الحساب */
+      const ident = String(identifier || "").trim();
+      const email = ident.indexOf("@") > -1 ? ident.toLowerCase() : emailForPhone(ident);
       if (!LIVE) {
         const d = demoLoad();
-        const p = d.profiles.find(x => x.email === email);
+        const p = d.profiles.find(x => x.email === email || normPhone(x.phone) === normPhone(ident));
         if (!p || password !== "123456") throw new Error("الإيميل أو الباسورد غلط");
         localStorage.setItem(SESSION_KEY, email);
         await DB.loadProfile(); return profile;
@@ -993,7 +1012,7 @@
           .select("id,full_name,phone,email,role,created_at,subscriptions(id,course_id,status,amount,source,activated_at,note,payment_ref,sender_phone,receipt_path,started_at,expires_at,courses(id,title))")
           .order("created_at", { ascending: false });
         if (error) throw error;
-        return data || [];
+        return (data || []).map(u => Object.assign({}, u, { email: isSynthEmail(u.email) ? "" : u.email }));
       },
 
       async setSub({ student_id, course_id, status, amount, note }) {
@@ -2645,7 +2664,7 @@
     }
     const { data, error } = await sb.rpc("admin_users", { q: q || "" });
     if (error) throw error;
-    return data || [];
+    return (data || []).map(u => Object.assign({}, u, { email: isSynthEmail(u.email) ? "" : u.email }));
   };
 
   /* آخر دخول للأدمنز — الدالة admin_last_seen في sql/team-last-seen.sql.
