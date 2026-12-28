@@ -35,6 +35,8 @@
       <div class="crumbs"><a href="index.html">الرئيسية</a><span>/</span><span>الباقات</span></div>
       <h1>الباقات</h1>
       <p class="muted">باقة الترم فيها كل كورسات الترم، وباقة الشهر فيها كورسات الشهر. جواهم المحتوى بيفتح بالترتيب: كورس ورا كورس. وباقة الحصة درس واحد بيتباع لوحده.</p>
+      <div class="stage-chips" id="stage-chips"></div>
+      <div class="grade-chips hide" id="grade-chips"></div>
     </div>
   </section>
 
@@ -76,20 +78,60 @@
 
   function card(b, kind) { return BundleCard.card(b, kind); }
 
+  /* تصفية على مرحلتين: المرحلة ← الصف */
+  const me = DB.me(), isAdmin = DB.isAdmin();
+  const myStage = me && me.stage ? me.stage : null;
+  const myGrade = me && me.grade ? me.grade : null;
+  const lockedStage = !!(myStage && !isAdmin);
+  let stage = lockedStage ? myStage : (DB.stageKey(UI.param("stage")) || "");
+  let grade = (myGrade && !isAdmin) ? myGrade : (UI.param("grade") || "");
+  const GRADES = (window.SITE_CONFIG && SITE_CONFIG.GRADES) || [];
+  const STAGES = [["primary", "ابتدائي"], ["prep", "إعدادي"], ["secondary", "ثانوي"]];
+  const chips = document.getElementById("stage-chips");
+  const gchips = document.getElementById("grade-chips");
+
+  function paintChips() {
+    if (lockedStage) { chips.innerHTML = ""; gchips.classList.add("hide"); return; }
+    chips.innerHTML = [["", "كل المراحل"]].concat(STAGES).map(([v, t]) =>
+      `<button type="button" class="stage-chip${stage === v ? " is-on" : ""}" data-stage="${v}">${t}</button>`).join("");
+    chips.querySelectorAll("[data-stage]").forEach(b => b.onclick = () => {
+      stage = b.dataset.stage; grade = ""; paintChips(); load();
+    });
+    const gs = stage ? GRADES.filter(g => g.stage === stage) : [];
+    if (!gs.length) { gchips.innerHTML = ""; gchips.classList.add("hide"); return; }
+    gchips.classList.remove("hide");
+    gchips.innerHTML = `<button type="button" class="grade-chip${grade === "" ? " is-on" : ""}" data-grade="">كل صفوف ${esc(DB.stageName(stage))}</button>` +
+      gs.map(g => `<button type="button" class="grade-chip${grade === g.k ? " is-on" : ""}" data-grade="${g.k}">${esc(g.n)}</button>`).join("");
+    gchips.querySelectorAll("[data-grade]").forEach(b => b.onclick = () => {
+      grade = b.dataset.grade; paintChips(); load();
+    });
+  }
+
   /* الكتابة في العناصر الموجودة بس — الصفحة دي مش فيها كل الجريدات */
   const put = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
 
-  try {
-    const [terms, months] = await Promise.all([
-      DB.listBundles({ kind: "term" }), DB.listBundles({ kind: "month" })
-    ]);
-    const empty = t => `<div class="empty" style="grid-column:1/-1">${esc(t)}</div>`;
-    put("term-grid", terms.length ? terms.map(b => card(b)).join("") : empty("مفيش باقات ترم متاحة دلوقتي."));
-    put("month-grid", months.length ? months.map(b => card(b)).join("") : empty("مفيش باقات شهر متاحة دلوقتي."));
-    UI.reveal();
-  } catch (e) {
-    put("term-grid", `<div class="empty">مش قادرين نجيب الباقات: ${esc(e.message || "")}</div>`);
+  async function load() {
+    put("term-grid", `<div class="pv-empty">بيتحمّل…</div>`);
+    put("month-grid", `<div class="pv-empty">بيتحمّل…</div>`);
+    const flt = {};
+    if (stage) flt.stage = stage;
+    if (grade) flt.grade = grade;
+    try {
+      const [terms, months] = await Promise.all([
+        DB.listBundles(Object.assign({ kind: "term" }, flt)),
+        DB.listBundles(Object.assign({ kind: "month" }, flt))
+      ]);
+      const empty = t => `<div class="empty" style="grid-column:1/-1">${esc(t)}</div>`;
+      const where = grade ? UI.gradeName(grade) : stage ? DB.stageName(stage) : "";
+      put("term-grid", terms.length ? terms.map(b => card(b)).join("") : empty("مفيش باقات ترم متاحة" + (where ? " لـ" + where : "") + " دلوقتي."));
+      put("month-grid", months.length ? months.map(b => card(b)).join("") : empty("مفيش باقات شهر متاحة" + (where ? " لـ" + where : "") + " دلوقتي."));
+      UI.reveal();
+    } catch (e) {
+      put("term-grid", `<div class="empty">مش قادرين نجيب الباقات: ${esc(e.message || "")}</div>`);
+    }
   }
+  paintChips();
+  load();
 })();
 </script>
 </body>

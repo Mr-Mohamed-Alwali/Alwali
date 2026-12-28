@@ -25,6 +25,12 @@
 .stage-card p{color:var(--muted); font-size:.9rem; margin-bottom:16px}
 .stage-card .go{display:inline-flex; align-items:center; gap:7px; font-size:.86rem; font-weight:700; color:var(--brand-text)}
 .stage-card .go svg{width:16px; height:16px; transition:transform .2s}
+.stage-card .sc-title{color:inherit}
+.stage-card .sc-title:hover{color:var(--brand-text)}
+.stage-grades{display:flex; flex-wrap:wrap; gap:7px; margin:0 0 14px}
+.stage-grades .sg{background:var(--surface-2); border:1px solid var(--line); border-radius:999px; padding:5px 12px;
+  font-size:.78rem; font-weight:700; color:var(--muted); transition:border-color .15s, color .15s, background .15s}
+.stage-grades .sg:hover{border-color:var(--brand); color:var(--brand-text); background:color-mix(in srgb, var(--brand) 12%, var(--surface-2))}
 .stage-card:hover .go svg{transform:translateX(-4px)}
 
 /* ============ كارت الكورس (نفس معالجة كارت «خطتك للبداية») ============ */
@@ -822,12 +828,12 @@ input[type="file"].input{padding:9px 12px; font-size:.84rem; cursor:pointer}
 }
 .quiz-opt input{accent-color:var(--brand); width:17px; height:17px; flex:0 0 auto; cursor:pointer}
 .quiz-opt:hover{border-color:var(--step-ink)}
-.quiz-opt.is-right{border-color:#1FA971; background:color-mix(in srgb, #1FA971 16%, transparent)}
-.quiz-opt.is-wrong{border-color:#E5484D; background:color-mix(in srgb, #E5484D 14%, transparent)}
+.quiz-opt.is-right{border-color:var(--ok); background:color-mix(in srgb, var(--ok) 16%, transparent)}
+.quiz-opt.is-wrong{border-color:var(--danger); background:color-mix(in srgb, var(--danger) 14%, transparent)}
 .quiz-actions{display:flex; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap}
 .quiz-result{font-size:.86rem; font-weight:700}
-.quiz-result.ok{color:#1FA971}
-.quiz-result.bad{color:#E5484D}
+.quiz-result.ok{color:var(--ok)}
+.quiz-result.bad{color:var(--danger)}
 
 /* ============ زر خلّصت الدرس ============ */
 .done-row{display:flex; justify-content:center; margin:22px 0 6px}
@@ -838,7 +844,7 @@ input[type="file"].input{padding:9px 12px; font-size:.84rem; cursor:pointer}
   font-family:inherit;
 }
 .done-btn:hover{border-color:var(--brand); color:var(--brand-text)}
-.done-btn.is-done{border-color:#1FA971; color:#1FA971; background:color-mix(in srgb, #1FA971 12%, transparent)}
+.done-btn.is-done{border-color:var(--ok); color:var(--ok); background:color-mix(in srgb, var(--ok) 12%, transparent)}
 .done-btn svg{width:16px; height:16px}
 
 /* ============ لوحة ولي الأمر ============ */
@@ -854,14 +860,14 @@ input[type="file"].input{padding:9px 12px; font-size:.84rem; cursor:pointer}
 .pv-row{display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px dashed var(--line); font-size:.88rem}
 .pv-row:first-child{border-top:0}
 .pv-dot{width:9px; height:9px; border-radius:50%; flex:0 0 auto; background:var(--muted)}
-.pv-dot.is-ok{background:#1FA971} .pv-dot.is-bad{background:#E5484D} .pv-dot.is-mid{background:#E8A33D}
+.pv-dot.is-ok{background:var(--ok)} .pv-dot.is-bad{background:var(--danger)} .pv-dot.is-mid{background:var(--warn)}
 .pv-name{font-weight:600; flex:1 1 auto; min-width:0}
 .pv-sub{font-size:.74rem; color:var(--muted); flex:0 0 auto}
 .pv-state{font-size:.76rem; font-weight:700; padding:2px 9px; border-radius:999px; flex:0 0 auto;
   border:1px solid var(--line-strong); color:var(--muted); white-space:nowrap}
-.pv-state.is-ok{color:#1FA971; border-color:color-mix(in srgb, #1FA971 45%, transparent); background:color-mix(in srgb, #1FA971 12%, transparent)}
-.pv-state.is-bad{color:#E5484D; border-color:color-mix(in srgb, #E5484D 45%, transparent); background:color-mix(in srgb, #E5484D 10%, transparent)}
-.pv-state.is-mid{color:#B4761C; border-color:color-mix(in srgb, #E8A33D 50%, transparent); background:color-mix(in srgb, #E8A33D 14%, transparent)}
+.pv-state.is-ok{color:var(--ok); border-color:color-mix(in srgb, var(--ok) 45%, transparent); background:color-mix(in srgb, var(--ok) 12%, transparent)}
+.pv-state.is-bad{color:var(--danger); border-color:color-mix(in srgb, var(--danger) 45%, transparent); background:color-mix(in srgb, var(--danger) 10%, transparent)}
+.pv-state.is-mid{color:var(--warn); border-color:color-mix(in srgb, var(--warn) 50%, transparent); background:color-mix(in srgb, var(--warn) 14%, transparent)}
 .pv-empty{font-size:.84rem; color:var(--muted); padding:6px 0}
 @media (max-width:520px){
   .pv-row{flex-wrap:wrap; gap:6px 8px}
@@ -874,9 +880,9 @@ input[type="file"].input{padding:9px 12px; font-size:.84rem; cursor:pointer}
   display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; background:var(--surface-2)}
 .pv-overall b{font-size:1.15rem}
 .pv-overall span{font-size:.84rem; color:var(--muted)}
-.pv-overall.is-ok{border-color:color-mix(in srgb, #1FA971 50%, transparent); background:color-mix(in srgb, #1FA971 10%, transparent)}
-.pv-overall.is-mid{border-color:color-mix(in srgb, #E8A33D 55%, transparent); background:color-mix(in srgb, #E8A33D 12%, transparent)}
-.pv-overall.is-bad{border-color:color-mix(in srgb, #E5484D 45%, transparent); background:color-mix(in srgb, #E5484D 9%, transparent)}
+.pv-overall.is-ok{border-color:color-mix(in srgb, var(--ok) 50%, transparent); background:color-mix(in srgb, var(--ok) 10%, transparent)}
+.pv-overall.is-mid{border-color:color-mix(in srgb, var(--warn) 55%, transparent); background:color-mix(in srgb, var(--warn) 12%, transparent)}
+.pv-overall.is-bad{border-color:color-mix(in srgb, var(--danger) 45%, transparent); background:color-mix(in srgb, var(--danger) 9%, transparent)}
 
 /* زر تسليم الواجب */
 .item-wrap{display:flex; flex-direction:column; gap:8px}
@@ -884,7 +890,7 @@ input[type="file"].input{padding:9px 12px; font-size:.84rem; cursor:pointer}
   padding:7px 14px; border-radius:var(--pill); border:1.5px dashed var(--line-strong); background:transparent;
   color:var(--muted); font-family:inherit; font-size:.8rem; font-weight:700; cursor:pointer}
 .hw-btn:hover{border-color:var(--brand); color:var(--brand-text)}
-.hw-btn.is-done{border-style:solid; border-color:#1FA971; color:#1FA971; background:color-mix(in srgb, #1FA971 12%, transparent)}
+.hw-btn.is-done{border-style:solid; border-color:var(--ok); color:var(--ok); background:color-mix(in srgb, var(--ok) 12%, transparent)}
 .hw-btn svg{width:14px; height:14px}
 .pv-more{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px;
   border:1px solid var(--line); border-radius:var(--r-lg); background:var(--surface);
@@ -908,21 +914,21 @@ input[type="file"].input{padding:9px 12px; font-size:.84rem; cursor:pointer}
 .path-step.locked{opacity:.72}
 .path-num{flex:0 0 34px; width:34px; height:34px; border-radius:50%; display:grid; place-items:center;
   font-weight:800; font-size:.95rem; background:var(--surface-2); color:var(--muted); border:1px solid var(--line)}
-.path-step.done .path-num{background:color-mix(in srgb, #1FA971 16%, transparent); color:#1FA971; border-color:color-mix(in srgb, #1FA971 45%, transparent)}
+.path-step.done .path-num{background:color-mix(in srgb, var(--ok) 16%, transparent); color:var(--ok); border-color:color-mix(in srgb, var(--ok) 45%, transparent)}
 .path-step.is-now .path-num{background:var(--accent); color:#fff; border-color:var(--accent)}
 .path-body{flex:1 1 auto; min-width:0}
 .path-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
 .path-title{font-weight:700; font-size:.98rem}
 .path-chip{font-size:.74rem; font-weight:700; padding:2px 9px; border-radius:999px; border:1px solid var(--line); color:var(--muted)}
-.path-chip.is-ok{color:#1FA971; border-color:color-mix(in srgb, #1FA971 45%, transparent); background:color-mix(in srgb, #1FA971 12%, transparent)}
-.path-chip.is-mid{color:#B4761C; border-color:color-mix(in srgb, #E8A33D 50%, transparent); background:color-mix(in srgb, #E8A33D 14%, transparent)}
+.path-chip.is-ok{color:var(--ok); border-color:color-mix(in srgb, var(--ok) 45%, transparent); background:color-mix(in srgb, var(--ok) 12%, transparent)}
+.path-chip.is-mid{color:var(--warn); border-color:color-mix(in srgb, var(--warn) 50%, transparent); background:color-mix(in srgb, var(--warn) 14%, transparent)}
 .path-meta{font-size:.76rem; color:var(--muted); margin-top:4px; display:flex; gap:8px; flex-wrap:wrap}
 .path-now{color:var(--accent); font-weight:700}
 .path-action{margin-top:10px; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
 .path-lock-note{font-size:.78rem; color:var(--muted)}
 .path-strip{border:1px solid var(--line); border-radius:var(--r-lg); background:var(--surface); padding:13px 16px; margin-bottom:16px}
-.path-strip.is-mid{border-color:color-mix(in srgb, #E8A33D 45%, transparent); background:color-mix(in srgb, #E8A33D 8%, transparent)}
-.path-strip.is-ok{border-color:color-mix(in srgb, #1FA971 40%, transparent)}
+.path-strip.is-mid{border-color:color-mix(in srgb, var(--warn) 45%, transparent); background:color-mix(in srgb, var(--warn) 8%, transparent)}
+.path-strip.is-ok{border-color:color-mix(in srgb, var(--ok) 40%, transparent)}
 .path-strip-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:.82rem}
 .path-strip-kind{font-weight:800; color:var(--accent)}
 .path-strip-name{font-weight:700; color:var(--ink)}
@@ -953,9 +959,9 @@ input[type="file"].input{padding:9px 12px; font-size:.84rem; cursor:pointer}
   font-size:.78rem; font-weight:800; white-space:nowrap; flex:0 0 auto;
   border:1px solid var(--line-strong); background:var(--surface-2); color:var(--muted)}
 .prod-chip svg{width:14px; height:14px}
-.prod-chip.is-price{color:var(--accent); border-color:rgba(0,128,255,.45); background:rgba(0,128,255,.10)}
-.prod-chip.is-ok{color:#34D399; border-color:rgba(52,211,153,.40); background:rgba(52,211,153,.10)}
-.prod-chip.is-mid{color:#FBBF24; border-color:rgba(251,191,36,.40); background:rgba(251,191,36,.10)}
+.prod-chip.is-price{color:var(--brand-text); border-color:color-mix(in srgb, var(--brand-text) 45%, transparent); background:color-mix(in srgb, var(--brand-text) 12%, transparent)}
+.prod-chip.is-ok{color:var(--ok-ink); border-color:color-mix(in srgb, var(--ok-ink) 40%, transparent); background:color-mix(in srgb, var(--ok-ink) 10%, transparent)}
+.prod-chip.is-mid{color:var(--warn); border-color:color-mix(in srgb, var(--warn) 40%, transparent); background:color-mix(in srgb, var(--warn) 10%, transparent)}
 /* الكارت المرجعي: الغلاف جوه الكارت بهامش صغير، والعنوان تحته، والمعلومات على سطرين */
 .prod-card .prod-cover{margin-bottom:14px}
 .prod-card .prod-title{margin:0 4px 12px}
@@ -1142,24 +1148,24 @@ main{padding-bottom:96px}
 .sec-bar.is-off:hover{background:var(--ok-soft)}
 
 /* ===== هيدر الوضع الليلي على شكل المرجع: بار أزرق pill ===== */
-[data-theme="dark"] .site-header{background:transparent; border:0; box-shadow:none}
-[data-theme="dark"] .site-header .nav{
+.site-header{background:transparent; border:0; box-shadow:none}
+.site-header .nav{
   background:var(--brand); border-radius:999px; height:80px; padding:0 22px; margin-top:14px;
   box-shadow:0 14px 30px -18px rgba(0,0,0,.85);
 }
-[data-theme="dark"] .site-header .brand-name,
-[data-theme="dark"] .site-header .brand-sub{color:#fff}
-[data-theme="dark"] .site-header .brand-mark{background:rgba(255,255,255,.16); color:#fff}
-[data-theme="dark"] .site-header .nav-links a{color:rgba(255,255,255,.9)}
-[data-theme="dark"] .site-header .nav-links a:hover,
-[data-theme="dark"] .site-header .nav-links a.is-active{color:#fff}
-[data-theme="dark"] .site-header .icon-btn{color:#fff; background:rgba(255,255,255,.14); border-color:transparent}
-[data-theme="dark"] .site-header .btn-brand{background:#4BF7A1; border-color:#4BF7A1; color:#0E335D}
-[data-theme="dark"] .site-header .btn-brand:hover{filter:brightness(.95)}
-[data-theme="dark"] .site-header .btn-outline-brand{background:#fff; border-color:#fff; color:#0E335D}
-[data-theme="dark"] .site-header .btn-ghost{background:rgba(255,255,255,.16); border-color:transparent; color:#fff}
+.site-header .brand-name,
+.site-header .brand-sub{color:#fff}
+.site-header .brand-mark{background:rgba(255,255,255,.16); color:#fff}
+.site-header .nav-links a{color:rgba(255,255,255,.9)}
+.site-header .nav-links a:hover,
+.site-header .nav-links a.is-active{color:#fff}
+.site-header .icon-btn{color:#fff; background:rgba(255,255,255,.14); border-color:transparent}
+.site-header .btn-brand{background:#4BF7A1; border-color:#4BF7A1; color:#0E335D}
+.site-header .btn-brand:hover{filter:brightness(.95)}
+.site-header .btn-outline-brand{background:#fff; border-color:#fff; color:#0E335D}
+.site-header .btn-ghost{background:rgba(255,255,255,.16); border-color:transparent; color:#fff}
 @media (max-width:760px){
-  [data-theme="dark"] .site-header .nav{height:64px; padding:0 14px; margin-top:10px}
+  .site-header .nav{height:64px; padding:0 14px; margin-top:10px}
 }
 .lec-flag{display:inline-block; margin-inline-start:8px; font-size:.72rem; padding:1px 8px; border-radius:999px;
   background:rgba(255,255,255,.12); color:inherit}
@@ -1171,14 +1177,26 @@ main{padding-bottom:96px}
 .stage-chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
 .stage-chip{background:var(--surface-2); border:1px solid var(--line); color:var(--muted); border-radius:999px;
   padding:7px 16px; font-size:.85rem; font-family:inherit; cursor:pointer; font-weight:700}
-.stage-chip.is-on{background:var(--brand); border-color:var(--brand); color:#fff}
+.stage-chip.is-on{background:var(--cta); border-color:var(--cta); color:#fff}
+/* تصفية تانية: صفوف المرحلة */
+.grade-chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; padding-inline-start:6px}
+.grade-chips.hide{display:none}
+.grade-chip{background:transparent; border:1px dashed var(--line-strong); color:var(--muted); border-radius:999px;
+  padding:5px 14px; font-size:.8rem; font-family:inherit; cursor:pointer; font-weight:700}
+.grade-chip:hover{color:var(--text); border-color:var(--brand)}
+.grade-chip.is-on{background:color-mix(in srgb, var(--brand) 16%, transparent); border:1px solid var(--brand); color:var(--brand-text)}
+a.grade-chip{display:inline-block; text-decoration:none}
+.cat-empty{display:flex; align-items:center; gap:8px; background:var(--surface); border:1px dashed var(--line-strong);
+  border-radius:var(--r-lg); padding:16px 18px; color:var(--muted); font-size:.88rem}
+.cat-empty svg{width:18px; height:18px; color:var(--brand-text); flex:0 0 auto}
+.cat-empty a{color:var(--brand-text); font-weight:800}
 /* هيدر الوضع الليلي: منع الزحمة */
-[data-theme="dark"] .site-header .brand-sub{display:none}
-[data-theme="dark"] .site-header .nav{gap:10px; justify-content:space-between}
-[data-theme="dark"] .site-header .nav-links{gap:14px; font-size:.82rem; flex:1 1 auto; justify-content:center; overflow:hidden}
-[data-theme="dark"] .site-header .nav-actions{gap:8px; flex:0 0 auto}
-[data-theme="dark"] .site-header .brand-text{flex-direction:row; align-items:center}
-[data-theme="dark"] .site-header .brand-name{font-size:1.15rem}
+.site-header .brand-sub{display:none}
+.site-header .nav{gap:10px; justify-content:space-between}
+.site-header .nav-links{gap:14px; font-size:.82rem; flex:1 1 auto; justify-content:center; overflow:hidden}
+.site-header .nav-actions{gap:8px; flex:0 0 auto}
+.site-header .brand-text{flex-direction:row; align-items:center}
+.site-header .brand-name{font-size:1.15rem}
 .pp-buy-cta{margin-top:10px}
 
 /* عنصر قايمة الدروس في لوحة الشراء: رقم المحاضرة عنوان + اسم الدرس تحته */

@@ -11,7 +11,7 @@
   color-scheme: dark;
 
   /* عائلة البراند الثابتة (تُستخدم على الخلفيات الغامقة في الوضعين) */
-  --olive-950:#05080E;
+  --olive-950:#080C14;   /* dark-0 */
   --olive-900:#0E335D;   /* dodgerBlue-950 */
   --olive-800:#013399;   /* mediumBlue */
   --olive-700:#0D549B;   /* dodgerBlue-900 */
@@ -23,52 +23,58 @@
   --cream-dim:#B5ECFF;   /* dodgerBlue-200 */
 
   /* ===== توكنز الوضع الليلي (من bassthalk dark) ===== */
-  --bg:#0B1220;
-  --bg-grad-a:#0F172A;   /* استنتاج: تدرّج من نفس العائلة */
-  --bg-grad-b:#080F1C;   /* استنتاج: تدرّج من نفس العائلة */
-  --surface:#111827;
-  --card:#111827;
-  --surface-solid:#111827;
-  --surface-2:#16202F;
-  --border:#1E293B;
-  --line:#1E293B;
-  --line-strong:#334155;
-  --text:#F8FAFC;
-  --muted:#94A3B8;
+  --bg:#111827;          /* dark-1: bg-outer/third-container */
+  --bg-grad-a:#111827;   /* استنتاج: تدرّج من نفس العائلة */
+  --bg-grad-b:#080C14;   /* dark-0 */
+  --surface:#0D549B;     /* dark: bg-white -> dodgerBlue-900 */
+  --card:#0D549B;        /* dark: bg-white -> dodgerBlue-900 */
+  --surface-solid:#0D549B;
+  --surface-2:#0E335D;   /* dodgerBlue-950 */
+  --border:#1F2937;      /* dark-2 */
+  --line:#1F2937;        /* dark-2 */
+  --line-strong:#0694FF; /* dodgerBlue-600 */
+  --text:#FFFFFF;
+  --muted:#B5ECFF;       /* dodgerBlue-200 */
   --primary:#0080FF;
   --accent:#0080FF;
-  --gold:#CBD5E1;
-  --brand-text:#4DA6FF;
-  --navy:#013399;
+  --gold:#D6F3FF;        /* dodgerBlue-100 */
+  --brand-text:#83E2FF;  /* dodgerBlue-300 */
+  --navy:#0E335D;        /* dodgerBlue-950 (dark surfaces) */
   --navy-ink:#FFFFFF;
-  --warn:#FDE047;
+  --warn:#FBBF24;        /* amber-400 */
   --danger:#F43F5E;
   --brand:#0080FF;
   --brand-ink:#FFFFFF;
-  --cta:#0080FF;          /* أزرق الأزرار (قرار المستخدم) — أبيض عليه 4.63:1 */
+  --cta:#0080FF;          /* أزرق الأزرار = brand الموقع المرجعي */
   --cta-ink:#FFFFFF;
   --shadow:0 26px 64px -32px rgba(0,0,0,.85);
   --shadow-soft:0 12px 32px -20px rgba(0,0,0,.7);
   --cash-bg:#111827;
   --cash-bd:#0080FF;
-  --cash-label:#94A3B8;
-  --cash-value:#4DA6FF;
+  --cash-label:#B5ECFF;
+  --cash-value:#83E2FF;
   --demo-bg:#0E335D;
-  --demo-fg:#94A3B8;
+  --demo-fg:#B5ECFF;
   --demo-bd:#0694FF;
-  --grid-line:rgba(148,163,184,.10);
-  --hero-a:#0C1B33;        /* تدرّج الهيرو */
-  --hero-b:#05080E;
-  --cta-hero:#0072E5;      /* زر الهيرو الأساسي */
+  --grid-line:rgba(181,236,255,.10);
+  --hero-a:#013399;        /* mediumBlue — لون الأقسام الغامقة في المرجع */
+  --hero-b:#0E335D;        /* dodgerBlue-950 */
+  --cta-hero:#4BF7A1;      /* زر الهيرو = زر «حساب جديد» في المرجع (ink كحلي) */
 
   --r-sm:10px;
   --r:14px;
   --r-lg:22px;
   --r-xl:34px;
-  --ok:#22C55E;
-  --ok-ink:#4ADE80;
-  --ok-soft:rgba(34,197,94,.12);
-  --ok-line:rgba(34,197,94,.45);
+  --ok:#4BF7A1;          /* mintGreen */
+  --ok-ink:#91FF85;      /* mintGreen-300 */
+  --ok-soft:rgba(75,247,161,.14);
+  --ok-line:rgba(75,247,161,.45);
+
+  /* توكنز المرجع (bassthalk.com) */
+  --mint:#4BF7A1;          /* #4BF7A1 — زر «حساب جديد» */
+  --mint-ink:#0E335D;      /* النص على المينت */
+  --mint-deep:#0A8308;     /* mintGreen-600 — أخضر مقروء على الأبيض */
+  --azure:#E7F8FD;         /* --color-azure: خلفية الهيرو في الوضع النهاري */
   --pill:999px;
 
   --font-body:"IBM Plex Sans Arabic","Tajawal",system-ui,sans-serif;
@@ -88,37 +94,46 @@
   --surface:#FFFFFF;       /* bg-primary-container */
   --card:#FFFFFF;
   --surface-solid:#FFFFFF;
-  --surface-2:#E5E7EB;
-  --border:#E5E7EB;
-  --line:#E5E7EB;
-  --line-strong:#D1D5DB;
+  --surface-2:#D1D5DB;     /* secondary-container */
+  --border:#D1D5DB;        /* secondary-container */
+  --line:#D1D5DB;          /* secondary-container */
+  --line-strong:#9CA3AF;   /* grey-3 */
   --text:#111827;
-  --muted:#4B5563;         /* استنتاج: gray-600 من نفس عائلة تايلويند */
+  --muted:#6B7280;         /* --color-text-secondary */
   --primary:#0080FF;
   --accent:#0080FF;
   --gold:#013399;
-  --brand-text:#013399;
+  --brand-text:#0861C5;    /* dodgerBlue-800 — لون لينكات النص في المرجع */
   --navy:#013399;
   --navy-ink:#FFFFFF;
   --warn:#B45309;          /* استنتاج */
   --danger:#9F1239;        /* rose-800 */
   --brand:#0080FF;
   --brand-ink:#FFFFFF;
-  --cta:#0072E5;           /* أزرق الأزرار (قرار المستخدم) — أبيض عليه 4.63:1 */
+  --cta:#0861C5;           /* dodgerBlue-800 — أزرار الأكشن في المرجع — أبيض عليه 6:1 */
   --cta-ink:#FFFFFF;
   --shadow:0 26px 60px -36px rgba(17,24,39,.18);
   --shadow-soft:0 12px 28px -20px rgba(17,24,39,.16);
   --cash-bg:#FFFFFF;
   --cash-bd:#0080FF;
-  --cash-label:#4B5563;
-  --cash-value:#013399;
+  --cash-label:#6B7280;
+  --cash-value:#0861C5;
   --demo-bg:#013399;
   --demo-fg:#FFFFFF;
   --demo-bd:#0861C5;
   --grid-line:rgba(17,24,39,.07);
-  --hero-a:#0C1B33;        /* الهيرو غامق في الوضعين */
-  --hero-b:#05080E;
-  --cta-hero:#0072E5;
+  --hero-a:#013399;        /* mediumBlue — الأقسام الغامقة في المرجع */
+  --hero-b:#0E335D;
+  --cta-hero:#4BF7A1;      /* زر الهيرو = «حساب جديد» في المرجع */
+
+  --ok:#0A8308;            /* mintGreen-600 — مقروء على الأبيض */
+  --ok-ink:#0A8308;
+  --ok-soft:rgba(10,131,8,.08);
+  --ok-line:rgba(10,131,8,.35);
+  --mint:#4BF7A1;
+  --mint-ink:#0E335D;
+  --mint-deep:#0A8308;
+  --azure:#E7F8FD;
 }
 
 /* ===== باليت قديم (نسخة احتياطية للرجوع في ثانية) =====
@@ -217,7 +232,7 @@ ul{margin:0; padding:0; list-style:none}
 .btn:active{transform:translateY(0)}
 .btn:focus-visible{outline:2px solid var(--brand); outline-offset:3px}
 .btn-primary{--btn-bg:var(--cta); --btn-fg:var(--cta-ink); --btn-bd:var(--cta); box-shadow:0 14px 30px -16px color-mix(in srgb, var(--accent) 85%, transparent)}
-.btn-brand{--btn-bg:var(--brand); --btn-fg:var(--brand-ink); --btn-bd:var(--brand)}
+.btn-brand{--btn-bg:var(--cta); --btn-fg:var(--cta-ink); --btn-bd:var(--cta)}
 .btn-ghost{--btn-bg:transparent; --btn-bd:var(--line-strong)}
 .btn-outline-brand{--btn-bg:transparent; --btn-fg:var(--brand-text); --btn-bd:var(--brand-text)}
 .btn-sm{padding:9px 16px; font-size:.86rem; border-radius:10px}
@@ -300,7 +315,7 @@ ul{margin:0; padding:0; list-style:none}
   opacity:.18; filter:blur(7px) saturate(.9);
 }
 .hero > .wrap{position:relative; z-index:1}
-.hero-copy .btn-primary{--btn-bg:var(--cta-hero); --btn-bd:var(--cta-hero); --btn-fg:#FFFFFF}
+.hero-copy .btn-primary{--btn-bg:var(--cta-hero); --btn-bd:var(--cta-hero); --btn-fg:var(--mint-ink)}
 .hero-grid{
   display:grid; grid-template-columns:1.06fr .94fr; align-items:center;
   gap:clamp(24px,4vw,56px);

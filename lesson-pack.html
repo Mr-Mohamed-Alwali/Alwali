@@ -95,7 +95,8 @@
   const wantId = UI.param("id") || "";
   const grid = document.getElementById("grid");
   const me = DB.me();
-  const wantStage = DB.stageKey(UI.param("stage"));
+  const wantGrade = UI.param("grade") || "";
+  const wantStage = DB.stageKey(UI.param("stage")) || (wantGrade ? (DB.stageOfGrade(wantGrade) || "") : "");
 
   try {
     let [lessons, exams, mine, myExams, newExams] = await Promise.all([
@@ -112,6 +113,26 @@
       if (t) t.textContent = "المحاضرات الفردية — " + DB.stageName(wantStage);
       const crumb = document.querySelector("main .page-head .crumbs span:last-child");
       if (crumb) crumb.textContent = "المحاضرات الفردية — " + DB.stageName(wantStage);
+
+      /* المستوى التاني: صفوف المرحلة */
+      const gs = ((window.SITE_CONFIG && SITE_CONFIG.GRADES) || []).filter(g => g.stage === wantStage);
+      const wrap = document.querySelector("main .page-head .wrap");
+      const base = "lesson-pack.html?stage=" + encodeURIComponent(wantStage);
+      if (gs.length && wrap) {
+        const box = document.createElement("div");
+        box.className = "grade-chips";
+        box.innerHTML =
+          `<a class="grade-chip${wantGrade ? "" : " is-on"}" href="${base}">كل صفوف ${esc(DB.stageName(wantStage))}</a>` +
+          gs.map(g => `<a class="grade-chip${wantGrade === g.k ? " is-on" : ""}" href="${base}&grade=${encodeURIComponent(g.k)}">${esc(g.n)}</a>`).join("");
+        wrap.appendChild(box);
+      }
+      if (wantGrade) {
+        lessons = (lessons || []).filter(l => (l.course && (l.course.grade || "")) === wantGrade);
+        exams = (exams || []).filter(x => (x.grade || "") === wantGrade);
+        const lbl = "المحاضرات الفردية — " + (UI.gradeName(wantGrade) || DB.stageName(wantStage));
+        if (t) t.textContent = lbl;
+        if (crumb) crumb.textContent = lbl;
+      }
     }
     const owned = {};
     (mine || []).forEach(a => { if (a.status === "active") owned[a.lesson_id] = true; });

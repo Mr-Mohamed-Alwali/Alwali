@@ -96,6 +96,13 @@
       return os;
     } catch (e) { return "جهاز"; }
   }
+  /* كود الصف ← مرحلته (p4 → primary) */
+  function stageOfGrade(k) {
+    if (!k) return null;
+    const g = (C.GRADES || []).find(x => x.k === k);
+    return g ? g.stage : null;
+  }
+
   function gradeStage(scope) {
     if (!scope) return null;
     if (["primary", "prep", "secondary"].indexOf(scope) > -1) return scope;
@@ -229,7 +236,7 @@
       ],
       profiles: [
         { id: "u-admin", email: "admin@demo.com", full_name: "عبدالرحمن وليد", phone: "01000000000", role: "admin", admin_scopes: ["full"], created_at: "2026-11-02T10:00:00Z" },
-        { id: "u-sara", email: "sara@demo.com", full_name: "سارة محمود", phone: "01122334455", stage: "prep", role: "student", parent_token: "p-sara2026", created_at: "2026-12-10T09:30:00Z" },
+        { id: "u-sara", email: "sara@demo.com", full_name: "سارة محمود", phone: "01122334455", stage: "prep", grade: "i3", role: "student", parent_token: "p-sara2026", created_at: "2026-12-10T09:30:00Z" },
         { id: "u-omar", email: "omar@demo.com", full_name: "عمر خالد", phone: "01233445566", role: "student", created_at: "2026-12-14T16:20:00Z" },
         { id: "u-nour", email: "nour@demo.com", full_name: "نور الدين حسن", phone: "01099887766", role: "student", created_at: "2026-12-18T11:05:00Z" },
         { id: "u-hana", email: "hana@demo.com", full_name: "هنا أحمد", phone: "01055667788", stage: "prep", role: "student", created_at: "2026-12-27T20:10:00Z" },
@@ -464,7 +471,7 @@
   const DB = {
     live: LIVE,
     stages: STAGES,
-    stageName, stageKey, money,
+    stageName, stageKey, stageOfGrade, money,
     config: C,
 
     /* ---------- الحساب ---------- */
@@ -719,6 +726,7 @@
       if (!LIVE) {
         let list = demoLoad().courses.filter(c => c.is_published || DB.isAdmin());
         if (opts.stage) list = list.filter(c => c.stage === opts.stage);
+        if (opts.grade) list = list.filter(c => (c.grade || "") === opts.grade);
         if (opts.featured) list = list.filter(c => c.is_featured);
         const d = demoLoad();
         list = DB.filterByScope(list);
@@ -730,6 +738,7 @@
       let q = sb.from("courses").select("*, lessons(count)");
       if (!DB.isAdmin()) q = q.eq("is_published", true);
       if (opts.stage) q = q.eq("stage", opts.stage);
+      if (opts.grade) q = q.eq("grade", opts.grade);
       if (opts.featured) q = q.eq("is_featured", true);
       const { data, error } = await q.order("sort", { ascending: true });
       if (error) throw error;
@@ -1068,12 +1077,13 @@
       async saveCourse(c) {
         if (!LIVE) {
           const d = demoLoad();
+          c = Object.assign({}, c, { stage: stageOfGrade(c.grade) || c.stage });
           if (c.id) { Object.assign(d.courses.find(x => x.id === c.id), c); }
           else { c.id = "c" + Date.now(); c.sort = d.courses.length + 1; d.courses.push(c); }
           demoSave(d); return c;
         }
         const payload = {
-          stage: c.stage, grade: c.grade || null, title: c.title, description: c.description, cover_url: c.cover_url || null,
+          stage: stageOfGrade(c.grade) || c.stage, grade: c.grade || null, title: c.title, description: c.description, cover_url: c.cover_url || null,
           price: Number(c.price) || 0, old_price: Number(c.old_price) || 0,
           is_featured: !!c.is_featured, is_published: !!c.is_published
         };
@@ -2381,6 +2391,7 @@
     if (!LIVE) {
       const d = demoLoad();
       d.bundles = d.bundles || [];
+      b = Object.assign({}, b, { stage: b.stage || stageOfGrade(b.grade) });
       if (b.id) {
         const i = d.bundles.findIndex(x => x.id === b.id);
         d.bundles[i] = Object.assign({}, d.bundles[i], b);
@@ -2390,7 +2401,7 @@
       demoSave(d); return true;
     }
     const payload = {
-      kind: b.kind || "term", title: b.title, stage: b.stage || null, grade: b.grade || null,
+      kind: b.kind || "term", title: b.title, stage: b.stage || stageOfGrade(b.grade), grade: b.grade || null,
       term: b.term || null, month: b.month || null,
       description: b.description || null, price: Number(b.price) || 0, old_price: Number(b.old_price) || 0,
       course_ids: b.course_ids || [], active: b.active !== false, sort: Number(b.sort) || 100

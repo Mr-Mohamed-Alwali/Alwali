@@ -77,7 +77,7 @@
             </div>
             <div class="field"><label>الصف <span class="hint">(بيحدد كود الطالب بيفتح إيه)</span></label>
               <select class="select" name="grade" id="course-grade">
-                <option value="">كل المرحلة</option>
+                <option value="">— اختر الصف —</option>
               </select>
             </div>
             <div class="field"><label>اسم الكورس</label>
@@ -575,6 +575,7 @@
       chip: { text: c.is_published ? "ظاهر" : "مخفي", cls: c.is_published ? "is-ok" : "is-mid", icon: c.is_published ? "check" : "lock" },
       meta: [
         { text: DB.stageName(c.stage) },
+        { text: c.grade ? UI.gradeName(c.grade) : "⚠ من غير صف" },
         { text: DB.money(c.price) + " جنيه" },
         { text: (c.lesson_count || 0) + " درس" }
       ],
@@ -598,7 +599,9 @@
     document.querySelectorAll("[data-edit-course]").forEach(b => b.onclick = () => {
       const c = courses.find(x => x.id === b.dataset.editCourse);
       const f = document.getElementById("course-form");
-      f.id.value = c.id; f.stage.value = c.stage; f.grade.value = c.grade || ""; f.title.value = c.title;
+      f.id.value = c.id; f.stage.value = c.stage;
+      if (window.__paintCourseGrades) window.__paintCourseGrades(c.grade || ""); else f.grade.value = c.grade || "";
+      f.title.value = c.title;
       f.description.value = c.description || ""; f.price.value = c.price; f.old_price.value = c.old_price || 0;
       f.cover_url.value = c.cover_url || ""; f.is_published.checked = c.is_published; f.is_featured.checked = c.is_featured;
       document.getElementById("course-form-title").textContent = "تعديل: " + c.title;
@@ -800,7 +803,16 @@
     sel.innerHTML = gr.map(g => `<option value="${g.k}">${esc(g.n)}</option>`).join("")
       + `<option value="primary">كل الابتدائي</option><option value="prep">كل الإعدادي</option><option value="secondary">كل الثانوي</option>`;
     const cg = document.getElementById("course-grade");
-    cg.innerHTML = `<option value="">كل المرحلة</option>` + gr.map(g => `<option value="${g.k}">${esc(g.n)}</option>`).join("");
+    const cf = document.getElementById("course-form");
+    const paintCourseGrades = keep => {
+      const list = gr.filter(g => g.stage === cf.stage.value);
+      cg.innerHTML = `<option value="">— اختر الصف —</option>` +
+        list.map(g => `<option value="${g.k}">${esc(g.n)}</option>`).join("");
+      cg.value = keep || "";
+    };
+    paintCourseGrades("");
+    cf.stage.onchange = () => paintCourseGrades("");
+    window.__paintCourseGrades = paintCourseGrades;
   })();
 
   async function loadSCodes() {
@@ -911,12 +923,14 @@
       cover_url: f.cover_url.value.trim(), is_published: f.is_published.checked, is_featured: f.is_featured.checked
     };
     if (!data.title) return toast("اكتب اسم الكورس", "err");
+    if (!data.grade && !confirm("الكورس ده من غير صف محدد — مش هيظهر تحت أي صف في صفحة الكورسات. تحب تكمل؟")) return;
     try { await DB.admin.saveCourse(data); toast("اتحفظ ✅", "ok"); resetCourse(); await refresh(); }
     catch (err) { toast(err.message, "err"); }
   };
   function resetCourse() {
     const f = document.getElementById("course-form");
     f.reset(); f.id.value = ""; f.is_published.checked = true;
+    if (window.__paintCourseGrades) window.__paintCourseGrades("");
     document.getElementById("course-form-title").textContent = "كورس جديد";
   }
   document.getElementById("course-reset").onclick = resetCourse;
@@ -1149,8 +1163,11 @@
     /* اختيارات الصف والكورسات في الفورم */
     const gradeSel = document.getElementById("bundle-grade");
     if (!gradeSel.options.length) {
+      const grAll = (window.SITE_CONFIG && SITE_CONFIG.GRADES) || [];
       gradeSel.innerHTML = `<option value="">— كل الصفوف —</option>` +
-        ((window.SITE_CONFIG && SITE_CONFIG.GRADES) || []).map(g => `<option value="${g.k}">${esc(g.n)}</option>`).join("");
+        [["primary", "ابتدائي"], ["prep", "إعدادي"], ["secondary", "ثانوي"]].map(([st, nm]) =>
+          `<optgroup label="${nm}">` + grAll.filter(g => g.stage === st)
+            .map(g => `<option value="${g.k}">${esc(g.n)}</option>`).join("") + `</optgroup>`).join("");
       document.getElementById("bundle-courses").innerHTML = courses.map(c =>
         `<label style="display:flex; gap:8px; align-items:center; font-size:.84rem">
            <input type="checkbox" value="${c.id}"> <span>${esc(c.title)}</span></label>`).join("");
@@ -1168,6 +1185,7 @@
         chip: { text: (B_KIND[b.kind] || B_KIND.term) + " · " + UI.num(b.price) + " جنيه", cls: b.active ? "is-price" : "is-mid", icon: "card" },
         meta: [
           { text: b.active ? "ظاهرة" : "مقفولة" },
+          { text: b.grade ? UI.gradeName(b.grade) : "⚠ من غير صف" },
           { text: names.length ? names.map((n, i) => UI.num(i + 1) + ". " + n).join(" · ") : "مفيش كورسات" }
         ],
         actions: `

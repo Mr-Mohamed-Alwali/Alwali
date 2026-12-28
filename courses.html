@@ -36,6 +36,7 @@
       <h1>كل الكورسات</h1>
       <p class="muted" id="sub">كل منتجات المرحلة في مكان واحد: الترمين، الست شهور، والمحاضرات الفردية — اللي المستر ظاهره للطلاب هو اللي بيظهر.</p>
       <div class="stage-chips" id="stage-chips"></div>
+      <div class="grade-chips hide" id="grade-chips"></div>
     </div>
   </section>
 
@@ -61,24 +62,43 @@
   const { esc, icon } = UI;
   const grid = document.getElementById("grid");
   const chips = document.getElementById("stage-chips");
+  const gchips = document.getElementById("grade-chips");
+  const sub = document.getElementById("sub");
   const me = DB.me();
   const isAdmin = DB.isAdmin();
   const myStage = me && me.stage ? me.stage : null;
-  let stage = DB.stageKey(UI.param("stage"));
+  const myGrade = me && me.grade ? me.grade : null;
 
-  /* الطالب: مرحلته بس (والسيرفر بيفلتر كمان) */
-  if (myStage && !isAdmin) {
-    stage = myStage;
-    document.getElementById("sub").textContent = "دي منتجات مرحلة " + DB.stageName(myStage) + " — اللي انت سجلت فيها. لو محتاج تغيّرها كلّم المستر.";
-    chips.innerHTML = "";
-  } else {
-    const opts = [["", "كل المراحل"], ["primary", "ابتدائي"], ["prep", "إعدادي"], ["secondary", "ثانوي"]];
-    chips.innerHTML = opts.map(([v, t]) =>
+  /* الطالب: مرحلته (وصفه لو محدد) بس — السيرفر بيفلتر كمان */
+  const lockedStage = !!(myStage && !isAdmin);
+  const lockedGrade = !!(myGrade && !isAdmin);
+  let stage = lockedStage ? myStage : (DB.stageKey(UI.param("stage")) || "");
+  let grade = lockedGrade ? myGrade : (UI.param("grade") || "");
+
+  const STAGES = [["primary", "ابتدائي"], ["prep", "إعدادي"], ["secondary", "ثانوي"]];
+  const GRADES = (window.SITE_CONFIG && SITE_CONFIG.GRADES) || [];
+  const gradesOf = st => GRADES.filter(g => g.stage === st);
+
+  if (lockedStage) {
+    sub.textContent = "دي منتجات " + (myGrade ? UI.gradeName(myGrade) : "مرحلة " + DB.stageName(myStage)) +
+      " — اللي انت سجلت فيها. لو محتاج تغيّرها كلّم المستر.";
+  }
+
+  function paintChips() {
+    if (lockedStage) { chips.innerHTML = ""; gchips.classList.add("hide"); return; }
+    chips.innerHTML = [["", "كل المراحل"]].concat(STAGES).map(([v, t]) =>
       `<button type="button" class="stage-chip${stage === v ? " is-on" : ""}" data-stage="${v}">${t}</button>`).join("");
     chips.querySelectorAll("[data-stage]").forEach(b => b.onclick = () => {
-      stage = b.dataset.stage;
-      chips.querySelectorAll("[data-stage]").forEach(x => x.classList.toggle("is-on", x === b));
-      load();
+      stage = b.dataset.stage; grade = ""; paintChips(); load();
+    });
+    const gs = stage ? gradesOf(stage) : [];
+    if (!gs.length) { gchips.innerHTML = ""; gchips.classList.add("hide"); return; }
+    gchips.classList.remove("hide");
+    gchips.innerHTML =
+      `<button type="button" class="grade-chip${grade === "" ? " is-on" : ""}" data-grade="">كل صفوف ${esc(DB.stageName(stage))}</button>` +
+      gs.map(g => `<button type="button" class="grade-chip${grade === g.k ? " is-on" : ""}" data-grade="${g.k}">${esc(g.n)}</button>`).join("");
+    gchips.querySelectorAll("[data-grade]").forEach(b => b.onclick = () => {
+      grade = b.dataset.grade; paintChips(); load();
     });
   }
 
@@ -95,7 +115,7 @@
   }
   const lat = n => (n == null || n === "" || isNaN(Number(n))) ? String(n == null ? "" : n) : Number(n).toLocaleString("en-US");
 
-  /* التسعة الثابتة لكل مرحلة */
+  /* التسعة الثابتة لكل صف */
   const SLOTS = [
     { k: "term1",  t: "كورس باقة الترم الأول" },
     { k: "term2",  t: "كورس باقة الترم الثاني" },
@@ -120,19 +140,66 @@
     });
   }
 
-  function singleCard(stageKey, lessons) {
-    const pub = lessons.filter(c => c.stage === stageKey);
+  function singleCard(stageKey, gradeKey, lessons) {
+    const pub = lessons.filter(c => c.stage === stageKey && (c.grade || "") === (gradeKey || ""));
     const min = pub.length ? Math.min.apply(null, pub.map(c => Number(c.price) || 0)) : 0;
-    const href = "lesson-pack.html?stage=" + encodeURIComponent(stageKey);
+    let href = "lesson-pack.html?stage=" + encodeURIComponent(stageKey);
+    if (gradeKey) href += "&grade=" + encodeURIComponent(gradeKey);
     return PC.render({
       href: href,
       cover: "assets/img/covers/single.jpg", coverKind: "محاضرات فردية", coverIcon: "play",
-      title: "كورس المحاضرات الفردية",
+      title: "كورس المحاضرات الفردية" + (gradeKey ? " — " + UI.gradeName(gradeKey) : ""),
       chip: pub.length ? { text: "من " + lat(min) + " جنيه", cls: "is-price" } : null,
       meta: [{ icon: "play", text: UI.num(pub.length) + " محاضرة متاحة" }],
       desc: "كل محاضرة لوحدها + الامتحان الشامل",
       cta: { label: "افتح المحاضرات", href: href }
     });
+  }
+
+  /* كروت صف واحد: الباقات + المحاضرات الفردية */
+  function cardsFor(st, gKey, bundles, courses, withMissing, noSingle) {
+    const sb = bundles.filter(b => (b.stage || "") === st && (b.grade || "") === gKey);
+    const termB = sb.filter(b => (b.kind || "term") !== "month");
+    const monB = sb.filter(b => (b.kind || "term") === "month");
+    const used = {};
+    return SLOTS.map(slot => {
+      if (slot.k === "single") {
+        if (noSingle) return "";
+        /* الكارت بيظهر بس لو فيه محاضرات فردية للصف ده */
+        const has = courses.some(c => c.stage === st && (c.grade || "") === gKey);
+        if (!has && !withMissing) return "";
+        return singleCard(st, gKey, courses);
+      }
+      if (slot.k.indexOf("term") === 0) {
+        const n = Number(slot.k.replace("term", ""));
+        let b = termB.find(x => String(x.term || "").replace(/\D/g, "") === String(n) && !used[x.id]);
+        if (!b) b = termB.filter(x => !used[x.id])[n - 1] || null;
+        if (b) { used[b.id] = 1; return BundleCard.card(b); }
+        return withMissing ? missingCard(slot) : "";
+      }
+      const idx = Number(slot.k.replace("m", ""));
+      const b = monB.find(x => monthIdx(x.month) === idx && !used[x.id]);
+      if (b) { used[b.id] = 1; return BundleCard.card(b); }
+      return withMissing ? missingCard(slot) : "";
+    }).filter(Boolean);
+  }
+
+  function section(title, note, cards) {
+    return `<section class="cat-stage">
+      <div class="cat-head"><h2 class="cat-h">${esc(title)}</h2>
+        <span class="muted" style="font-size:.85rem">${note}</span></div>
+      <div class="prod-grid">${cards.join("")}</div>
+    </section>`;
+  }
+
+  /* صف فاضي: للأدمن سطر واحد بدل تسع كروت مقطّعة */
+  function emptyGrade(st, g) {
+    return `<section class="cat-stage">
+      <div class="cat-head"><h2 class="cat-h">${esc(g.n)}</h2>
+        <span class="muted" style="font-size:.85rem">فاضي</span></div>
+      <div class="cat-empty">${icon("plus")} مفيش منتجات للصف ده لسه —
+        <a href="admin.html#bundles">ضيفها من لوحة التحكم</a></div>
+    </section>`;
   }
 
   async function load() {
@@ -143,39 +210,33 @@
         DB.listCourses(stage ? { stage } : {})
       ]);
       const stages = stage ? [stage] : ["primary", "prep", "secondary"];
-      const out = stages.map(st => {
-        const sb = bundles.filter(b => (b.stage || "") === st);
-        const termB = sb.filter(b => (b.kind || "term") !== "month");
-        const monB = sb.filter(b => (b.kind || "term") === "month");
-        const used = {};
-        const cards = SLOTS.map(slot => {
-          if (slot.k === "single") return singleCard(st, courses);
-          if (slot.k.indexOf("term") === 0) {
-            const n = Number(slot.k.replace("term", ""));
-            let b = termB.find(x => String(x.term || "").replace(/\D/g, "") === String(n) && !used[x.id]);
-            if (!b) b = termB.filter(x => !used[x.id])[n - 1] || null;
-            if (b) { used[b.id] = 1; return BundleCard.card(b); }
-            return isAdmin ? missingCard(slot) : "";
-          }
-          const idx = Number(slot.k.replace("m", ""));
-          const b = monB.find(x => monthIdx(x.month) === idx && !used[x.id]);
-          if (b) { used[b.id] = 1; return BundleCard.card(b); }
-          return isAdmin ? missingCard(slot) : "";
-        }).filter(Boolean);
-        if (!cards.length) return "";
-        return `<section class="cat-stage">
-          <div class="cat-head"><h2 class="cat-h">${esc(DB.stageName(st))}</h2>
-            <span class="muted" style="font-size:.85rem">${UI.num(cards.length)} منتج ظاهر</span></div>
-          <div class="prod-grid">${cards.join("")}</div>
-        </section>`;
-      }).filter(Boolean);
+      const out = [];
+      stages.forEach(st => {
+        const gs = grade ? gradesOf(st).filter(g => g.k === grade) : gradesOf(st);
+        const withMissing = !!grade && isAdmin; /* الكروت المقطّعة للأدمن بس، ولما يختار صف */
+        gs.forEach(g => {
+          const cards = cardsFor(st, g.k, bundles, courses, withMissing);
+          const shown = cards.filter(c => c.indexOf("cat-missing") === -1).length;
+          if (cards.length) out.push(section(g.n, UI.num(shown) + " منتج ظاهر", cards));
+          else if (isAdmin) out.push(emptyGrade(st, g));
+        });
+        /* منتجات من غير صف محدد: بتظهر بدل ما تختفي */
+        const looseB = bundles.filter(b => (b.stage || "") === st && !b.grade);
+        const looseC = courses.filter(c => c.stage === st && !c.grade);
+        if (looseB.length || looseC.length) {
+          const cards = cardsFor(st, "", bundles, courses, false, true);
+          if (cards.length) out.push(section(DB.stageName(st) + " — من غير صف محدد",
+            isAdmin ? "محتاجة تحديد الصف من لوحة التحكم" : "", cards));
+        }
+      });
       grid.innerHTML = out.length ? out.join("")
-        : `<div class="empty">${icon("books")}<div>مفيش كورسات ظاهرة${stage ? " في المرحلة دي" : ""} لسه.</div></div>`;
+        : `<div class="empty">${icon("books")}<div>مفيش كورسات ظاهرة${grade ? " في الصف ده" : stage ? " في المرحلة دي" : ""} لسه.</div></div>`;
       UI.reveal();
     } catch (e) {
       grid.innerHTML = `<div class="empty">مش قادرين نجيب الكورسات. ${esc(e.message || "")}</div>`;
     }
   }
+  paintChips();
   load();
 })();
 </script>

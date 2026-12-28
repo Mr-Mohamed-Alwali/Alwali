@@ -280,14 +280,20 @@
     { slug: "prep", name: "إعدادي", num: "٢", ic: "map", desc: UI.t("home.stage.prep.desc") },
     { slug: "secondary", name: "ثانوي", num: "٣", ic: "pyramid", desc: UI.t("home.stage.secondary.desc") }
   ];
-  document.getElementById("stage-grid").innerHTML = stages.map(s => `
-    <a class="stage-card reveal" href="courses.html?stage=${s.slug}">
+  const ALL_GRADES = (window.SITE_CONFIG && SITE_CONFIG.GRADES) || [];
+  document.getElementById("stage-grid").innerHTML = stages.map(s => {
+    const gs = ALL_GRADES.filter(g => g.stage === s.slug);
+    return `
+    <div class="stage-card reveal">
       <span class="num">${s.num}</span>
       <div class="ic">${icon(s.ic)}</div>
-      <h3>${s.name}</h3>
+      <h3><a class="sc-title" href="courses.html?stage=${s.slug}">${s.name}</a></h3>
       <p>${s.desc}</p>
-      <span class="go">${esc(UI.t("home.stages.cta"))} ${icon("arrow")}</span>
-    </a>`).join("");
+      <div class="stage-grades">${gs.map(g =>
+        `<a class="sg" href="courses.html?stage=${s.slug}&grade=${g.k}">${esc(g.n)}</a>`).join("")}</div>
+      <a class="go" href="courses.html?stage=${s.slug}">${esc(UI.t("home.stages.cta"))} ${icon("arrow")}</a>
+    </div>`;
+  }).join("");
 
   /* الكورسات */
   try {
