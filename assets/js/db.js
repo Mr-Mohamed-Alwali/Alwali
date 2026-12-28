@@ -725,17 +725,18 @@
       return fn;
     },
 
-    async signUp({ email, password, full_name, phone, parent_phone, stage }) {
+    async signUp({ email, password, full_name, phone, parent_phone, stage, team_request }) {
       if (!LIVE) {
         const d = demoLoad();
         if (d.profiles.some(p => p.email === email)) throw new Error("الإيميل ده مسجل قبل كده");
         d.profiles.push({ id: "u-" + Date.now(), email, full_name, phone, parent_phone: parent_phone || null,
-                          stage: stage || null, role: "student", created_at: new Date().toISOString() });
+                          stage: stage || null, role: "student", created_at: new Date().toISOString(),
+                          team_request: !!team_request, team_requested_at: team_request ? new Date().toISOString() : null });
         demoSave(d); localStorage.setItem(SESSION_KEY, email);
         await DB.loadProfile(); return profile;
       }
       const { data, error } = await sb.auth.signUp({
-        email, password, options: { data: { full_name, phone, parent_phone: parent_phone || null, stage: stage || null } }
+        email, password, options: { data: { full_name, phone, parent_phone: parent_phone || null, stage: stage || null, team_request: !!team_request } }
       });
       if (error) throw error;
       if (!data.session) {
@@ -2604,6 +2605,35 @@
   };
 
   /* ---------- المستخدمين وصلاحيات الأدمن ---------- */
+  /* ---------- طلبات الانضمام لفريق المنصة ---------- */
+  /* مجرد طلب: مفيش أي صلاحية بتتاخد منه. الموافقة بتمر من admin_set_scopes. */
+  DB.admin.teamRequests = async function () {
+    if (!LIVE) {
+      const d = demoLoad();
+      return (d.profiles || [])
+        .filter(p => p.team_request && p.role !== "admin")
+        .map(p => ({ id: p.id, full_name: p.full_name, email: p.email, phone: p.phone,
+                     requested_at: p.team_requested_at || p.created_at }));
+    }
+    try {
+      const { data, error } = await sb.rpc("admin_team_requests");
+      if (error) return [];            /* الملف SQL لسه ما اتشغّلش — التاب بتشتغل عادي */
+      return data || [];
+    } catch (e) { return []; }
+  };
+
+  DB.admin.clearTeamRequest = async function (id) {
+    if (!LIVE) {
+      const d = demoLoad();
+      const p = (d.profiles || []).find(x => x.id === id);
+      if (p) { p.team_request = false; p.team_requested_at = null; }
+      demoSave(d); return true;
+    }
+    const { error } = await sb.rpc("admin_clear_team_request", { p_user: id });
+    if (error) throw error;
+    return true;
+  };
+
   DB.admin.users = async function (q) {
     if (!LIVE) {
       const d = demoLoad();
@@ -2616,6 +2646,24 @@
     const { data, error } = await sb.rpc("admin_users", { q: q || "" });
     if (error) throw error;
     return data || [];
+  };
+
+  /* آخر دخول للأدمنز — الدالة admin_last_seen في sql/team-last-seen.sql.
+     لو مش متعملة بنرجّع null، وتبويب «الفريق» بيخفي العمود بدل ما يبوّظ. */
+  DB.admin.lastSeen = async function () {
+    if (!LIVE) {
+      const d = demoLoad();
+      const m = {};
+      (d.profiles || []).filter(p => p.role === "admin").forEach(p => { if (p.created_at) m[p.id] = p.created_at; });
+      return m;
+    }
+    try {
+      const { data, error } = await sb.rpc("admin_last_seen");
+      if (error) return null;
+      const m = {};
+      (data || []).forEach(r => { if (r && r.id) m[r.id] = r.last_sign_in_at || null; });
+      return m;
+    } catch (e) { return null; }
   };
 
   DB.admin.setStage = async function (userId, stage) {
