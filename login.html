@@ -63,6 +63,15 @@
       </div>
       
       <div class="field" data-only="register">
+        <label style="display:flex; gap:9px; align-items:flex-start; cursor:pointer; font-weight:400">
+          <input type="checkbox" id="team_request" style="margin-top:5px">
+          <span>أنا من فريق المنصة
+            <small class="hint" style="display:block">الطلب بيروح للإدارة. مش بتاخد أي صلاحية غير لما تتم الموافقة عليك.</small>
+          </span>
+        </label>
+      </div>
+
+      <div class="field" data-only="register">
         <label for="parent_phone">رقم ولي الأمر</label>
         <input class="input" id="parent_phone" name="parent_phone" type="tel" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx">
         <span class="hint">ولي أمرك يفتح صفحة المتابعة بالرقم ده ويشوف درجاتك وواجبك — من غير ما يعمل حساب.</span>
@@ -147,7 +156,8 @@
         if (!full_name) throw new Error("اكتب اسمك بالكامل.");
         const stage = document.getElementById("stage").value || "prep";
         const parent_phone = (document.getElementById("parent_phone") || {}).value || "";
-        await DB.signUp({ email, password, full_name, phone, parent_phone: parent_phone.trim(), stage });
+        const team_request = !!(document.getElementById("team_request") || {}).checked;
+        await DB.signUp({ email, password, full_name, phone, parent_phone: parent_phone.trim(), stage, team_request });
         show("تمام! حسابك اتعمل.", "ok");
       } else {
         await DB.signIn(email, password);

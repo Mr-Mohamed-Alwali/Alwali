@@ -341,6 +341,7 @@
       <div class="panel">
         <h3 style="margin:0 0 6px">الفريق</h3>
         <p class="muted" style="font-size:.84rem; margin:0 0 14px">كل اللي معاهم صلاحية على اللوحة. دوس على أي تخصص تشيله أو تضيفه، أو «شيل الصلاحية» عشان يرجع طالب عادي.</p>
+        <div id="team-requests"></div>
         <div id="team-list" class="stack"></div>
       </div>
 
@@ -1508,13 +1509,52 @@
     return bits.join(" · ");
   }
 
+  function renderTeamRequests(reqs) {
+    const box = document.getElementById("team-requests");
+    if (!box) return;
+    if (!reqs || !reqs.length) { box.innerHTML = ""; return; }
+    box.innerHTML = `<div class="panel" style="margin-bottom:14px; border-color:var(--warn)">
+      <h3 style="margin:0 0 6px">طلبات انضمام (${UI.num(reqs.length)})</h3>
+      <p class="muted" style="font-size:.82rem; margin:0 0 12px">دول سجلوا وعلّموا إنهم من الفريق. مش أدمنز لحد ما توافق.</p>
+      <div class="stack">${reqs.map(r => `<div class="user-row">
+        <div class="user-main">
+          <b>${esc(r.full_name || "بدون اسم")}</b>
+          <span class="muted" style="font-size:.8rem; text-align:right" dir="ltr">${esc(r.email || "")}${r.phone ? " · " + esc(r.phone) : ""}</span>
+          <span class="muted" style="font-size:.76rem">طلب ${esc(teamDate(r.requested_at))}</span>
+        </div>
+        <div class="scope-chips">
+          <button class="mini-btn" data-team-approve="${r.id}">موافق</button>
+          <button class="mini-btn danger" data-team-reject="${r.id}">رفض</button>
+        </div>
+      </div>`).join("")}</div>
+    </div>`;
+    box.querySelectorAll("[data-team-approve]").forEach(b => b.onclick = async () => {
+      const r = reqs.find(x => x.id === b.dataset.teamApprove); if (!r) return;
+      if (!confirm(`توافق على ${r.full_name || r.email} في الفريق؟ هياخد صلاحية «المحتوى»، وتقدر تغيّرها من تحت.`)) return;
+      try {
+        await DB.admin.setScopes(r.id, [TEAM_DEFAULT_SCOPE]);
+        await DB.admin.clearTeamRequest(r.id);
+        toast("اتضاف للفريق ✅", "ok");
+        await loadTeam();
+      } catch (e) { toast(e.message || "مش قادر أوافق", "err"); }
+    });
+    box.querySelectorAll("[data-team-reject]").forEach(b => b.onclick = async () => {
+      const r = reqs.find(x => x.id === b.dataset.teamReject); if (!r) return;
+      if (!confirm(`ترفض طلب ${r.full_name || r.email}؟`)) return;
+      try { await DB.admin.clearTeamRequest(r.id); toast("اترفض", "ok"); await loadTeam(); }
+      catch (e) { toast(e.message || "مش قادر أرفض", "err"); }
+    });
+  }
+
   async function loadTeam() {
     const box = document.getElementById("team-list");
     box.innerHTML = `<div class="muted" style="font-size:.85rem">بيحمّل…</div>`;
-    const [all, lastSeen] = await Promise.all([
+    const [all, lastSeen, reqs] = await Promise.all([
       DB.admin.users(""),
-      DB.admin.lastSeen().catch(() => null)
+      DB.admin.lastSeen().catch(() => null),
+      DB.admin.teamRequests().catch(() => [])
     ]);
+    renderTeamRequests(reqs);
     const rows = (all || []).filter(u => u.role === "admin");
     if (!rows.length) { box.innerHTML = `<div class="empty">مفيش حد في الفريق غيرك — غريبة، راجع صلاحياتك.</div>`; return; }
     const myId = (DB.me() || {}).id;
