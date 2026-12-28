@@ -2668,10 +2668,21 @@
     /* دالة admin_users مش بترجّع المرحلة، فبنجيبها من البروفايلات —
        الأدمن مسموح له يقرا كل البروفايلات، فمفيش أي SQL جديد */
     try {
-      const { data: profs } = await sb.from("profiles").select("id,stage");
+      let profs = null;
+      const r1 = await sb.from("profiles").select("id,stage,is_owner");
+      if (!r1.error) profs = r1.data;
+      else {
+        /* العمود is_owner لسه ما اتعملش — بنكمل من غيره */
+        const r2 = await sb.from("profiles").select("id,stage");
+        profs = r2.data || [];
+      }
       const byId = {};
-      (profs || []).forEach(p => { byId[p.id] = p.stage || null; });
-      rows.forEach(u => { if (u.stage === undefined) u.stage = byId[u.id] || null; });
+      (profs || []).forEach(p => { byId[p.id] = p; });
+      rows.forEach(u => {
+        const p = byId[u.id] || {};
+        if (u.stage === undefined) u.stage = p.stage || null;
+        if (u.is_owner === undefined) u.is_owner = !!p.is_owner;
+      });
     } catch (e) { /* لو القراءة فشلت، الخانة تفضل فاضية زي الأول */ }
     return rows;
   };
