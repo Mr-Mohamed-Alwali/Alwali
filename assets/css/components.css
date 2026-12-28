@@ -4,6 +4,23 @@
 
 /* ============ كروت الصفوف ============ */
 .stage-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+/* صورة المدرس ورا كروت المراحل — الكروت راكبة على إيديه.
+   المقاس والتداخل جايين من متغيّرين بيحطهم index.html من «محتوى الموقع». */
+.stages-hero{position:relative; display:flex; flex-direction:column; align-items:center;
+  --stages-h:1080px; --stages-lift:720px; --stages-peek:26px}
+/* الكادر بيتقص عند أول الكروت — عشان الباقي يبقى متغطي فعلاً ومفيش رجلين بتبان من بين الكروت */
+.stages-figure-wrap{
+  width:100%; overflow:hidden;
+  height:calc(var(--stages-h) - var(--stages-lift) + var(--stages-peek));
+  display:flex; justify-content:center; align-items:flex-start;
+}
+.stages-figure{
+  display:block; flex:0 0 auto;
+  height:var(--stages-h); aspect-ratio:1017/1528;
+  max-width:100%; object-fit:contain; object-position:top center;
+  pointer-events:none; user-select:none; -webkit-user-drag:none;
+}
+.stages-hero .stage-grid{position:relative; z-index:2; width:100%; margin-top:calc(-1 * var(--stages-peek))}
 .stage-card{
   position:relative; display:block; padding:26px 24px 22px;
   border-radius:var(--r-lg); border:1px solid var(--line);
@@ -608,6 +625,9 @@ td .row-actions{display:flex; gap:6px; flex-wrap:wrap}
 @media (max-width:760px){
   .stat{padding:14px 16px}
   .stage-grid{grid-template-columns:1fr}
+  /* الموبايل: الكروت بس — صورة المدرس مش بتظهر خالص */
+  .stages-figure-wrap{display:none}
+  .stages-hero .stage-grid{margin-top:0}
   .course-grid{grid-template-columns:1fr}
   .stat-grid{grid-template-columns:1fr}
   .form-row{grid-template-columns:1fr}
