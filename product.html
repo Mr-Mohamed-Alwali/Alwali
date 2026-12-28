@@ -191,10 +191,11 @@
     const tc = document.getElementById("teacher-card");
     const tName = UI.t("site.teacher_name") || (window.SITE_CONFIG && SITE_CONFIG.TEACHER_NAME) || "محمد صبحي";
     const tRole = UI.t("site.teacher_role") || "أستاذ الدراسات الاجتماعية والتاريخ";
-    const tImg = UI.t("site.teacher_photo") || "assets/img/crest.svg";
+    const tImg = UI.t("image.teacher") || UI.t("site.teacher_photo") || (window.SITE_CONFIG && SITE_CONFIG.TEACHER_PHOTO) || "assets/img/crest.svg";
+    const tIsPhoto = tImg !== "assets/img/crest.svg";
     tc.hidden = false;
     tc.innerHTML = `<div style="text-align:end"><div class="tc-name">أ/ ${esc(tName)}</div>
-      <div class="tc-role">${esc(tRole)}</div></div><img src="${esc(tImg)}" alt="${esc(tName)}">`;
+      <div class="tc-role">${esc(tRole)}</div></div><img${tIsPhoto ? ' class="tc-photo"' : ""} src="${esc(tImg)}" alt="${esc(tName)}">`;
   }
 
   /* ---------- وصف على شكل سطور بمية زرقاء ---------- */

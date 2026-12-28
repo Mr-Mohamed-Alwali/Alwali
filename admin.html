@@ -45,6 +45,7 @@
       <button data-panel="bundles">الباقات</button>
       <button data-panel="exams">الامتحانات</button>
       <button data-panel="users">المستخدمين</button>
+      <button data-panel="team">الفريق</button>
       <button data-panel="support">دعم المنصة</button>
       <button data-panel="payments">المدفوعات</button>
     </div>
@@ -336,6 +337,21 @@
       </div>
     </section>
 
+    <section data-view="team" class="hide">
+      <div class="panel">
+        <h3 style="margin:0 0 6px">الفريق</h3>
+        <p class="muted" style="font-size:.84rem; margin:0 0 14px">كل اللي معاهم صلاحية على اللوحة. دوس على أي تخصص تشيله أو تضيفه، أو «شيل الصلاحية» عشان يرجع طالب عادي.</p>
+        <div id="team-list" class="stack"></div>
+      </div>
+
+      <div class="panel" style="margin-top:14px">
+        <h3 style="margin:0 0 6px">ضيف حد للفريق</h3>
+        <p class="muted" style="font-size:.84rem; margin:0 0 12px">دوّر بالاسم أو الإيميل أو الموبايل. الطلبة بس اللي بيظهروا هنا.</p>
+        <input class="input" id="team-q" placeholder="ابحث عن حد تضيفه للفريق" autocomplete="off">
+        <div id="team-search" class="stack" style="margin-top:12px"></div>
+      </div>
+    </section>
+
     <section data-view="bundles" class="hide">
       <div class="panel-grid">
         <div class="card-panel">
@@ -611,7 +627,7 @@
   (function scopeTabs() {
     const MAP = { students: "students", payments: "students", courses: "content", lessons: "content",
                   content: "content", bundles: "content", codes: "codes", scodes: "codes", palette: "content", pages: "content", science: "science",
-                  support: "support", users: "full" };
+                  support: "support", users: "full", team: "full" };
     let visible = 0, first = null;
     document.querySelectorAll(".admin-tabs [data-panel]").forEach(b => {
       const need = MAP[b.dataset.panel];
@@ -646,6 +662,7 @@
     if (b.dataset.panel === "bundles") loadBundles().catch(e => toast(e.message, "err"));
     if (b.dataset.panel === "exams") loadExams().catch(e => toast(e.message, "err"));
     if (b.dataset.panel === "users") loadUsers().catch(e => toast(e.message, "err"));
+    if (b.dataset.panel === "team") loadTeam().catch(e => toast(e.message, "err"));
     if (b.dataset.panel === "support") loadSupport().catch(e => toast(e.message, "err"));
   });
 
@@ -1477,6 +1494,116 @@
     });
   }
   document.getElementById("users-q").oninput = () => { clearTimeout(window.__uq); window.__uq = setTimeout(() => loadUsers().catch(() => {}), 300); };
+
+  /* ---------- الفريق (الأدمنز بس) ---------- */
+  const TEAM_DEFAULT_SCOPE = "content";
+  const scopeName = k => (SCOPES.find(s => s.k === k) || {}).n || k;
+  const teamDate = iso => iso ? new Date(iso).toLocaleDateString("ar-EG") : "";
+
+  /* السطر الصغير تحت الاسم: انضم امتى + آخر دخول (لو الدالة متعملة في الداتابيز) */
+  function teamMeta(u, lastSeen) {
+    const bits = [];
+    if (u.created_at) bits.push("انضم " + teamDate(u.created_at));
+    if (lastSeen !== null) bits.push(lastSeen && lastSeen[u.id] ? "آخر دخول " + teamDate(lastSeen[u.id]) : "ما دخلش لسه");
+    return bits.join(" · ");
+  }
+
+  async function loadTeam() {
+    const box = document.getElementById("team-list");
+    box.innerHTML = `<div class="muted" style="font-size:.85rem">بيحمّل…</div>`;
+    const [all, lastSeen] = await Promise.all([
+      DB.admin.users(""),
+      DB.admin.lastSeen().catch(() => null)
+    ]);
+    const rows = (all || []).filter(u => u.role === "admin");
+    if (!rows.length) { box.innerHTML = `<div class="empty">مفيش حد في الفريق غيرك — غريبة، راجع صلاحياتك.</div>`; return; }
+    const myId = (DB.me() || {}).id;
+    box.innerHTML = rows.map(u => {
+      const sc = u.admin_scopes || [];
+      /* «أدمن كامل» معناها كل حاجة، فبنعرض كل التخصصات مولّعة */
+      const hasAll = sc.indexOf("full") > -1;
+      const chips = SCOPES.map(s => `<button class="scope-chip${(hasAll || sc.indexOf(s.k) > -1) ? " is-on" : ""}" data-team-scope="${s.k}" data-uid="${u.id}">${s.n}</button>`).join("");
+      return `<div class="user-row">
+        <div class="user-main">
+          <b>${esc(u.full_name || "بدون اسم")}${u.id === myId ? ' <span class="muted" style="font-weight:400; font-size:.78rem">(انت)</span>' : ""}</b>
+          <span class="muted" style="font-size:.8rem; text-align:right" dir="ltr">${esc(u.email || "")}${u.phone ? " · " + esc(u.phone) : ""}</span>
+          <span class="muted" style="font-size:.76rem">${esc(teamMeta(u, lastSeen))}</span>
+        </div>
+        <div class="scope-chips">${chips}<button class="mini-btn danger" style="margin-inline-start:auto" data-team-remove="${u.id}">شيل الصلاحية</button></div>
+      </div>`;
+    }).join("");
+
+    box.querySelectorAll("[data-team-scope]").forEach(btn => btn.onclick = async () => {
+      const u = rows.find(x => x.id === btn.dataset.uid);
+      if (!u) return;
+      const k = btn.dataset.teamScope;
+      let sc = (u.admin_scopes || []).slice();
+      /* «أدمن كامل» قبل أي تعديل بيتفكّ لقايمة صريحة،
+         عشان مايشيلش كل الصلاحيات لما تدوس على تخصص واحد */
+      if (sc.indexOf("full") > -1) sc = SCOPES.filter(x => x.k !== "full").map(x => x.k);
+      if (k === "full") sc = [];
+      else sc = sc.indexOf(k) > -1 ? sc.filter(x => x !== k) : sc.concat([k]);
+      if (!sc.length && !confirm(`ده هيشيل صلاحية ${u.full_name || u.email} خالص ويرجّعه طالب. تكمل؟`)) return;
+      try {
+        await DB.admin.setScopes(u.id, sc);
+        /* دالة admin_set_scopes في الداتابيز بتشيل أي تخصص مش في قايمتها،
+           و«science» كان ناقص منها — بنتأكد إنه اتسجل فعلاً بدل ما يختفي في السكات */
+        if (sc.indexOf("science") > -1) {
+          const after = (await DB.admin.users("")).find(x => x.id === u.id) || {};
+          if ((after.admin_scopes || []).indexOf("science") < 0)
+            toast("«المحتوى العلمي» مااتسجلش — شغّل ملف sql/fix-science-scope.sql", "err");
+          else toast("اتحفظ ✅", "ok");
+        } else toast("اتحفظ ✅", "ok");
+        await loadTeam();
+      }
+      catch (e) { toast(e.message || "مش قادر أعدّل الصلاحية", "err"); }
+    });
+
+    box.querySelectorAll("[data-team-remove]").forEach(btn => btn.onclick = async () => {
+      const u = rows.find(x => x.id === btn.dataset.teamRemove);
+      if (!u) return;
+      const self = u.id === (DB.me() || {}).id;
+      const msg = self
+        ? "ده حسابك انت. لو شلت صلاحيتك هتخرج من لوحة التحكم على طول، ومش هتقدر ترجعها من الموقع — لازم من الداتابيز. متأكد؟"
+        : `تشيل صلاحية ${u.full_name || u.email}؟ هيرجع طالب عادي، وحسابه وكل حاجة عليه بتفضل زي ما هي.`;
+      if (!confirm(msg)) return;
+      try { await DB.admin.setScopes(u.id, []); toast("اتشالت الصلاحية", "ok"); await loadTeam(); }
+      catch (e) { toast(e.message || "مش قادر أشيل الصلاحية", "err"); }
+    });
+  }
+
+  async function searchTeam(q) {
+    const box = document.getElementById("team-search");
+    const t = String(q || "").trim();
+    if (!t) { box.innerHTML = ""; return; }
+    box.innerHTML = `<div class="muted" style="font-size:.85rem">بيدوّر…</div>`;
+    const rows = (await DB.admin.users(t)).filter(u => u.role !== "admin");
+    if (!rows.length) { box.innerHTML = `<div class="empty">مفيش طالب بالاسم ده. جرّب الإيميل أو الموبايل.</div>`; return; }
+    box.innerHTML = rows.slice(0, 20).map(u => `<div class="user-row">
+        <div class="user-main">
+          <b>${esc(u.full_name || "بدون اسم")}</b>
+          <span class="muted" style="font-size:.8rem; text-align:right" dir="ltr">${esc(u.email || "")}${u.phone ? " · " + esc(u.phone) : ""}</span>
+        </div>
+        <button class="mini-btn" data-team-add="${u.id}">ضيف للفريق</button>
+      </div>`).join("");
+    box.querySelectorAll("[data-team-add]").forEach(btn => btn.onclick = async () => {
+      const u = rows.find(x => x.id === btn.dataset.teamAdd);
+      if (!u) return;
+      if (!confirm(`تضيف ${u.full_name || u.email} للفريق بصلاحية «${scopeName(TEAM_DEFAULT_SCOPE)}»؟ تقدر تغيّرها أو تشيلها بعدين.`)) return;
+      try {
+        await DB.admin.setScopes(u.id, [TEAM_DEFAULT_SCOPE]);
+        toast("بقى في الفريق ✅", "ok");
+        document.getElementById("team-q").value = "";
+        box.innerHTML = "";
+        await loadTeam();
+      } catch (e) { toast(e.message || "مش قادر أضيفه", "err"); }
+    });
+  }
+
+  document.getElementById("team-q").oninput = () => {
+    clearTimeout(window.__tq);
+    window.__tq = setTimeout(() => searchTeam(document.getElementById("team-q").value).catch(e => toast(e.message || "مش قادر أدوّر", "err")), 300);
+  };
 
   /* رفع غلاف الباقة — نفس طريقة صور الأفاتار */
   document.getElementById("bundle-cover-file").onchange = async e => {
