@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صفحة</title>
+<link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
+<script>(function(){try{var s=localStorage.getItem("sobhy_theme");var t=s||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<script src="assets/js/palette.js"></script>
+</head>
+<body data-title="صفحة">
+<div id="site-header"></div>
+
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <div class="crumbs" id="crumbs"><a href="index.html">الرئيسية</a><span>/</span><span id="crumb-here">صفحة</span></div>
+      <h1 id="pg-title">…</h1>
+      <p class="muted" id="pg-sub"></p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:6px">
+    <div class="wrap" style="max-width:860px">
+      <article class="page-body" id="pg-body"></article>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/anytext.js"></script>
+<script src="assets/js/card.js"></script>
+<script>
+(async function () {
+  await UI.boot();
+  const slug = UI.param("s") || "";
+  const body = document.getElementById("pg-body");
+  if (!slug) {
+    document.getElementById("pg-title").textContent = "الصفحة مش موجودة";
+    body.innerHTML = `<div class="empty">الرابط ناقص. ارجع من <a href="index.html">الرئيسية</a>.</div>`;
+    return;
+  }
+  const pg = await DB.page(slug);
+  if (!pg || pg.is_published === false) {
+    document.getElementById("pg-title").textContent = "الصفحة مش موجودة";
+    body.innerHTML = `<div class="empty">الصفحة دي مش موجودة أو اتشالت. ارجع من <a href="index.html">الرئيسية</a>.</div>`;
+    return;
+  }
+  document.getElementById("pg-title").textContent = pg.title || "";
+  document.getElementById("crumb-here").textContent = pg.title || "";
+  const sub = document.getElementById("pg-sub");
+  if (pg.subtitle) sub.textContent = pg.subtitle; else sub.remove();
+  body.innerHTML = pg.body_html || "";
+  document.title = (pg.title || "صفحة") + " — " + ((window.SITE_CONFIG && SITE_CONFIG.SITE_NAME) || "");
+  UI.brand(pg.title || "صفحة", { description: pg.subtitle || "" });
+  UI.reveal();
+})();
+</script>
+</body>
+</html>

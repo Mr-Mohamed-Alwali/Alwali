@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/components.css">
+<script src="assets/js/palette.js"></script>
 <link rel="canonical" href="https://mr-mohamed-alwali.github.io/Alwali/c/aljghrafya-alsf-althany-althanwy">
 </head>
 <body data-title="الكورس">
@@ -64,7 +65,8 @@
             <a class="btn btn-brand btn-block" href="#lessons" data-edit="course.watch">اتفرّج على الدروس</a>
           </div>
 
-          <div id="pay-box">
+          <button class="btn btn-primary btn-block pp-buy-cta" type="button" id="buy-open">اشترك الآن !</button>
+          <div id="pay-box" class="hide">
             <div class="pay-switch" role="tablist" aria-label="طريقة الاشتراك">
               <button type="button" data-paymode="cash" class="is-active" role="tab" data-edit="course.pay_cash">فودافون كاش</button>
               <button type="button" data-paymode="code" role="tab" data-edit="course.pay_code">كود سنتر</button>
@@ -118,6 +120,7 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/anytext.js"></script>
 <script src="assets/js/bundle.js"></script>
 <script src="assets/js/edit.js"></script>
 <script src="assets/js/avatar.js"></script>
@@ -173,6 +176,13 @@
     if (gated && stripHost) stripHost.innerHTML = BundleUI.stripHTML(gate);
     const stateEl = document.getElementById("sub-state");
     const payBox = document.getElementById("pay-box");
+    const buyOpen = document.getElementById("buy-open");
+    if (buyOpen) buyOpen.onclick = () => {
+      payBox.classList.remove("hide");
+      buyOpen.classList.add("hide");
+      const f = document.getElementById("sf-sender");
+      if (f) { f.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => f.focus(), 250); }
+    };
     const activeBox = document.getElementById("active-box");
     const form = document.getElementById("sub-form");
     const msg = document.getElementById("sf-msg");
@@ -184,16 +194,19 @@
       stateEl.innerHTML = `<span class="badge badge-active">${icon("check")} مفتوح بالباقة</span>
         <div style="font-size:.8rem; margin-top:8px">الكورس ده جاي مع <b>${esc(gate.bundle.title)}</b> — مش محتاج تدفع تاني.</div>`;
       payBox.classList.add("hide");
+      if (buyOpen) buyOpen.classList.add("hide");
       activeBox.classList.remove("hide");
     } else if (gated && gateLocked) {
       stateEl.innerHTML = `<span class="badge badge-off">${icon("lock")} مقفول لسه</span>
         <div style="font-size:.8rem; margin-top:8px">الكورس ده بيفتح بعد ما تخلّص اللي قبله في الباقة.</div>`;
       payBox.classList.add("hide");
+      if (buyOpen) buyOpen.classList.add("hide");
       activeBox.innerHTML = `<a class="btn btn-brand btn-block" href="product.html?id=${gate.bundle.id}">شوف المسار كله</a>`;
       activeBox.classList.remove("hide");
     } else if (active) {
       stateEl.innerHTML = `<span class="badge badge-active">${icon("check")} اشتراكك مفعّل</span>`;
       payBox.classList.add("hide");
+      if (buyOpen) buyOpen.classList.add("hide");
       activeBox.classList.remove("hide");
     } else if (pending) {
       stateEl.innerHTML = `<span class="badge badge-pending">طلبك وصل ومستني التفعيل</span>

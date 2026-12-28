@@ -480,8 +480,15 @@
       if (!LIVE) { profile = demoUser(); emit(); return profile; }
       const { data: { user } } = await sb.auth.getUser();
       if (!user) { profile = null; emit(); return null; }
-      const { data, error } = await sb.from("profiles")
-        .select("id,full_name,phone,role,email").eq("id", user.id).maybeSingle();
+      /* parent_phone / admin_scopes ممكن ما يكونوش موجودين لو الـSQL الجديد لسه ما اتشغّلش —
+         لو الاستعلام رجع خطأ بنرجع للأعمدة القديمة بدل ما الحساب يقع. */
+      let data = null, error = null;
+      ({ data, error } = await sb.from("profiles")
+        .select("id,full_name,phone,role,email,parent_phone,admin_scopes").eq("id", user.id).maybeSingle());
+      if (error) {
+        ({ data, error } = await sb.from("profiles")
+          .select("id,full_name,phone,role,email").eq("id", user.id).maybeSingle());
+      }
       profile = error ? null : Object.assign({ email: user.email }, data);
       emit();
       return profile;
@@ -617,6 +624,41 @@
       catch (e) { return ""; }
     },
 
+    /* تعديل رقم ولي الأمر من صفحتي */
+    async updateParentPhone(phone) {
+      const ph = String(phone || "").replace(/[^0-9]/g, "");
+      if (!LIVE) {
+        const d = demoLoad();
+        const p = (d.profiles || []).find(x => x.email === localStorage.getItem(SESSION_KEY));
+        if (p) { p.parent_phone = ph || null; demoSave(d); }
+        if (profile) profile.parent_phone = ph || null;
+        emit();
+        return true;
+      }
+      if (!profile) throw new Error("سجّل دخول الأول");
+      const { error } = await sb.from("profiles").update({ parent_phone: ph || null }).eq("id", profile.id);
+      if (error) throw error;
+      profile.parent_phone = ph || null;
+      emit();
+      return true;
+    },
+
+    /* ملخص ولي الأمر برقمه — بيستخدم RPC parent_summary_by_phone */
+    async parentSummaryByPhone(phone) {
+      const ph = String(phone || "").replace(/[^0-9]/g, "");
+      if (!ph) throw new Error("اكتب رقم ولي الأمر");
+      if (!LIVE) {
+        const d = demoLoad();
+        const p = (d.profiles || []).find(x => String(x.parent_phone || "").replace(/[^0-9]/g, "") === ph);
+        if (!p) return { ok: false, reason: "no_student" };
+        const full = await DB.parentSummary(p.parent_token || "");
+        return full && full.ok ? full : { ok: false, reason: "no_student" };
+      }
+      const { data, error } = await sb.rpc("parent_summary_by_phone", { p_phone: ph });
+      if (error) throw error;
+      return data || { ok: false, reason: "no_student" };
+    },
+
     async parentSummary(token) {
       if (!LIVE) {
         const d = demoLoad();
@@ -683,16 +725,17 @@
       return fn;
     },
 
-    async signUp({ email, password, full_name, phone, stage }) {
+    async signUp({ email, password, full_name, phone, parent_phone, stage }) {
       if (!LIVE) {
         const d = demoLoad();
         if (d.profiles.some(p => p.email === email)) throw new Error("الإيميل ده مسجل قبل كده");
-        d.profiles.push({ id: "u-" + Date.now(), email, full_name, phone, stage: stage || null, role: "student", created_at: new Date().toISOString() });
+        d.profiles.push({ id: "u-" + Date.now(), email, full_name, phone, parent_phone: parent_phone || null,
+                          stage: stage || null, role: "student", created_at: new Date().toISOString() });
         demoSave(d); localStorage.setItem(SESSION_KEY, email);
         await DB.loadProfile(); return profile;
       }
       const { data, error } = await sb.auth.signUp({
-        email, password, options: { data: { full_name, phone, stage: stage || null } }
+        email, password, options: { data: { full_name, phone, parent_phone: parent_phone || null, stage: stage || null } }
       });
       if (error) throw error;
       if (!data.session) {
@@ -1635,6 +1678,8 @@
       title: e.title, description: e.description || null, stage: e.stage || null, grade: e.grade || null,
       cover_url: e.cover_url || null,
       bundle_id: e.bundle_id || null, duration_minutes: Number(e.duration_minutes) || 30,
+      kind: e.kind === "final" ? "final" : "lesson",
+      close_after_days: (e.kind === "final" && Number(e.close_after_days) > 0) ? Math.round(Number(e.close_after_days)) : null,
       pass_mark: Number(e.pass_mark) || 0,
       scope_flags: Array.isArray(e.scope_flags) ? e.scope_flags.filter(x => EXAM_SCOPE_KEYS.indexOf(x) > -1) : [],
       status: e.status || "draft", price: Number(e.price) || 0, sell_alone: !!e.sell_alone,
@@ -1728,6 +1773,7 @@
         if (!(e.scope_flags || []).length) throw new Error("حدد الامتحان ده ينزل فين (منفرد / شهري / ترم) قبل النشر");
       }
       e.status = status; e.total_mark = total;
+      if (status === "published" && !e.published_at) e.published_at = new Date().toISOString();
       demoSave(d); return true;
     }
     const { error } = await sb.rpc("exam_set_status", { p_exam: id, p_status: status });
@@ -1928,6 +1974,313 @@
     const { data, error } = await sb.rpc("exams_visible", { p_stage: stage || null });
     if (error) throw error;
     return data || [];
+  };
+
+  /* ================= دعم الطلاب / المحتوى العلمي ================= */
+  const SCI_KINDS = { lesson: "درس", homework: "واجب", exam: "امتحان" };
+  function demoScience() {
+    const d = demoLoad();
+    d.sci_questions = d.sci_questions || [];
+    d.sci_messages = d.sci_messages || [];
+    d.sci_faq = d.sci_faq || [];
+    return d;
+  }
+
+  DB.science = {
+    kinds: SCI_KINDS,
+
+    /* هل الطالب مشترك في أي كورس؟ (بيحدد لو الصفحة مفتوحة ولا مقفولة) */
+    async canAsk() {
+      if (DB.isAdmin()) return true;
+      const me = DB.me();
+      if (!me) return false;
+      try {
+        const list = await DB.myCourses();
+        return Array.isArray(list) && list.length > 0;
+      } catch (e) { return false; }
+    },
+
+    async myQuestions() {
+      const me = DB.me();
+      if (!me) return [];
+      if (!LIVE) {
+        const d = demoScience();
+        return d.sci_questions.filter(q => q.student_id === me.id)
+          .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      }
+      const { data, error } = await sb.from("science_questions")
+        .select("id,course_id,course_title,item_kind,item_title,body,status,created_at,answered_at")
+        .eq("student_id", me.id).order("created_at", { ascending: false });
+      if (error) return [];
+      return data || [];
+    },
+
+    async ask(q) {
+      const me = DB.me();
+      if (!me) throw new Error("سجّل دخول الأول");
+      const row = {
+        student_id: me.id, student_name: me.full_name || me.email,
+        course_id: q.course_id || null, course_title: q.course_title || null,
+        item_kind: q.item_kind || "lesson", item_title: q.item_title || null,
+        body: String(q.body || "").trim(),
+        image_url: q.image_url || null, voice_url: q.voice_url || null,
+        status: "waiting", created_at: new Date().toISOString()
+      };
+      if (!row.body && !row.image_url && !row.voice_url) throw new Error("اكتب سؤالك الأول");
+      if (!LIVE) {
+        const d = demoScience();
+        row.id = "sq" + Date.now();
+        d.sci_questions.push(row);
+        d.sci_messages.push({ id: "sm" + Date.now(), question_id: row.id, author_role: "student",
+          author_name: row.student_name, body: row.body, image_url: row.image_url, voice_url: row.voice_url,
+          created_at: row.created_at });
+        demoSave(d);
+        return row;
+      }
+      const { data, error } = await sb.from("science_questions").insert(row).select().maybeSingle();
+      if (error) throw error;
+      await sb.from("science_messages").insert({
+        question_id: data.id, author_id: me.id, author_role: "student",
+        author_name: row.student_name, body: row.body,
+        image_url: row.image_url, voice_url: row.voice_url
+      });
+      return data;
+    },
+
+    async thread(id) {
+      if (!LIVE) {
+        const d = demoScience();
+        const q = d.sci_questions.find(x => x.id === id);
+        if (!q) return null;
+        return Object.assign({}, q, {
+          messages: d.sci_messages.filter(m => m.question_id === id)
+            .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+        });
+      }
+      const { data: q, error } = await sb.from("science_questions").select("*").eq("id", id).maybeSingle();
+      if (error) throw error;
+      if (!q) return null;
+      const { data: msgs } = await sb.from("science_messages").select("*")
+        .eq("question_id", id).order("created_at", { ascending: true });
+      return Object.assign({}, q, { messages: msgs || [] });
+    },
+
+    async reply(questionId, msg) {
+      const me = DB.me();
+      if (!me) throw new Error("سجّل دخول الأول");
+      const isTeam = DB.isAdmin();
+      const row = {
+        question_id: questionId, author_id: me.id,
+        author_role: isTeam ? (msg.asTeacher ? "teacher" : "team") : "student",
+        author_name: me.full_name || me.email,
+        body: String(msg.body || "").trim(),
+        image_url: msg.image_url || null, voice_url: msg.voice_url || null,
+        created_at: new Date().toISOString()
+      };
+      if (!row.body && !row.image_url && !row.voice_url) throw new Error("اكتب الرد الأول");
+      if (!LIVE) {
+        const d = demoScience();
+        row.id = "sm" + Date.now();
+        d.sci_messages.push(row);
+        const q = d.sci_questions.find(x => x.id === questionId);
+        if (q && isTeam) { q.status = "answered"; q.answered_at = row.created_at; }
+        demoSave(d);
+        return row;
+      }
+      const { data, error } = await sb.from("science_messages").insert(row).select().maybeSingle();
+      if (error) throw error;
+      if (isTeam) {
+        await sb.from("science_questions").update({ status: "answered", answered_at: row.created_at })
+          .eq("id", questionId).eq("status", "waiting");
+      }
+      return data;
+    },
+
+    /* تحويل السؤال لدعم المنصة (سؤال مش علمي) */
+    async forwardToSupport(questionId) {
+      if (!LIVE) {
+        const d = demoScience();
+        const q = d.sci_questions.find(x => x.id === questionId);
+        if (q) { q.forwarded = true; q.status = "answered"; demoSave(d); }
+        return true;
+      }
+      const { error } = await sb.from("science_questions")
+        .update({ forwarded: true, status: "answered", answered_at: new Date().toISOString() })
+        .eq("id", questionId);
+      if (error) throw error;
+      return true;
+    },
+
+    async faq() {
+      if (!LIVE) {
+        const d = demoScience();
+        return d.sci_faq.filter(f => f.published !== false).sort((a, b) => (a.sort || 100) - (b.sort || 100));
+      }
+      const { data, error } = await sb.from("science_faq")
+        .select("id,question_text,answer_text,sort").eq("published", true).order("sort", { ascending: true });
+      if (error) return [];
+      return data || [];
+    }
+  };
+
+  DB.admin.science = {
+    /* صندوق الوارد: الأقدم الأول — والمتأخر عن ٦٠ دقيقة بيتحط فوق */
+    async inbox() {
+      if (!LIVE) {
+        const d = demoScience();
+        return d.sci_questions.slice().sort((a, b) => {
+          const fa = a.status === "waiting", fb = b.status === "waiting";
+          if (fa !== fb) return fa ? -1 : 1;
+          return new Date(a.created_at) - new Date(b.created_at);
+        });
+      }
+      const { data, error } = await sb.from("science_questions").select("*")
+        .order("created_at", { ascending: true });
+      if (error) return [];
+      return (data || []).sort((a, b) => {
+        const fa = a.status === "waiting", fb = b.status === "waiting";
+        if (fa !== fb) return fa ? -1 : 1;
+        return new Date(a.created_at) - new Date(b.created_at);
+      });
+    },
+
+    async faqList() {
+      if (!LIVE) { const d = demoScience(); return d.sci_faq.slice(); }
+      const { data, error } = await sb.from("science_faq").select("*").order("sort", { ascending: true });
+      if (error) return [];
+      return data || [];
+    },
+
+    async publishFaq(questionId, questionText, answerText) {
+      if (!LIVE) {
+        const d = demoScience();
+        d.sci_faq.push({ id: "sf" + Date.now(), question_id: questionId, question_text: questionText,
+          answer_text: answerText, published: true, sort: (d.sci_faq.length + 1) * 10,
+          created_at: new Date().toISOString() });
+        demoSave(d); return true;
+      }
+      const { error } = await sb.from("science_faq").insert({
+        question_id: questionId, question_text: questionText, answer_text: answerText,
+        published: true, sort: 100
+      });
+      if (error) throw error;
+      return true;
+    },
+
+    async unpublishFaq(id) {
+      if (!LIVE) {
+        const d = demoScience();
+        d.sci_faq = d.sci_faq.filter(f => f.id !== id);
+        demoSave(d); return true;
+      }
+      const { error } = await sb.from("science_faq").delete().eq("id", id);
+      if (error) throw error;
+      return true;
+    }
+  };
+
+  /* ================= الصفحات اللي الأدمن بيضيفها ================= */
+  DB.pages = async function () {
+    if (!LIVE) {
+      const d = demoLoad();
+      return (d.pages || []).filter(p => p.is_published !== false)
+        .sort((a, b) => (a.sort || 100) - (b.sort || 100));
+    }
+    try {
+      const { data, error } = await sb.from("site_pages")
+        .select("id,slug,title,subtitle,body_html,in_nav,sort,is_published")
+        .eq("is_published", true).order("sort", { ascending: true });
+      if (error) throw error;
+      return data || [];
+    } catch (e) { return []; }   // الجدول لسه ما اتعملش؟ الموقع بيفضل شغال عادي
+  };
+
+  DB.page = async function (slug) {
+    const s2 = String(slug || "").trim();
+    if (!s2) return null;
+    if (!LIVE) {
+      const d = demoLoad();
+      return (d.pages || []).find(p => p.slug === s2) || null;
+    }
+    try {
+      const { data, error } = await sb.from("site_pages")
+        .select("id,slug,title,subtitle,body_html,in_nav,sort,is_published")
+        .eq("slug", s2).maybeSingle();
+      if (error) throw error;
+      return data || null;
+    } catch (e) { return null; }
+  };
+
+  DB.admin.pages = async function () {
+    if (!LIVE) {
+      const d = demoLoad();
+      return (d.pages || []).slice().sort((a, b) => (a.sort || 100) - (b.sort || 100));
+    }
+    try {
+      const { data, error } = await sb.from("site_pages")
+        .select("id,slug,title,subtitle,body_html,in_nav,sort,is_published")
+        .order("sort", { ascending: true });
+      if (error) throw error;
+      return data || [];
+    } catch (e) { return []; }
+  };
+
+  DB.admin.savePage = async function (pg) {
+    const row = {
+      slug: String(pg.slug || "").trim().toLowerCase().replace(/\s+/g, "-"),
+      title: String(pg.title || "").trim(),
+      subtitle: pg.subtitle || null,
+      body_html: pg.body_html || "",
+      in_nav: !!pg.in_nav,
+      sort: Number(pg.sort) || 100,
+      is_published: pg.is_published !== false,
+      updated_at: new Date().toISOString()
+    };
+    if (!row.slug) throw new Error("اكتب رابط الصفحة (slug)");
+    if (!row.title) throw new Error("اكتب عنوان الصفحة");
+    if (!LIVE) {
+      const d = demoLoad();
+      d.pages = d.pages || [];
+      if (pg.id) { const x = d.pages.find(v => v.id === pg.id); if (x) Object.assign(x, row); }
+      else { row.id = "pg" + Date.now(); d.pages.push(row); }
+      demoSave(d);
+      return d.pages.find(v => v.id === (pg.id || row.id));
+    }
+    if (pg.id) {
+      const { data, error } = await sb.from("site_pages").update(row).eq("id", pg.id).select().maybeSingle();
+      if (error) throw error; return data;
+    }
+    const { data, error } = await sb.from("site_pages").insert(row).select().maybeSingle();
+    if (error) throw error; return data;
+  };
+
+  DB.admin.deletePage = async function (id) {
+    if (!id) return false;
+    if (!LIVE) {
+      const d = demoLoad();
+      d.pages = (d.pages || []).filter(p => p.id !== id);
+      demoSave(d); return true;
+    }
+    const { error } = await sb.from("site_pages").delete().eq("id", id);
+    if (error) throw error; return true;
+  };
+
+  /* ترتيب الصفحات: بيمرر مصفوفة IDs بالترتيب الجديد */
+  DB.admin.reorderPages = async function (ids) {
+    if (!Array.isArray(ids) || !ids.length) return true;
+    if (!LIVE) {
+      const d = demoLoad();
+      (d.pages || []).forEach(p => {
+        const i = ids.indexOf(p.id);
+        if (i > -1) p.sort = (i + 1) * 10;
+      });
+      demoSave(d); return true;
+    }
+    for (let i = 0; i < ids.length; i++) {
+      const { error } = await sb.from("site_pages").update({ sort: (i + 1) * 10 }).eq("id", ids[i]);
+      if (error) throw error;
+    }
+    return true;
   };
 
   DB.examInfo = async function (id) {

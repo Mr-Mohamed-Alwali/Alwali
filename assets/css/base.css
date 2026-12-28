@@ -23,8 +23,8 @@
   --cream-dim:#B5ECFF;   /* dodgerBlue-200 */
 
   /* ===== توكنز الوضع الليلي (من bassthalk dark) ===== */
-  --bg:#111827;          /* dark-1: bg-outer/third-container */
-  --bg-grad-a:#111827;   /* استنتاج: تدرّج من نفس العائلة */
+  --bg:#080C14;          /* dark-0 — نفس خلفية bassthalk في الوضع الليلي (bg-outer/primary-container) */
+  --bg-grad-a:#080C14;   /* dark-0 */
   --bg-grad-b:#080C14;   /* dark-0 */
   --surface:#0D549B;     /* dark: bg-white -> dodgerBlue-900 */
   --card:#0D549B;        /* dark: bg-white -> dodgerBlue-900 */
@@ -49,6 +49,13 @@
   --cta-ink:#FFFFFF;
   --shadow:0 26px 64px -32px rgba(0,0,0,.85);
   --shadow-soft:0 12px 32px -20px rgba(0,0,0,.7);
+  /* غلاف الكورس لما مفيش صورة — نغمة هادية من عيلة الكارت نفسه */
+  --ph-bg:#0A3D6E;
+  --ph-bd:color-mix(in srgb, #FFFFFF 10%, transparent);
+  --ph-ink:#D8E3EC;
+  --ph-dim:#A6B7C6;
+  --ph-chip:color-mix(in srgb, #FFFFFF 8%, transparent);
+  --ph-chip-bd:color-mix(in srgb, #FFFFFF 13%, transparent);
   --cash-bg:#111827;
   --cash-bd:#0080FF;
   --cash-label:#B5ECFF;
@@ -114,6 +121,12 @@
   --cta-ink:#FFFFFF;
   --shadow:0 26px 60px -36px rgba(17,24,39,.18);
   --shadow-soft:0 12px 28px -20px rgba(17,24,39,.16);
+  --ph-bg:#EEF1F5;
+  --ph-bd:color-mix(in srgb, #111827 10%, transparent);
+  --ph-ink:#374151;
+  --ph-dim:#6B7280;
+  --ph-chip:color-mix(in srgb, #111827 4%, transparent);
+  --ph-chip-bd:color-mix(in srgb, #111827 9%, transparent);
   --cash-bg:#FFFFFF;
   --cash-bd:#0080FF;
   --cash-label:#6B7280;
@@ -218,7 +231,7 @@ ul{margin:0; padding:0; list-style:none}
 
 /* ============ أزرار ============ */
 .btn{
-  --btn-bg:var(--surface-2); --btn-fg:var(--text); --btn-bd:var(--line-strong);
+  --btn-bg:var(--btn2-bg, var(--surface-2)); --btn-fg:var(--btn2-ink, var(--text)); --btn-bd:var(--line-strong);
   display:inline-flex; align-items:center; justify-content:center; gap:9px;
   padding:13px 24px; border-radius:12px;
   background:var(--btn-bg); color:var(--btn-fg);
@@ -247,11 +260,11 @@ ul{margin:0; padding:0; list-style:none}
 .site-header{
   position:sticky; top:0; z-index:60;
   backdrop-filter:blur(14px) saturate(130%);
-  background:color-mix(in srgb, var(--bg) 78%, transparent);
+  background:var(--nav-bg, color-mix(in srgb, var(--bg) 78%, transparent));
   border-bottom:1px solid transparent;
   transition:border-color .25s ease, background .25s ease;
 }
-.site-header.is-stuck{border-bottom-color:var(--line); background:color-mix(in srgb, var(--bg) 92%, transparent)}
+.site-header.is-stuck{border-bottom-color:var(--line); background:var(--nav-bg, color-mix(in srgb, var(--bg) 92%, transparent))}
 .nav{display:flex; align-items:center; gap:16px; min-height:74px}
 .brand{display:flex; align-items:center; gap:11px; margin-inline-end:auto}
 .brand-mark{
@@ -276,7 +289,7 @@ ul{margin:0; padding:0; list-style:none}
 .nav-links{display:flex; align-items:center; gap:4px}
 .nav-links a{
   padding:9px 13px; border-radius:var(--pill); font-size:.92rem; font-weight:500;
-  color:var(--muted); transition:color .18s, background .18s;
+  color:var(--nav-ink, var(--muted)); transition:color .18s, background .18s;
 }
 .nav-links a:hover,.nav-links a.is-active{color:var(--text); background:var(--surface-2)}
 .nav-actions{display:flex; align-items:center; gap:9px}

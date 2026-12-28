@@ -193,25 +193,40 @@
     (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
 
   /* ---------- الهيدر ---------- */
-  const NAV = [
+  const NAV_BASE = [
     { href: "index.html", key: "nav.home", label: "الرئيسية" },
     { href: "index.html#stages", key: "nav.stages", label: "الصفوف" },
     { href: "courses.html", key: "nav.courses", label: "الكورسات" },
     { href: "bundles.html", key: "nav.bundles", label: "الباقات" },
     { href: "index.html#why", key: "nav.why", label: "ليه معانا؟" },
-    { href: "index.html#contact", key: "nav.contact", label: "تواصل" }
+    { href: "index.html#faq", key: "nav.faq", label: "الأسئلة الشائعة" },
+    { href: "science.html", key: "nav.science", label: "دعم الطلاب", sub: "المحتوى العلمي", subKey: "nav.science_sub" }
   ];
+  /* صفحات الأدمن بتتضاف على القائمة — بالترتيب اللي هو ظابطه */
+  let PAGES = [];
+  function navItems() {
+    const extra = PAGES.filter(pg => pg.in_nav).map(pg => ({
+      href: "page.html?s=" + encodeURIComponent(pg.slug),
+      key: "page." + pg.slug,
+      label: pg.title,
+      sub: pg.subtitle || ""
+    }));
+    return NAV_BASE.concat(extra);
+  }
 
   function header() {
     const host = document.getElementById("site-header");
     if (!host) return;
     const p = DB.me();
     const here = location.pathname.split("/").pop() || "index.html";
-    const links = NAV.map(n =>
-      `<a href="${n.href}" class="${n.href === here ? "is-active" : ""}" data-edit="${n.key}">${n.label}</a>`).join("");
+    const NAV = navItems();
+    const linkHTML = n => n.sub
+      ? `<a href="${n.href}" class="nav-two${n.href === here ? " is-active" : ""}"><span data-edit="${n.key}">${n.label}</span><span class="nav-sub" data-edit="${n.subKey || ""}">${n.sub}</span></a>`
+      : `<a href="${n.href}" class="${n.href === here ? "is-active" : ""}" data-edit="${n.key}">${n.label}</a>`;
+    const links = NAV.map(linkHTML).join("");
 
     const actions = p
-      ? `<a class="btn btn-ghost btn-sm" href="dashboard.html">${icon("user")} لوحتي</a>
+      ? `<a class="btn btn-ghost btn-sm" href="dashboard.html">${icon("user")} صفحتي</a>
          ${p.role === "admin" ? `<a class="btn btn-brand btn-sm" href="admin.html">${icon("cap")} لوحة التحكم</a>` : ""}
          <button class="icon-btn" data-logout title="خروج">${icon("logout")}</button>`
       : `<a class="btn btn-brand btn-sm" href="login.html#register">حساب جديد</a>
@@ -241,8 +256,8 @@
           <span class="brand-name script">${esc(C.BRAND_NAME || C.SITE_NAME)}</span>
           <button class="icon-btn" data-menu-close>${icon("close")}</button>
         </div>
-        <nav>${NAV.map(n => `<a href="${n.href}" data-edit="${n.key}">${n.label}</a>`).join("")}
-          ${p ? `<a href="dashboard.html">لوحتي</a>${p.role === "admin" ? `<a href="admin.html">لوحة التحكم</a>` : ""}` : ""}
+        <nav>${NAV.map(linkHTML).join("")}
+          ${p ? `<a href="dashboard.html">صفحتي</a>${p.role === "admin" ? `<a href="admin.html">لوحة التحكم</a>` : ""}` : ""}
         </nav>
         ${p ? `<button class="btn btn-ghost btn-block" data-logout>خروج</button>`
             : `<a class="btn btn-brand" href="login.html#register">حساب جديد</a><a class="btn btn-ghost" href="login.html">تسجيل الدخول</a>`}
@@ -297,7 +312,6 @@
               </div>
               <p class="muted" style="font-size:.88rem; max-width:34ch" data-edit="footer.about">منصة شرح للدراسات الاجتماعية والتاريخ لطلاب الابتدائي والإعدادي والثانوي — فيديوهات، ملازم، وامتحانات على كل درس.</p>
               <div class="socials">
-                <a href="${waLink("السلام عليكم، عندي سؤال عن المنصة")}" target="_blank" rel="noopener" title="واتساب">${icon("whatsapp")}</a>
                 <a href="#" title="يوتيوب">${icon("youtube")}</a>
                 <a href="#" title="فيسبوك">${icon("facebook")}</a>
                 <a href="#" title="انستجرام">${icon("instagram")}</a>
@@ -313,8 +327,8 @@
             </div>
             <div>
               <h4 data-edit="footer.subs">الاشتراك</h4>
-              <a href="index.html#contact">طرق الدفع</a>
-              <a href="${waLink("عايز أشترك، ممكن التفاصيل؟")}" target="_blank" rel="noopener">كلّمنا على واتساب</a>
+              <a href="index.html#faq">الأسئلة الشائعة</a>
+              <a href="courses.html">الكورسات</a>
               <a href="login.html">تسجيل الدخول</a>
               <a href="guide.html">دليل التشغيل</a>
             </div>
@@ -505,12 +519,14 @@
   }
 
   window.UI = { icon, esc, param, dur, num, waLink, ytId, toast, reveal, applyTheme, brand, gradeName,
+    content: () => contentMap,
                 t, applyContent, cover, courseCard, dateShort, ordinal, seo, slugify, slugPath, content: () => contentMap };
 
   window.UI.boot = async function (opts) {
     opts = opts || {};
     await DB.loadProfile();
     await loadContent();
+    try { PAGES = (DB.pages ? await DB.pages() : []) || []; } catch (e) { PAGES = []; }
     brand(document.body.dataset.title || "");
     header(); footer(); reveal();
     applyContent();

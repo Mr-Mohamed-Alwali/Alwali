@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/components.css">
+<script src="assets/js/palette.js"></script>
 </head>
 <body data-title="متابعة الطالب">
 <div id="site-header"></div>
@@ -55,6 +56,7 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/anytext.js"></script>
 <script src="assets/js/card.js"></script>
 <script src="assets/js/parent.js"></script>
 <script>
@@ -62,8 +64,47 @@
   await UI.boot();
   const t = UI.param("t") || "";
   const box = document.getElementById("pv");
+
+  /* من غير لينك: ولي الأمر بيكتب رقمه ويشوف متابعة ابنه */
   if (!t) {
-    box.innerHTML = `<div class="empty">اللينك ناقص — لازم يبقى فيه كود ولي الأمر في آخر الرابط.</div>`;
+    document.getElementById("who").textContent = "متابعة الطالب";
+    document.getElementById("who-sub").textContent = "اكتب رقم ولي الأمر اللي اتسجل بيه الطالب، وهتشوف درجاته وواجبه ودروسه.";
+    box.innerHTML = `
+      <form class="card-panel pv-ask" id="pv-ask">
+        <label for="pv-phone">رقم ولي الأمر</label>
+        <div class="pv-ask-row">
+          <input class="input" id="pv-phone" type="tel" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel">
+          <button class="btn btn-primary" type="submit">اعرض المتابعة</button>
+        </div>
+        <p class="muted pv-ask-note">الرقم ده هو اللي الطالب كتبه وقت التسجيل. لو مش متأكد منه، اسأله.</p>
+        <div class="form-msg" id="pv-msg"></div>
+      </form>`;
+    document.getElementById("pv-ask").onsubmit = async ev => {
+      ev.preventDefault();
+      const msg = document.getElementById("pv-msg");
+      const ph = document.getElementById("pv-phone").value.trim();
+      if (!ph) { msg.textContent = "اكتب الرقم الأول."; msg.className = "form-msg is-error"; return; }
+      msg.textContent = "بيدوّر…"; msg.className = "form-msg is-info";
+      try {
+        const data = await DB.parentSummaryByPhone(ph);
+        if (!data || !data.ok) {
+          msg.textContent = "مفيش طالب مسجل بالرقم ده. اتأكد من الرقم أو كلم دعم المنصة.";
+          msg.className = "form-msg is-error";
+          return;
+        }
+        msg.className = "form-msg";
+        document.getElementById("who").textContent = data.student.name;
+        const g = data.student.scope ? UI.gradeName(data.student.scope) : "";
+        document.getElementById("who-sub").textContent = g
+          ? `متابعة ${data.student.name} — ${g}. آخر تحديث بيتحدّث لوحده مع كل درس وامتحان.`
+          : `متابعة ${data.student.name}. آخر تحديث بيتحدّث لوحده مع كل درس وامتحان.`;
+        UI.brand("متابعة " + data.student.name, { description: "ملخص متابعة الطالب لولي الأمر." });
+        ParentView.render(box, data, { token: "" });
+      } catch (e) {
+        msg.textContent = "حصلت مشكلة: " + (e.message || "");
+        msg.className = "form-msg is-error";
+      }
+    };
     return;
   }
   try {

@@ -40,6 +40,15 @@
     return wrap;
   }
 
+  /* فتح بانل الدعم من برّه (زرار «كلم دعم المنصة» في الأسئلة الشائعة) */
+  window.SUPPORT = {
+    open: function () {
+      const wrap = build();
+      wrap.querySelector("#sup-panel").classList.remove("hide");
+      openPanel();
+    }
+  };
+
   function formHTML(me) {
     return `
       <p class="sup-lead">اكتب اسمك ورقم موبايلك اللي مسجل على المنصة عشان نعرف نساعدك.</p>

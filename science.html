@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دعم الطلاب — المحتوى العلمي</title>
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
+<script>(function(){try{var s=localStorage.getItem("sobhy_theme");var t=s||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<script src="assets/js/palette.js"></script>
+</head>
+<body data-title="دعم الطلاب — المحتوى العلمي">
+<div id="site-header"></div>
+
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <div class="crumbs"><a href="index.html">الرئيسية</a><span>/</span><span>دعم الطلاب</span></div>
+      <h1 class="sci-title">دعم الطلاب<span>المحتوى العلمي</span></h1>
+      <p class="muted sci-lead">
+        سؤال في درس؟ ابعت سؤالك لفريق المحتوى العلمي — نص، صورة، أو رسالة صوتية — وهيرجعلك رد على نفس السؤال.
+      </p>
+      <div class="sci-scope">
+        القسم ده للأسئلة العلمية بس. أي حاجة عن الاشتراك أو الدفع أو مشكلة تقنية مكانها
+        <a href="javascript:void 0" data-open-support>دعم المنصة</a>.
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:6px">
+    <div class="wrap sci-wrap">
+      <div id="sci-locked" class="hide"></div>
+
+      <div id="sci-main" class="hide">
+        <div class="sci-grid">
+          <div class="card-panel sci-ask">
+            <h2 class="sci-h2">اسأل سؤال جديد</h2>
+            <form id="sci-form">
+              <div class="field">
+                <label>السؤال متعلق بإيه؟</label>
+                <div class="form-row">
+                  <select class="select" id="sci-course"><option value="">— اختار الكورس —</option></select>
+                  <select class="select" id="sci-kind">
+                    <option value="lesson">درس</option>
+                    <option value="homework">واجب</option>
+                    <option value="exam">امتحان</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label>الدرس / الواجب / الامتحان <span class="hint">(اختياري)</span></label>
+                <select class="select" id="sci-item"><option value="">— اختار —</option></select>
+              </div>
+              <div class="field">
+                <label>سؤالك</label>
+                <textarea class="textarea" id="sci-body" rows="4" placeholder="اكتب سؤالك بالتفصيل — الجزء اللي مش فاهمه بالظبط"></textarea>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label>صورة <span class="hint">(اختياري)</span></label>
+                  <input class="input" type="file" id="sci-image" accept="image/*">
+                </div>
+                <div class="field">
+                  <label>رسالة صوتية <span class="hint">(اختياري)</span></label>
+                  <div class="sci-voice">
+                    <button class="btn btn-ghost btn-sm" type="button" id="sci-rec">سجّل صوت</button>
+                    <input type="file" id="sci-audio" accept="audio/*" class="hide">
+                    <label class="btn btn-ghost btn-sm" for="sci-audio">ارفع ملف صوت</label>
+                  </div>
+                  <div class="sci-rec-state" id="sci-rec-state"></div>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-block" type="submit" id="sci-send">ابعت السؤال</button>
+              <div class="form-msg" id="sci-msg"></div>
+            </form>
+          </div>
+
+          <div class="card-panel sci-list-panel">
+            <h2 class="sci-h2">أسئلتي</h2>
+            <div id="sci-list"></div>
+          </div>
+        </div>
+
+        <div id="sci-thread" class="card-panel hide"></div>
+      </div>
+
+      <div class="card-panel sci-faq" id="sci-faq-box">
+        <h2 class="sci-h2">أسئلة اتسألت قبل كده</h2>
+        <p class="muted sci-faq-note">إجابات فريق المحتوى العلمي على أسئلة حقيقية — من غير اسم حد.</p>
+        <div id="sci-faq"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/anytext.js"></script>
+<script src="assets/js/card.js"></script>
+<script src="assets/js/support.js"></script>
+<script>
+(async function () {
+  const me = await UI.boot();
+  const { esc, icon, toast } = UI;
+  const $ = id => document.getElementById(id);
+  const when = iso => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    return d.toLocaleDateString("ar-EG", { day: "numeric", month: "short" }) + " · " +
+           d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+  };
+
+  /* ---------- الأسئلة الشائعة (متاحة للكل) ---------- */
+  try {
+    const faq = await DB.science.faq();
+    $("sci-faq").innerHTML = faq.length ? faq.map(f => `
+      <details class="sci-faq-row">
+        <summary>${esc(f.question_text)}</summary>
+        <div class="sci-faq-a">${esc(f.answer_text)}</div>
+      </details>`).join("") : `<div class="empty">لسه مفيش أسئلة منشورة.</div>`;
+  } catch (e) { $("sci-faq").innerHTML = `<div class="empty">مش قادر أحمل الأسئلة دلوقتي.</div>`; }
+
+  document.querySelectorAll("[data-open-support]").forEach(b => b.onclick = () => {
+    const s = document.querySelector("[data-support-open], .support-fab, .sup-fab");
+    if (s) s.click();
+    else UI.toast("دعم المنصة موجود في الزرار اللي تحت على اليمين", "info");
+  });
+
+  /* ---------- مقفول لغير المشتركين ---------- */
+  const can = me ? await DB.science.canAsk().catch(() => false) : false;
+  if (!can) {
+    $("sci-locked").classList.remove("hide");
+    $("sci-locked").innerHTML = `<div class="sci-lock">
+      <div class="sci-lock-ic">${icon("lock")}</div>
+      <h2>القسم ده للمشتركين</h2>
+      <p class="muted">
+        دعم الطلاب / المحتوى العلمي هو المكان اللي تسأل فيه أي سؤال في الدرس — نص أو صورة أو رسالة صوتية —
+        وفريق المحتوى العلمي بيرد عليك، والمستر بيدخل بنفسه على الأسئلة الصعبة.
+      </p>
+      <p class="muted">اشترك في كورسك وهتلاقي القسم مفتوح على طول، وكل سؤال بيرجعلك على نفس الصفحة.</p>
+      <div class="btn-row sci-lock-btns">
+        <a class="btn btn-primary" href="courses.html">اشترك في كورسك</a>
+        ${me ? "" : `<a class="btn btn-ghost" href="login.html">تسجيل الدخول</a>`}
+      </div>
+      <p class="muted sci-lock-foot">الاشتراك أو الدفع أو أي مشكلة تقنية؟ مكانها <a href="javascript:void 0" data-open-support>دعم المنصة</a>.</p>
+    </div>`;
+    document.querySelectorAll("[data-open-support]").forEach(b => b.onclick = () => {
+      const s = document.querySelector("[data-support-open], .support-fab, .sup-fab");
+      if (s) s.click();
+    });
+    return;
+  }
+
+  $("sci-main").classList.remove("hide");
+
+  /* ---------- كورسات الطالب ---------- */
+  let courses = [];
+  try { courses = (await DB.myCourses()) || []; } catch (e) { courses = []; }
+  if (!courses.length) { try { courses = (await DB.listCourses({})) || []; } catch (e) {} }
+  $("sci-course").innerHTML = `<option value="">— اختار الكورس —</option>` +
+    courses.map(c => `<option value="${esc(c.id)}" data-title="${esc(c.title)}">${esc(c.title)}</option>`).join("");
+
+  let lessonsCache = [];
+  async function fillItems() {
+    const cid = $("sci-course").value;
+    $("sci-item").innerHTML = `<option value="">— اختار —</option>`;
+    lessonsCache = [];
+    if (!cid) return;
+    try { lessonsCache = (await DB.lessons(cid)) || []; } catch (e) { lessonsCache = []; }
+    $("sci-item").innerHTML = `<option value="">— اختار —</option>` +
+      lessonsCache.map(l => `<option value="${esc(l.id)}">${esc(l.title)}</option>`).join("");
+  }
+  $("sci-course").onchange = fillItems;
+  $("sci-kind").onchange = () => {};
+
+  /* ---------- التسجيل الصوتي ---------- */
+  let recBlob = null, recorder = null, chunks = [];
+  $("sci-rec").onclick = async () => {
+    const st = $("sci-rec-state");
+    if (recorder && recorder.state === "recording") {
+      recorder.stop(); return;
+    }
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+      st.textContent = "المتصفح ده مش بيسجل صوت — ارفع ملف صوت بدل كده.";
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      chunks = [];
+      recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = e => chunks.push(e.data);
+      recorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        recBlob = new Blob(chunks, { type: "audio/webm" });
+        st.innerHTML = `اتسجلت رسالة صوتية (${Math.round(recBlob.size / 1024)} كيلو) — <a href="javascript:void 0" id="sci-rec-del">امسحها</a>`;
+        $("sci-rec").textContent = "سجّل صوت";
+        const del = document.getElementById("sci-rec-del");
+        if (del) del.onclick = () => { recBlob = null; st.textContent = ""; };
+      };
+      recorder.start();
+      $("sci-rec").textContent = "وقف التسجيل";
+      st.textContent = "بيسجل… اتكلم وبعدين دوس «وقف التسجيل».";
+    } catch (e) {
+      st.textContent = "مش قادر أفتح المايك — اتأكد من إذن التسجيل في المتصفح.";
+    }
+  };
+
+  /* ---------- إرسال السؤال ---------- */
+  $("sci-form").onsubmit = async ev => {
+    ev.preventDefault();
+    const msg = $("sci-msg");
+    const body = $("sci-body").value.trim();
+    const img = $("sci-image").files[0];
+    const aud = $("sci-audio").files[0];
+    if (!body && !img && !recBlob && !aud) { msg.textContent = "اكتب سؤالك الأول."; msg.className = "form-msg is-error"; return; }
+    const btn = $("sci-send"); btn.disabled = true; const t0 = btn.textContent; btn.textContent = "بيبعت…";
+    msg.className = "form-msg"; msg.textContent = "";
+    try {
+      let image_url = null, voice_url = null;
+      if (img) image_url = await DB.admin.uploadFile(img, "science");
+      if (recBlob) voice_url = await DB.admin.uploadFile(new File([recBlob], "voice.webm", { type: "audio/webm" }), "science");
+      else if (aud) voice_url = await DB.admin.uploadFile(aud, "science");
+      const cSel = $("sci-course");
+      const courseTitle = cSel.options[cSel.selectedIndex] ? cSel.options[cSel.selectedIndex].dataset.title : "";
+      const itemSel = $("sci-item");
+      const itemTitle = itemSel.options[itemSel.selectedIndex] ? itemSel.options[itemSel.selectedIndex].textContent : "";
+      await DB.science.ask({
+        course_id: cSel.value || null, course_title: courseTitle || null,
+        item_kind: $("sci-kind").value, item_title: itemTitle && itemSel.value ? itemTitle : null,
+        body, image_url, voice_url
+      });
+      $("sci-form").reset(); recBlob = null; $("sci-rec-state").textContent = "";
+      msg.textContent = "وصل سؤالنا ✅ — هنرد عليك هنا، تابع «أسئلتي».";
+      msg.className = "form-msg is-ok";
+      await loadMine();
+    } catch (e) {
+      msg.textContent = e.message || "مش قادر أبعت السؤال";
+      msg.className = "form-msg is-error";
+    } finally { btn.disabled = false; btn.textContent = t0; }
+  };
+
+  /* ---------- أسئلتي ---------- */
+  const ST = { waiting: ["مستني رد", "is-mid"], answered: ["تم الرد", "is-ok"] };
+  async function loadMine() {
+    const list = await DB.science.myQuestions();
+    const box = $("sci-list");
+    if (!list.length) { box.innerHTML = `<div class="empty">لسه مبعتش سؤال. أول سؤال بيبدأ من الفورم اللي جنبك.</div>`; return; }
+    box.innerHTML = list.map(q => {
+      const st = ST[q.status] || ST.waiting;
+      return `<button class="sci-row" data-q="${esc(q.id)}" type="button">
+        <span class="sci-row-top">
+          <b>${esc((q.body || "").slice(0, 70) || "سؤال بملف")}</b>
+          <span class="prod-chip ${st[1]}">${st[0]}</span>
+        </span>
+        <span class="sci-row-meta">${esc(q.course_title || "")}${q.item_title ? " · " + esc(q.item_title) : ""} · ${when(q.created_at)}</span>
+      </button>`;
+    }).join("");
+    box.querySelectorAll("[data-q]").forEach(b => b.onclick = () => openThread(b.dataset.q));
+  }
+
+  async function openThread(id) {
+    const t = await DB.science.thread(id);
+    if (!t) return;
+    const box = $("sci-thread");
+    box.classList.remove("hide");
+    box.innerHTML = `<div class="sci-thread-head">
+        <h2 class="sci-h2">${esc((t.body || "").slice(0, 60) || "سؤال")}</h2>
+        <span class="prod-chip ${(ST[t.status] || ST.waiting)[1]}">${(ST[t.status] || ST.waiting)[0]}</span>
+        <button class="btn btn-ghost btn-sm" type="button" id="sci-thread-close">إغلاق</button>
+      </div>
+      <div class="sci-thread-meta">${esc(t.course_title || "")}${t.item_title ? " · " + esc(t.item_title) : ""} · ${when(t.created_at)}</div>
+      <div class="sci-msgs">${(t.messages || []).map(m => msgHTML(m)).join("")}</div>
+      <form id="sci-reply-form" class="sci-reply">
+        <textarea class="textarea" id="sci-reply-body" rows="2" placeholder="كمّل سؤالك…"></textarea>
+        <button class="btn btn-primary btn-sm" type="submit">ابعت</button>
+      </form>`;
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+    $("sci-thread-close").onclick = () => box.classList.add("hide");
+    $("sci-reply-form").onsubmit = async ev => {
+      ev.preventDefault();
+      const b = $("sci-reply-body").value.trim();
+      if (!b) return;
+      try { await DB.science.reply(id, { body: b }); await openThread(id); await loadMine(); }
+      catch (e) { UI.toast(e.message || "مش قادر أبعت", "err"); }
+    };
+  }
+
+  function msgHTML(m) {
+    const role = m.author_role === "teacher" ? "المستر" : m.author_role === "team" ? "تيم المحتوى العلمي" : "انت";
+    const cls = m.author_role === "student" ? "is-me" : m.author_role === "teacher" ? "is-teacher" : "is-team";
+    const who = m.author_role === "teacher"
+      ? `المستر · ${esc(m.author_name || "")}`
+      : m.author_role === "team" ? `تيم المحتوى العلمي (${esc(m.author_name || "")})` : "انت";
+    return `<div class="sci-msg ${cls}">
+      <div class="sci-msg-who">${who}</div>
+      ${m.body ? `<div class="sci-msg-body">${esc(m.body)}</div>` : ""}
+      ${m.image_url ? `<a class="sci-msg-img" href="${esc(m.image_url)}" target="_blank" rel="noopener"><img src="${esc(m.image_url)}" alt=""></a>` : ""}
+      ${m.voice_url ? `<audio class="sci-msg-audio" controls src="${esc(m.voice_url)}"></audio>` : ""}
+      <div class="sci-msg-time">${when(m.created_at)}</div>
+    </div>`;
+  }
+
+  await loadMine();
+  UI.reveal();
+})();
+</script>
+</body>
+</html>

@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/components.css">
+<script src="assets/js/palette.js"></script>
 </head>
 <body data-title="لوحة التحكم">
 <div id="site-header"></div>
@@ -36,6 +37,9 @@
       <button data-panel="courses">الكورسات</button>
       <button data-panel="lessons">الدروس</button>
       <button data-panel="content">محتوى الموقع</button>
+      <button data-panel="palette">الألوان</button>
+      <button data-panel="pages">الصفحات</button>
+      <button data-panel="science">المحتوى العلمي</button>
       <button data-panel="codes">أكواد السنتر</button>
       <button data-panel="scodes">أكواد الطلاب</button>
       <button data-panel="bundles">الباقات</button>
@@ -160,6 +164,67 @@
     </section>
 
     <!-- ============ محتوى الموقع ============ -->
+    <!-- ============ المحتوى العلمي ============ -->
+    <section data-view="science" class="hide">
+      <div class="panel-grid" style="grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+        <div class="card-panel">
+          <div class="section-head" style="margin-bottom:12px">
+            <div><h2 style="font-size:1.15rem; margin:0">صندوق المحتوى العلمي</h2>
+              <p style="font-size:.82rem; margin:4px 0 0">الأسئلة الأقدم الأول. أي سؤال مستني أكتر من ٦٠ دقيقة بيطلع فوق بلون تحذير.</p></div>
+            <button class="btn btn-ghost btn-sm" id="sci-refresh">تحديث</button>
+          </div>
+          <div id="sci-inbox"></div>
+        </div>
+        <div class="card-panel">
+          <div id="sci-thread-box"><div class="empty">اختار سؤال من اليمين.</div></div>
+        </div>
+      </div>
+      <div class="card-panel" style="margin-top:16px">
+        <h2 style="font-size:1.05rem; margin:0 0 6px">الأسئلة الشائعة المنشورة</h2>
+        <p class="muted" style="font-size:.8rem; margin:0 0 12px">دي اللي بتظهر للطلاب في صفحة دعم الطلاب — من غير اسم صاحب السؤال.</p>
+        <div id="sci-faq-admin"></div>
+      </div>
+    </section>
+
+    <!-- ============ الصفحات ============ -->
+    <section data-view="pages" class="hide">
+      <div class="panel-grid">
+        <div class="card-panel">
+          <div class="section-head" style="margin-bottom:12px">
+            <div><h2 style="font-size:1.15rem; margin:0">صفحات الموقع</h2>
+              <p style="font-size:.82rem; margin:4px 0 0">ضيف صفحة، شيلها، أو رتّبها في القائمة اللي فوق. أي صفحة بتفتح على <code dir="ltr">page.html?s=الرابط</code>.</p></div>
+          </div>
+          <div id="pages-list"></div>
+        </div>
+        <div class="card-panel">
+          <h2 style="font-size:1.05rem; margin-bottom:14px" id="page-form-title">صفحة جديدة</h2>
+          <form id="page-form">
+            <input type="hidden" name="id">
+            <div class="field"><label>عنوان الصفحة</label><input class="input" name="title" required placeholder="مثال: عن المنصة"></div>
+            <div class="field"><label>رابط الصفحة <span class="hint">(حروف إنجليزي وأرقام وشرطات)</span></label>
+              <input class="input" name="slug" dir="ltr" required placeholder="about-us"></div>
+            <div class="field"><label>سطر تحت العنوان <span class="hint">(اختياري)</span></label><input class="input" name="subtitle"></div>
+            <div class="field"><label>المحتوى</label>
+              <textarea class="textarea" name="body_html" rows="9" placeholder="اكتب النص هنا. ينفع كمان HTML بسيط: <h2>عنوان</h2> <p>فقرة</p> <ul><li>نقطة</li></ul>"></textarea>
+              <span class="hint">لو عايز تنسيق أكتر، اكتب HTML — الصفحة بتعرضه زي ما هو.</span></div>
+            <div class="stack" style="margin-bottom:14px">
+              <label class="switch"><input type="checkbox" name="in_nav" checked> تظهر في القائمة اللي فوق</label>
+              <label class="switch"><input type="checkbox" name="is_published" checked> منشورة (مخفية = الرابط ما يفتحش)</label>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-block" type="submit">حفظ الصفحة</button>
+              <button class="btn btn-ghost" type="button" id="page-reset">جديدة</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ الألوان ============ -->
+    <section data-view="palette" class="hide">
+      <div id="palette-root"></div>
+    </section>
+
     <section data-view="content" class="hide">
       <div class="card-panel" style="margin-bottom:16px">
         <div class="section-head" style="margin-bottom:14px">
@@ -312,9 +377,9 @@
               <img id="bundle-cover-preview" class="receipt-preview hide" alt="">
               <input class="input" id="bundle-cover-url" dir="ltr" placeholder="أو الصق لينك صورة" style="margin-top:8px">
             </div>
-            <div class="form-row">
-              <div class="field"><label>يبدأ في</label><input class="input" name="starts_at" type="date"></div>
-              <div class="field"><label>ينتهي في</label><input class="input" name="ends_at" type="date"></div>
+            <div class="note" style="border-inline-start:3px solid var(--line-strong); background:var(--surface-2);
+                 padding:11px 14px; border-radius:10px; font-size:.8rem; margin:0 0 14px; line-height:1.7">
+              الباقة مالهاش تاريخ بداية ولا نهاية — بتفضل مفتوحة لآخر السنة، وانت اللي تقفلها وقت ما تحب.
             </div>
             <div class="field"><label>وصف قصير</label>
               <textarea class="input" name="description" rows="2" placeholder="الترم كامل بالترتيب: تذاكر، تسلّم، تمتحن، وتعدّي."></textarea>
@@ -367,6 +432,15 @@
             <div class="field"><label>وصف قصير <span class="hint">(اختياري)</span></label>
               <textarea class="textarea" name="description" placeholder="امتحان على منهج الترم الأول كله"></textarea>
             </div>
+            <div class="field">
+              <label>نوع الامتحان</label>
+              <div class="exam-kind" id="exam-kind">
+                <label class="exam-kind-opt"><input type="radio" name="kind" value="lesson" checked>
+                  <span><b>حصة</b><small>عداد بالمدة بس. بيفضل مفتوح لحد ما الطالب يمتحنه، وبعدها بيشوف إجاباته — مفيش محاولة تانية.</small></span></label>
+                <label class="exam-kind-opt"><input type="radio" name="kind" value="final">
+                  <span><b>شامل</b><small>عداد بالمدة + يقفل بعد عدد أيام من النشر. بعد القفل بيظهر في الكورس بس مش بيدخل.</small></span></label>
+              </div>
+            </div>
             <div class="form-row">
               <div class="field"><label>المرحلة</label>
                 <select class="select" name="stage" id="exam-stage">
@@ -377,7 +451,13 @@
               </div>
               <div class="field"><label>المدة (دقيقة)</label>
                 <input class="input ar-num" name="duration_minutes" type="text" inputmode="numeric" value="٣٠">
+                <span class="hint">العداد بيبدأ لما الطالب يدخل، وبيتسلّم لوحده لما يخلص.</span>
               </div>
+            </div>
+            <div class="field hide" id="exam-close-field">
+              <label>يقفل بعد كام يوم؟ <span class="hint">(من يوم النشر)</span></label>
+              <input class="input ar-num" name="close_after_days" type="text" inputmode="numeric" placeholder="مثال: ٣">
+              <span class="hint">سيبها فاضية = مفيش قفل. الكورس نفسه مش بيتأثر — الامتحان بس اللي بيقفل.</span>
             </div>
             <div class="field"><label>الصف <span class="hint">(اختياري — بيظهر على كارت الامتحان)</span></label>
               <select class="select" name="grade" id="exam-grade">
@@ -509,13 +589,18 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/anytext.js"></script>
 <script src="assets/js/card.js"></script>
 <script src="assets/js/edit.js"></script>
+<script src="assets/js/palette-admin.js"></script>
 <script>
 (async function () {
   const me = await UI.boot({ guard: "admin" });
   if (!me) return;
   const { esc, icon, toast } = UI;
+  /* كاشات التابات — لازم تتعرف قبل أي تاب يتفتح من الرابط أو بسرعة */
+  var pagesCache = [];
+  var examsCache = [], currentExam = null, examQs = [];
   document.getElementById("logout").onclick = async () => { await DB.signOut(); location.href = "index.html"; };
 
   let courses = [], students = [];
@@ -525,7 +610,7 @@
   /* إخفاء التابات اللي برّه تخصص الأدمن (المنع الحقيقي في قاعدة البيانات) */
   (function scopeTabs() {
     const MAP = { students: "students", payments: "students", courses: "content", lessons: "content",
-                  content: "content", bundles: "content", codes: "codes", scodes: "codes",
+                  content: "content", bundles: "content", codes: "codes", scodes: "codes", palette: "content", pages: "content", science: "science",
                   support: "support", users: "full" };
     let visible = 0, first = null;
     document.querySelectorAll(".admin-tabs [data-panel]").forEach(b => {
@@ -554,6 +639,9 @@
     document.querySelectorAll("[data-panel]").forEach(x => x.classList.toggle("is-active", x === b));
     document.querySelectorAll("[data-view]").forEach(v => v.classList.toggle("hide", v.dataset.view !== b.dataset.panel));
     if (b.dataset.panel === "content") loadContentEditor().catch(e => toast(e.message, "err"));
+    if (b.dataset.panel === "palette") loadPaletteEditor();
+    if (b.dataset.panel === "pages") loadPages().catch(e => toast(e.message, "err"));
+    if (b.dataset.panel === "science") loadScience().catch(e => toast(e.message, "err"));
     if (b.dataset.panel === "scodes") loadSCodes().catch(e => toast(e.message, "err"));
     if (b.dataset.panel === "bundles") loadBundles().catch(e => toast(e.message, "err"));
     if (b.dataset.panel === "exams") loadExams().catch(e => toast(e.message, "err"));
@@ -1218,8 +1306,6 @@
       document.getElementById("bundle-cover-url").value = b.cover_url || "";
       const pv = document.getElementById("bundle-cover-preview");
       if (b.cover_url) { pv.src = b.cover_url; pv.classList.remove("hide"); } else { pv.removeAttribute("src"); pv.classList.add("hide"); }
-      f.starts_at.value = (b.starts_at || "").slice(0, 10);
-      f.ends_at.value = (b.ends_at || "").slice(0, 10);
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
     box.querySelectorAll("[data-bdel]").forEach(btn => btn.onclick = async () => {
@@ -1337,7 +1423,8 @@
     { k: "content", n: "المحتوى" },
     { k: "students", n: "الطلاب والفلوس" },
     { k: "codes", n: "الأكواد" },
-    { k: "grading", n: "التصحيح" }
+    { k: "grading", n: "التصحيح" },
+    { k: "science", n: "المحتوى العلمي" }
   ];
 
   async function loadUsers() {
@@ -1421,7 +1508,6 @@
         price: f.price.value, old_price: f.old_price.value,
         description: f.description.value.trim(), course_ids: ids, active: f.active.checked,
         cover_url: (document.getElementById("bundle-cover-url").value || "").trim(),
-        starts_at: f.starts_at.value || null, ends_at: f.ends_at.value || null
       });
       toast("اتحفظت ✅", "ok");
       document.getElementById("bundle-new").click();
@@ -1465,8 +1551,215 @@
 
   await refresh();
   const wantTab = new URLSearchParams(location.search).get("tab");
+  /* ---------- المحتوى العلمي ---------- */
+  var SCI_MIN = 60;                       /* بعد ٦٠ دقيقة السؤال يتعلّم */
+  function sciWait(iso) { return Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000)); }
+  function sciWaitTxt(m) { return m < 60 ? UI.num(m) + " دقيقة" : UI.num(Math.floor(m / 60)) + " ساعة" + (m % 60 ? " و" + UI.num(m % 60) + " دقيقة" : ""); }
+
+  async function loadScience() {
+    const box = document.getElementById("sci-inbox");
+    box.innerHTML = `<div class="muted" style="font-size:.85rem">بيحمّل…</div>`;
+    const list = await DB.admin.science.inbox();
+    if (!list.length) { box.innerHTML = `<div class="empty">مفيش أسئلة لسه.</div>`; }
+    else {
+      box.innerHTML = list.map(q => {
+        const m = sciWait(q.created_at);
+        const late = q.status === "waiting" && m >= SCI_MIN;
+        return `<button class="sci-inbox-row${late ? " is-late" : ""}" data-sq="${esc(q.id)}" type="button">
+          <span class="sci-inbox-top">
+            <b>${esc((q.body || "").slice(0, 64) || "سؤال بملف")}</b>
+            <span class="prod-chip ${q.status === "waiting" ? "is-mid" : "is-ok"}">${q.status === "waiting" ? "مستني رد" : "تم الرد"}</span>
+          </span>
+          <span class="sci-inbox-meta">
+            ${esc(q.student_name || "طالب")} · ${esc(q.course_title || "—")}${q.item_title ? " · " + esc(q.item_title) : ""}
+            ${q.status === "waiting" ? ` · <b class="${late ? "sci-late" : ""}">مستني ${sciWaitTxt(m)}</b>` : ""}
+          </span>
+        </button>`;
+      }).join("");
+      box.querySelectorAll("[data-sq]").forEach(b => b.onclick = () => openSciThread(b.dataset.sq));
+    }
+    await loadSciFaq();
+  }
+
+  async function loadSciFaq() {
+    const box = document.getElementById("sci-faq-admin");
+    const list = await DB.admin.science.faqList();
+    box.innerHTML = list.length ? list.map(f => `
+      <div class="admin-item pc-row">
+        <div class="pc-row-cover">${icon("scroll")}</div>
+        <div class="t"><h4>${esc(f.question_text)}</h4><div class="s">${esc((f.answer_text || "").slice(0, 90))}</div></div>
+        <div class="row-actions"><button class="mini-btn danger" data-faq-del="${esc(f.id)}">شيلها</button></div>
+      </div>`).join("") : `<div class="empty">مفيش أسئلة منشورة.</div>`;
+    box.querySelectorAll("[data-faq-del]").forEach(b => b.onclick = async () => {
+      if (!confirm("تشيل السؤال ده من الأسئلة الشائعة؟")) return;
+      try { await DB.admin.science.unpublishFaq(b.dataset.faqDel); await loadSciFaq(); }
+      catch (e) { toast(e.message || "مش قادر", "err"); }
+    });
+  }
+
+  async function openSciThread(id) {
+    const box = document.getElementById("sci-thread-box");
+    const t = await DB.science.thread(id);
+    if (!t) return;
+    const m = sciWait(t.created_at);
+    box.innerHTML = `
+      <div class="sci-thread-head" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+        <h2 style="font-size:1.05rem; margin:0">${esc((t.body || "").slice(0, 50) || "سؤال")}</h2>
+        <span class="prod-chip ${t.status === "waiting" ? "is-mid" : "is-ok"}">${t.status === "waiting" ? "مستني رد" : "تم الرد"}</span>
+      </div>
+      <div class="muted" style="font-size:.78rem; margin:6px 0 12px">
+        ${esc(t.student_name || "طالب")} · ${esc(t.course_title || "—")}${t.item_title ? " · " + esc(t.item_title) : ""}
+        · ${t.status === "waiting" ? "مستني " + sciWaitTxt(m) : "اترد عليه"}
+      </div>
+      <div class="sci-msgs">${(t.messages || []).map(sciMsgHTML).join("")}</div>
+      <form id="sci-admin-reply" class="sci-reply" style="display:grid; gap:8px">
+        <textarea class="textarea" id="sci-admin-body" rows="3" placeholder="اكتب الرد…"></textarea>
+        <div class="form-row">
+          <input class="input" type="file" id="sci-admin-img" accept="image/*">
+          <label class="switch" style="margin:0"><input type="checkbox" id="sci-as-teacher"> الرد باسم المستر</label>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" type="submit">ابعت الرد</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="sci-escalate">حوّل للمستر</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="sci-to-faq">انشرها في الأسئلة الشائعة</button>
+        </div>
+      </form>`;
+
+    document.getElementById("sci-admin-reply").onsubmit = async ev => {
+      ev.preventDefault();
+      const body = document.getElementById("sci-admin-body").value.trim();
+      const img = document.getElementById("sci-admin-img").files[0];
+      const asTeacher = document.getElementById("sci-as-teacher").checked;
+      if (!body && !img) return toast("اكتب الرد الأول", "err");
+      try {
+        let image_url = null;
+        if (img) image_url = await DB.admin.uploadFile(img, "science");
+        await DB.science.reply(id, { body, image_url, asTeacher });
+        toast("اتبعت ✅", "ok");
+        await openSciThread(id); await loadScience();
+      } catch (e) { toast(e.message || "مش قادر أبعت", "err"); }
+    };
+
+    document.getElementById("sci-escalate").onclick = async () => {
+      try {
+        await DB.science.reply(id, { body: "اتحوّل السؤال للمستر — هيرد عليه بنفسه.", asTeacher: false });
+        await DB.science.reply(id, { body: "أنا معاكم على السؤال ده.", asTeacher: true }).catch(() => {});
+        toast("اتحوّل للمستر", "ok");
+        await openSciThread(id); await loadScience();
+      } catch (e) { toast(e.message || "مش قادر", "err"); }
+    };
+
+    document.getElementById("sci-to-faq").onclick = async () => {
+      const q = prompt("نص السؤال زي ما يظهر للطلاب (من غير اسم):", (t.body || "").slice(0, 120));
+      if (!q) return;
+      const a = prompt("الجواب اللي يظهر:", "");
+      if (!a) return;
+      try { await DB.admin.science.publishFaq(id, q, a); toast("اتنشرت في الأسئلة الشائعة", "ok"); await loadSciFaq(); }
+      catch (e) { toast(e.message || "مش قادر", "err"); }
+    };
+  }
+
+  function sciMsgHTML(msg) {
+    const who = msg.author_role === "teacher" ? "المستر · " + (msg.author_name || "")
+      : msg.author_role === "team" ? "تيم المحتوى العلمي (" + (msg.author_name || "") + ")" : (msg.author_name || "الطالب");
+    const cls = msg.author_role === "student" ? "is-me" : msg.author_role === "teacher" ? "is-teacher" : "is-team";
+    return `<div class="sci-msg ${cls}">
+      <div class="sci-msg-who">${esc(who)}</div>
+      ${msg.body ? `<div class="sci-msg-body">${esc(msg.body)}</div>` : ""}
+      ${msg.image_url ? `<a class="sci-msg-img" href="${esc(msg.image_url)}" target="_blank" rel="noopener"><img src="${esc(msg.image_url)}" alt=""></a>` : ""}
+      ${msg.voice_url ? `<audio class="sci-msg-audio" controls src="${esc(msg.voice_url)}"></audio>` : ""}
+    </div>`;
+  }
+
+  document.getElementById("sci-refresh").onclick = () => loadScience().catch(e => toast(e.message, "err"));
+
+  /* ---------- الصفحات ---------- */
+  const pageForm = () => document.getElementById("page-form");
+
+  async function loadPages() {
+    pagesCache = await DB.admin.pages();
+    const box = document.getElementById("pages-list");
+    if (!pagesCache.length) {
+      box.innerHTML = `<div class="empty">مفيش صفحات لسه — اعمل أول صفحة من الفورم اللي جنبك.</div>`;
+      return;
+    }
+    box.innerHTML = pagesCache.map((pg, i) => `
+      <div class="admin-item pc-row">
+        <div class="pc-row-cover">${icon("scroll")}</div>
+        <div class="t">
+          <h4>${esc(pg.title)}</h4>
+          <div class="s" dir="ltr">page.html?s=${esc(pg.slug)}</div>
+          <div class="pc-row-chip">
+            <span class="prod-chip ${pg.in_nav ? "is-ok" : "is-mid"}">${pg.in_nav ? "في القائمة" : "مش في القائمة"}</span>
+            <span class="prod-chip ${pg.is_published === false ? "is-mid" : "is-ok"}">${pg.is_published === false ? "مخفية" : "منشورة"}</span>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button class="mini-btn" data-pg-up="${pg.id}" ${i === 0 ? "disabled" : ""}>↑</button>
+          <button class="mini-btn" data-pg-down="${pg.id}" ${i === pagesCache.length - 1 ? "disabled" : ""}>↓</button>
+          <button class="mini-btn" data-pg-edit="${pg.id}">تعديل</button>
+          <a class="mini-btn" href="page.html?s=${encodeURIComponent(pg.slug)}" target="_blank" rel="noopener">فتح</a>
+          <button class="mini-btn danger" data-pg-del="${pg.id}">حذف</button>
+        </div>
+      </div>`).join("");
+
+    box.querySelectorAll("[data-pg-edit]").forEach(b => b.onclick = () => {
+      const pg = pagesCache.find(x => x.id === b.dataset.pgEdit);
+      if (!pg) return;
+      const f = pageForm();
+      f.id.value = pg.id; f.title.value = pg.title || ""; f.slug.value = pg.slug || "";
+      f.subtitle.value = pg.subtitle || ""; f.body_html.value = pg.body_html || "";
+      f.in_nav.checked = !!pg.in_nav; f.is_published.checked = pg.is_published !== false;
+      document.getElementById("page-form-title").textContent = "تعديل: " + pg.title;
+      f.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    box.querySelectorAll("[data-pg-del]").forEach(b => b.onclick = async () => {
+      const pg = pagesCache.find(x => x.id === b.dataset.pgDel);
+      if (!pg || !confirm("تشيل صفحة «" + pg.title + "»؟")) return;
+      try { await DB.admin.deletePage(pg.id); toast("اتشالت", "ok"); await loadPages(); }
+      catch (e) { toast(e.message || "مش قادر أحذف", "err"); }
+    });
+    const move = async (id, dir) => {
+      const ids = pagesCache.map(x => x.id);
+      const i = ids.indexOf(id), j = i + dir;
+      if (i < 0 || j < 0 || j >= ids.length) return;
+      ids.splice(j, 0, ids.splice(i, 1)[0]);
+      try { await DB.admin.reorderPages(ids); await loadPages(); }
+      catch (e) { toast(e.message || "مش قادر أرتّب", "err"); }
+    };
+    box.querySelectorAll("[data-pg-up]").forEach(b => b.onclick = () => move(b.dataset.pgUp, -1));
+    box.querySelectorAll("[data-pg-down]").forEach(b => b.onclick = () => move(b.dataset.pgDown, 1));
+  }
+
+  pageForm().onsubmit = async ev => {
+    ev.preventDefault();
+    const f = ev.target;
+    const slug = f.slug.value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
+    if (!slug) return toast("اكتب رابط الصفحة بحروف إنجليزي", "err");
+    f.slug.value = slug;
+    const btn = f.querySelector('button[type="submit"]');
+    btn.disabled = true; const t0 = btn.textContent; btn.textContent = "بيحفظ…";
+    try {
+      await DB.admin.savePage({
+        id: f.id.value || undefined, title: f.title.value.trim(), slug,
+        subtitle: f.subtitle.value.trim(), body_html: f.body_html.value,
+        in_nav: f.in_nav.checked, is_published: f.is_published.checked,
+        sort: pagesCache.length ? (Number(pagesCache[pagesCache.length - 1].sort) || 100) + 10 : 10
+      });
+      toast("اتحفظت ✅", "ok");
+      document.getElementById("page-form-title").textContent = "صفحة جديدة";
+      f.reset(); f.id.value = "";
+      await loadPages();
+    } catch (e) { toast(e.message || "مش قادر أحفظ", "err"); }
+    finally { btn.disabled = false; btn.textContent = t0; }
+  };
+
+  document.getElementById("page-reset").onclick = () => {
+    const f = pageForm(); f.reset(); f.id.value = "";
+    document.getElementById("page-form-title").textContent = "صفحة جديدة";
+  };
+
   /* ---------- الامتحانات ---------- */
-  let examsCache = [], currentExam = null, examQs = [];
   const EX_ST = { draft: "مسودة", published: "منشور", closed: "مقفول" };
   const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
   const toAr = v => String(v == null ? "" : v).replace(/[0-9]/g, d => AR_DIGITS[+d]);
@@ -1553,6 +1846,9 @@
       meta: [
         { text: DB.stageName(e.stage) },
         { text: UI.num(e.duration_minutes) + " دقيقة" },
+        { text: e.kind === "final"
+            ? (e.close_after_days ? "شامل · يقفل بعد " + UI.num(e.close_after_days) + " يوم" : "شامل")
+            : "حصة · مفتوح" },
         { text: UI.num(e.total_mark) + " درجة (نجاح " + UI.num(e.pass_mark) + ")" },
         { text: UI.num(e.qcount || 0) + " سؤال" },
         { text: "بينزل في: " + scopeText(e) }
@@ -1572,6 +1868,10 @@
       const f = examForm();
       f.id.value = e.id; f.title.value = e.title; f.description.value = e.description || "";
       f.stage.value = e.stage || "prep"; fillExamGrades(e.grade || ""); f.duration_minutes.value = toAr(e.duration_minutes || 30);
+      const kindEl = f.querySelector('input[name="kind"][value="' + (e.kind === "final" ? "final" : "lesson") + '"]');
+      if (kindEl) kindEl.checked = true;
+      f.close_after_days.value = e.close_after_days ? toAr(e.close_after_days) : "";
+      syncExamKind();
       f.pass_mark.value = toAr(e.pass_mark || 0);
       f.price.value = toAr(e.price || 0);
       f.cover_url.value = e.cover_url || "";
@@ -1815,6 +2115,16 @@
     } catch (err) { toast(err.message || "حصلت مشكلة", "err"); }
   };
 
+  /* نوع الامتحان: «شامل» بس هو اللي بيظهر فيه خانة القفل */
+  function syncExamKind() {
+    const f = document.getElementById("exam-form");
+    const isFinal = (f.querySelector('input[name="kind"]:checked') || {}).value === "final";
+    const box = document.getElementById("exam-close-field");
+    if (box) box.classList.toggle("hide", !isFinal);
+  }
+  document.querySelectorAll('#exam-form input[name="kind"]').forEach(r => r.onchange = syncExamKind);
+  syncExamKind();
+
   document.getElementById("exam-form").onsubmit = async ev => {
     ev.preventDefault();
     const f = ev.target;
@@ -1823,6 +2133,9 @@
       const saved = await DB.admin.saveExam({
         id: f.id.value || undefined, title: f.title.value.trim(), description: f.description.value.trim(),
         stage: f.stage.value, grade: f.grade.value || null, duration_minutes: numOf(f.duration_minutes.value) || 30,
+        kind: (f.querySelector('input[name="kind"]:checked') || {}).value || "lesson",
+        close_after_days: (f.querySelector('input[name="kind"]:checked') || {}).value === "final"
+          ? (numOf(f.close_after_days.value) || null) : null,
         pass_mark: numOf(f.pass_mark.value),
         price: numOf(f.price.value),
         cover_url: (f.cover_url.value || "").trim(),
@@ -1840,6 +2153,8 @@
     examForm().reset(); examForm().id.value = "";
     examForm().querySelectorAll('input[name="scope"]').forEach(c => { c.checked = false; });
     document.getElementById("exam-form-title").textContent = "امتحان جديد";
+    const k0 = examForm().querySelector('input[name="kind"][value="lesson"]'); if (k0) k0.checked = true;
+    examForm().close_after_days.value = ""; syncExamKind();
     fillExamGrades("");
     document.querySelector('#exam-form [name="cover_url"]').value = "";
     document.getElementById("exam-qbox").classList.add("hide");

@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>لوحتي</title>
+<title>صفحتي</title>
 <link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
 <script>(function(){try{var s=localStorage.getItem("sobhy_theme");var t=s||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/components.css">
+<script src="assets/js/palette.js"></script>
 </head>
-<body data-title="لوحتي">
+<body data-title="صفحتي">
 <div id="site-header"></div>
 
 <main class="section" style="padding-top:26px">
@@ -21,7 +22,7 @@
         <div class="dash-avatar" id="avatar">—</div>
         <div>
           <h1 id="hello">أهلاً بيك</h1>
-          <p id="hello-sub">دي لوحتك: كورساتك، حالة الاشتراك، والدروس المقفولة.</p>
+          <p id="hello-sub">دي صفحتك: كورساتك، حالة الاشتراك، والدروس المقفولة.</p>
         </div>
       </div>
       <div class="btn-row">
@@ -80,14 +81,24 @@
     <div class="card-panel" style="margin-bottom:30px">
       <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:14px">
         <p class="muted" style="font-size:.86rem; margin:0; line-height:1.7; flex:1 1 280px">
-          ابعت اللينك ده لولي أمرك — بيفتح من غير حساب ويشوف ابنك عامل إيه: درجاته في الامتحانات،
-          سلّم الواجب ولا لأ، وشاف الدروس ولا لسه. بيتحدّث لوحده، ومحدش يقدر يعدّل منه حاجة.
+          ولي أمرك يفتح صفحة المتابعة بالرقم اللي كتبته وقت التسجيل — من غير حساب، ويشوف درجاتك في
+          الامتحانات، سلّمت الواجب ولا لأ، وشاف الدروس ولا لسه. بيتحدّث لوحده، ومحدش يقدر يعدّل منه حاجة.
         </p>
         <div class="btn-row">
-          <button class="btn btn-primary btn-sm" id="pv-copy">انسخ لينك ولي الأمر</button>
-          <a class="btn btn-ghost btn-sm" id="pv-open" href="#" target="_blank" rel="noopener">افتح اللينك</a>
+          <a class="btn btn-primary btn-sm" id="pv-open" href="parent.html" target="_blank" rel="noopener">افتح صفحة ولي الأمر</a>
+          <button class="btn btn-ghost btn-sm" id="pv-copy">انسخ اللينك</button>
         </div>
       </div>
+      <div class="pv-phone" id="pv-phone-row" style="display:none">
+        <span class="pv-phone-lab">رقم ولي الأمر المسجّل</span>
+        <b id="pv-phone" dir="ltr">—</b>
+        <button class="btn btn-ghost btn-sm" id="pv-phone-edit" type="button">تعديل الرقم</button>
+      </div>
+      <form class="pv-phone-form hide" id="pv-phone-form">
+        <input class="input" id="pv-phone-input" type="tel" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx">
+        <button class="btn btn-primary btn-sm" type="submit">حفظ</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="pv-phone-cancel">إلغاء</button>
+      </form>
       <div id="pv"><div class="pv-empty">بيتحمّل…</div></div>
     </div>
     </div><!-- /dash-body -->
@@ -101,6 +112,7 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/anytext.js"></script>
 <script src="assets/js/card.js"></script>
 <script src="assets/js/bundle.js"></script>
 <script src="assets/js/avatar.js"></script>
@@ -340,18 +352,49 @@
     /* لوحة ولي الأمر */
     try {
       const tok = await DB.parentToken();
-      if (tok) {
-        const link = location.origin + location.pathname.replace(/[^/]*$/, "") + "parent.html?t=" + encodeURIComponent(tok);
-        const open = document.getElementById("pv-open");
-        if (open) open.href = link;
-        const cp = document.getElementById("pv-copy");
-        if (cp) cp.onclick = async () => {
-          try { await navigator.clipboard.writeText(link); UI.toast("اتنسخ ✅ ابعته لولي أمرك", "ok"); }
-          catch (e) { UI.toast("انسخه من هنا: " + link, "info"); }
+      const myPhone = (DB.me() && DB.me().parent_phone) || "";
+      const phoneRow = document.getElementById("pv-phone-row");
+      if (myPhone && phoneRow) {
+        phoneRow.style.display = "flex";
+        document.getElementById("pv-phone").textContent = myPhone;
+      }
+      /* تعديل رقم ولي الأمر من هنا */
+      const pe = document.getElementById("pv-phone-edit");
+      const pf = document.getElementById("pv-phone-form");
+      const pi = document.getElementById("pv-phone-input");
+      if (pe && pf && pi && !pe.dataset.wired) {
+        pe.dataset.wired = "1";
+        pe.onclick = () => { pi.value = (DB.me() && DB.me().parent_phone) || ""; pf.classList.toggle("hide"); pi.focus(); };
+        document.getElementById("pv-phone-cancel").onclick = () => pf.classList.add("hide");
+        pf.onsubmit = async ev => {
+          ev.preventDefault();
+          try {
+            await DB.updateParentPhone(pi.value);
+            UI.toast("اتحفظ ✅ صفحة ولي الأمر بقت بالرقم ده", "ok");
+            setTimeout(() => location.reload(), 600);
+          } catch (err) { UI.toast(err.message || "مش قادر أحفظ", "err"); }
         };
-        ParentView.render(document.getElementById("pv"), await DB.parentSummary(tok), { token: tok });
+      }
+      if (!myPhone && pe) pe.textContent = "أضف رقم ولي الأمر";
+
+      const open = document.getElementById("pv-open");
+      const cp = document.getElementById("pv-copy");
+      const link = location.origin + location.pathname.replace(/[^/]*$/, "") + "parent.html" + (tok ? "?t=" + encodeURIComponent(tok) : "");
+      if (open) open.href = link;
+      if (cp) cp.onclick = async () => {
+        try { await navigator.clipboard.writeText(link); UI.toast("اتنسخ ✅ ابعته لولي أمرك", "ok"); }
+        catch (e) { UI.toast("انسخه من هنا: " + link, "info"); }
+      };
+      const box = document.getElementById("pv");
+      if (myPhone) {
+        const data = await DB.parentSummaryByPhone(myPhone).catch(() => null);
+        if (data && data.ok) ParentView.render(box, data, { token: tok });
+        else if (tok) ParentView.render(box, await DB.parentSummary(tok), { token: tok });
+        else box.innerHTML = `<div class="pv-empty">مفيش بيانات متابعة لسه — بتظهر أول ما تبدأ الدروس.</div>`;
+      } else if (tok) {
+        ParentView.render(box, await DB.parentSummary(tok), { token: tok });
       } else {
-        document.getElementById("pv").innerHTML = `<div class="pv-empty">اللينك بيظهر بعد تفعيل حسابك.</div>`;
+        box.innerHTML = `<div class="pv-empty">مفيش رقم ولي أمر مسجّل — ضيفه من التسجيل عشان صفحة المتابعة تشتغل.</div>`;
       }
     } catch (e) { console.error(e); }
 

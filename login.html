@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/components.css">
+<script src="assets/js/palette.js"></script>
 </head>
 <body data-title="تسجيل الدخول">
 <div id="site-header"></div>
@@ -62,6 +63,12 @@
       </div>
       
       <div class="field" data-only="register">
+        <label for="parent_phone">رقم ولي الأمر</label>
+        <input class="input" id="parent_phone" name="parent_phone" type="tel" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx">
+        <span class="hint">ولي أمرك يفتح صفحة المتابعة بالرقم ده ويشوف درجاتك وواجبك — من غير ما يعمل حساب.</span>
+      </div>
+
+      <div class="field" data-only="register">
         <label for="stage">المرحلة الدراسية</label>
         <select class="select" id="stage" name="stage">
           <option value="primary">ابتدائي</option>
@@ -94,6 +101,7 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/anytext.js"></script>
 <script src="assets/js/card.js"></script>
 <script src="assets/js/avatar.js"></script>
 <script>
@@ -138,7 +146,8 @@
         const phone = document.getElementById("phone").value.trim();
         if (!full_name) throw new Error("اكتب اسمك بالكامل.");
         const stage = document.getElementById("stage").value || "prep";
-        await DB.signUp({ email, password, full_name, phone, stage });
+        const parent_phone = (document.getElementById("parent_phone") || {}).value || "";
+        await DB.signUp({ email, password, full_name, phone, parent_phone: parent_phone.trim(), stage });
         show("تمام! حسابك اتعمل.", "ok");
       } else {
         await DB.signIn(email, password);

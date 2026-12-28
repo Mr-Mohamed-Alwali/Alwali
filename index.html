@@ -20,12 +20,13 @@
 <meta name="twitter:description" content="منصة الوالي — منصة مستر محمد صبحي لشرح الدراسات الاجتماعية والتاريخ للمرحلة الإعدادية والثانوية والابتدائي: فيديوهات، ملازم PDF، وامتحانات على كل درس.">
 <meta name="twitter:image" content="https://mr-mohamed-alwali.github.io/Alwali/assets/img/og.png">
 
-<meta name="theme-color" content="#111a0b">
+<meta name="theme-color" content="#080C14">
 <link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
 <script>(function(){try{var s=localStorage.getItem("sobhy_theme");var t=s||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/components.css">
+<script src="assets/js/palette.js"></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -99,7 +100,7 @@
           </a>
           <a class="btn btn-ghost" href="#courses" data-edit="home.hero.cta2">تصفّح الكورسات</a>
         </div>
-        <div class="hero-note"><span class="dot-live"></span> <span data-edit="home.hero.note">الاشتراك بفودافون كاش والتفعيل خلال دقايق على واتساب</span></div>
+        <div class="hero-note"><span class="dot-live"></span> <span data-edit="home.hero.note">الاشتراك بفودافون كاش والتفعيل على حسابك في دقايق</span></div>
       </div>
 
       <div class="hero-figure">
@@ -185,8 +186,8 @@
         </article>
         <article class="why-card reveal">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Z"/><path d="M8.8 8.4c.3-.6.6-.6.9-.6h.6c.2 0 .5 0 .7.5l.7 1.6c.1.3 0 .5-.2.7l-.5.6c-.2.2-.3.3-.1.6.5.8 1.2 1.4 2 1.8.3.2.5.1.6-.1l.5-.6c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .5-.3 1.2-.6 1.4-.4.3-1 .5-1.7.4-1.4-.3-3-1.2-4.3-2.4-1-1-1.9-2.2-2.1-3.3-.1-.7 0-1.4.4-1.8Z"/></svg></div>
-          <h3 data-edit="home.why.4.t">متابعة على واتساب</h3>
-          <p data-edit="home.why.4.x">سؤال في درس؟ ابعت على واتساب وهتلاقي رد. الاشتراك والتفعيل كله هناك كمان.</p>
+          <h3 data-edit="home.why.4.t">دعم جوه المنصة</h3>
+          <p data-edit="home.why.4.x">سؤال في درس؟ افتح دعم المنصة من أي صفحة وهتلاقي رد. الواتساب للطوارئ بس.</p>
         </article>
       </div>
     </div>
@@ -232,22 +233,95 @@
     </div>
   </section>
 
-  <!-- ============ تواصل ============ -->
-  <section class="section" id="contact" style="padding-top:0">
+  <!-- ============ الأسئلة الشائعة ============ -->
+  <section class="section" id="faq" style="padding-top:0">
     <div class="wrap">
-      <div class="contact-strip reveal">
+      <div class="section-head reveal">
         <div>
-          <h2 data-edit="home.contact.title">محتاج تعرف حاجة قبل ما تشترك؟</h2>
-          <p data-edit="home.contact.text">ابعت على واتساب وهنرد عليك: تفاصيل الكورسات، طريقة الدفع، أو أي سؤال في المنهج.</p>
-          <div class="cash-box">
-            <span data-edit="home.contact.cash">فودافون كاش</span>
-            <b id="cash-num">0100 000 0000</b>
-          </div>
+          <span class="kicker" data-edit="faq.kicker">قبل ما تشترك</span>
+          <h2 data-edit="faq.title">الأسئلة الشائعة</h2>
         </div>
-        <div class="btn-row">
-          <a class="btn btn-brand" href="#" id="wa-btn" target="_blank" rel="noopener" data-edit="home.contact.cta">كلّمنا على واتساب</a>
-          <a class="btn btn-ghost" href="login.html#register" data-edit="home.contact.cta2">حساب جديد</a>
-        </div>
+      </div>
+      <p class="faq-note reveal" data-edit="faq.note">الكورس بيفضل فاتح لآخر السنة — مفيش مدة.</p>
+
+      <div class="faq-list reveal">
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q" data-edit="faq.q1">حوّلت فودافون كاش والمحتوى ما فتحش</span>
+            <span class="faq-ic" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-a"><p data-edit="faq.a1">الأدمن بيتأكد من التحويل وبيفتحه، وبيوصلك على حسابك.</p></div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q" data-edit="faq.q2">دفعت في السنتر وبيطلبوا مني أدفع تاني</span>
+            <span class="faq-ic" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-a"><p data-edit="faq.a2">لأ، خد كود السنتر واكتبه من صفحة أي كورس.</p></div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q" data-edit="faq.q3">الدرس اللي بعده ما فتحش</span>
+            <span class="faq-ic" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-a"><p data-edit="faq.a3">لازم تسلّم واجب الدرس الأول وتعدّي امتحانه.</p></div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q" data-edit="faq.q4">الفيديو بيقولي اشترك وأنا مشترك</span>
+            <span class="faq-ic" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-a"><p data-edit="faq.a4">الكورس لسه مش متفعل على حسابك.</p></div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q" data-edit="faq.q5">الملزمة مش عارف أنزّلها</span>
+            <span class="faq-ic" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-a"><p data-edit="faq.a5">PDF جوه كل درس، بتنزّلها من هناك.</p></div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q" data-edit="faq.q6">امتحنت والدرجة ما ظهرتش</span>
+            <span class="faq-ic" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-a"><p data-edit="faq.a6">فيه سؤال مقالي، وبتفضل «جاري التصحيح» لحد ما المستر يصححها.</p></div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q" data-edit="faq.q7">الوقت خلص والامتحان قفل لوحده</span>
+            <span class="faq-ic" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-a"><p data-edit="faq.a7">المدة على الامتحان، ولما تخلص بيتسلّم أوتوماتيك.</p></div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q" data-edit="faq.q8">دخلت من جهاز تاني والكورس قفل</span>
+            <span class="faq-ic" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-a"><p data-edit="faq.a8">حسابك بيفتح من جهاز واحد في نفس الوقت.</p></div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q" data-edit="faq.q9">ولي أمري عايز يتابعني</span>
+            <span class="faq-ic" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-a"><p data-edit="faq.a9">من صفحتك في لينك، يفتحله من غير حساب.</p></div>
+        </details>
+
+        <button type="button" class="faq-support" id="faq-support">
+          <span class="faq-support-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.3-.6L3 21l1.7-4.4A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg></span>
+          <span class="faq-support-t" data-edit="faq.support">لو محتاج حاجة كلم دعم المنصة</span>
+          <span class="faq-support-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></span>
+        </button>
       </div>
     </div>
   </section>
@@ -260,6 +334,7 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/anytext.js"></script>
 <script src="assets/js/card.js"></script>
 <script src="assets/js/avatar.js"></script>
 <script src="assets/js/support.js"></script>
@@ -271,8 +346,9 @@
   UI.seo("", { fullTitle: "منصة الوالي | منصة مستر محمد صبحي — دراسات اجتماعية وتاريخ" });
   const { esc, icon } = UI;
 
-  document.getElementById("wa-btn").href = UI.waLink("السلام عليكم مستر " + SITE_CONFIG.TEACHER_NAME + "، عايز أعرف تفاصيل الاشتراك في المنصة");
-  document.getElementById("cash-num").textContent = SITE_CONFIG.VODAFONE_CASH;
+  /* آخر صف في الأسئلة الشائعة: بيفتح دعم المنصة */
+  const faqSupport = document.getElementById("faq-support");
+  if (faqSupport) faqSupport.onclick = () => { if (window.SUPPORT) window.SUPPORT.open(); };
 
   /* الصفوف */
   const stages = [
