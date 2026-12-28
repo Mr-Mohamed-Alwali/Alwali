@@ -1606,13 +1606,17 @@
       const u = rows.find(x => x.id === btn.dataset.uid);
       if (!u) return;
       const k = btn.dataset.teamScope;
-      let sc = (u.admin_scopes || []).slice();
-      /* «أدمن كامل» قبل أي تعديل بيتفكّ لقايمة صريحة،
-         عشان مايشيلش كل الصلاحيات لما تدوس على تخصص واحد */
-      if (sc.indexOf("full") > -1) sc = SCOPES.filter(x => x.k !== "full").map(x => x.k);
-      if (k === "full") sc = [];
-      else sc = sc.indexOf(k) > -1 ? sc.filter(x => x !== k) : sc.concat([k]);
-      if (!sc.length && !confirm(`ده هيشيل صلاحية ${u.full_name || u.email} خالص ويرجّعه طالب. تكمل؟`)) return;
+      const had = (u.admin_scopes || []).slice();
+      let sc = had.slice();
+      if (k === "full") {
+        /* «أدمن كامل» بتتولّع وتتقفل — مش بتفضّي كل حاجة */
+        sc = had.indexOf("full") > -1 ? [] : ["full"];
+      } else {
+        /* لو كان «أدمن كامل» وبيشيل تخصص واحد، بنفكّها لقايمة صريحة ناقصة التخصص ده */
+        if (sc.indexOf("full") > -1) sc = SCOPES.filter(x => x.k !== "full").map(x => x.k);
+        sc = sc.indexOf(k) > -1 ? sc.filter(x => x !== k) : sc.concat([k]);
+      }
+      if (!sc.length && had.length && !confirm(`ده هيشيل صلاحية ${u.full_name || u.email} خالص ويرجّعه طالب. تكمل؟`)) return;
       try {
         await DB.admin.setScopes(u.id, sc);
         /* دالة admin_set_scopes في الداتابيز بتشيل أي تخصص مش في قايمتها،
