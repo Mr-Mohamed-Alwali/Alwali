@@ -1594,11 +1594,11 @@
       const chips = SCOPES.map(s => `<button class="scope-chip${(hasAll || sc.indexOf(s.k) > -1) ? " is-on" : ""}" data-team-scope="${s.k}" data-uid="${u.id}">${s.n}</button>`).join("");
       return `<div class="user-row">
         <div class="user-main">
-          <b>${esc(u.full_name || "بدون اسم")}${u.id === myId ? ' <span class="muted" style="font-weight:400; font-size:.78rem">(انت)</span>' : ""}</b>
+          <b>${esc(u.full_name || "بدون اسم")}${u.is_owner ? ' <span title="حساب الأساس" style="display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:50%; background:#1d9bf0; color:#fff; font-size:11px; font-weight:800; vertical-align:middle; margin-inline-start:5px">✓</span>' : ""}${u.id === myId ? ' <span class="muted" style="font-weight:400; font-size:.78rem">(انت)</span>' : ""}</b>
           <span class="muted" style="font-size:.8rem; text-align:right" dir="ltr">${esc(u.email || "")}${u.phone ? " · " + esc(u.phone) : ""}</span>
           <span class="muted" style="font-size:.76rem">${esc(teamMeta(u, lastSeen))}</span>
         </div>
-        <div class="scope-chips">${chips}<button class="mini-btn danger" style="margin-inline-start:auto" data-team-remove="${u.id}">شيل الصلاحية</button></div>
+        <div class="scope-chips">${chips}${u.is_owner ? "" : `<button class="mini-btn danger" style="margin-inline-start:auto" data-team-remove="${u.id}">شيل الصلاحية</button>`}</div>
       </div>`;
     }).join("");
 
