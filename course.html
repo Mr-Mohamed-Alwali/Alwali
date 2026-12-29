@@ -235,10 +235,7 @@
     const submitBtn = document.getElementById("sf-submit");
 
     if (buyOpen) buyOpen.onclick = () => {
-      payBox.classList.remove("hide");
-      buyOpen.classList.add("hide");
-      const f = document.getElementById("sf-sender");
-      if (f) { f.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => f.focus(), 250); }
+      location.href = "subscribe.html?id=" + encodeURIComponent(id);
     };
     if (gated && !gateLocked) {
       stateEl.innerHTML = `<span class="badge badge-active">${icon("check")} مفتوح بالباقة</span>

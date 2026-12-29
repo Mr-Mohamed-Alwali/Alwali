@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الاشتراك في الكورس — منصة الوالي</title>
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
+<script>(function(){try{var s=localStorage.getItem("sobhy_theme");var t=s||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<script src="assets/js/palette.js"></script>
+<style>
+/* ================= صفحة الاشتراك ================= */
+.sub-wrap{max-width:720px; margin-inline:auto}
+.sub-back{display:inline-flex; align-items:center; gap:7px; font-size:.84rem; color:var(--muted); margin-bottom:14px}
+.sub-back:hover{color:var(--text)}
+.sub-card{padding:clamp(16px,3vw,26px)}
+.sub-head{display:flex; gap:14px; align-items:center; padding-bottom:16px; border-bottom:1px solid var(--line); margin-bottom:18px}
+.sub-cover{width:74px; height:74px; border-radius:14px; overflow:hidden; flex:none; display:grid; place-items:center;
+  background:var(--surface-2); border:1px solid var(--line); color:var(--cta)}
+.sub-cover img{width:100%; height:100%; object-fit:cover}
+.sub-cover svg{width:28px; height:28px}
+.sub-head h1{font-size:1.02rem; margin:0; line-height:1.45}
+.sub-price{margin-top:4px; font-size:1.1rem; font-weight:800; color:var(--cta); font-variant-numeric:tabular-nums}
+.sub-h{font-size:.95rem; margin:0 0 12px}
+.sub-note{font-size:.78rem; color:var(--muted); line-height:1.7; margin:10px 0 0}
+
+/* اختيار الطريقة */
+.pay-opt{display:flex; align-items:center; gap:13px; width:100%; text-align:start; cursor:pointer;
+  background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:14px 15px; margin-bottom:11px;
+  color:var(--text); font-family:inherit; transition:border-color .15s, transform .12s}
+.pay-opt:hover{border-color:color-mix(in srgb, var(--cta) 55%, transparent)}
+.pay-opt:active{transform:scale(.995)}
+.pay-opt .po-ico{width:42px; height:42px; border-radius:12px; flex:none; display:grid; place-items:center;
+  background:color-mix(in srgb, var(--cta) 16%, transparent); border:1px solid color-mix(in srgb, var(--cta) 32%, transparent); color:var(--cta)}
+.pay-opt .po-ico svg{width:21px; height:21px}
+.pay-opt b{display:block; font-size:.94rem}
+.pay-opt span{display:block; font-size:.77rem; color:var(--muted); margin-top:3px; line-height:1.6}
+.pay-opt .po-arrow{margin-inline-start:auto; color:var(--muted); font-size:1.1rem}
+
+/* الحالة والخط الزمني */
+.sub-state{display:flex; flex-direction:column; align-items:center; text-align:center; padding:8px 0 4px}
+.sub-state .st-ico{width:60px; height:60px; border-radius:50%; display:grid; place-items:center; margin-bottom:14px;
+  background:color-mix(in srgb, var(--ok) 16%, transparent); border:1px solid color-mix(in srgb, var(--ok) 45%, transparent); color:var(--ok)}
+.sub-state .st-ico svg{width:28px; height:28px}
+.sub-state h2{margin:0; font-size:1.05rem}
+.sub-state p{margin:8px 0 0; font-size:.82rem; color:var(--muted); line-height:1.75; max-width:420px}
+.sub-tl{list-style:none; margin:20px auto 4px; padding:0; width:100%; max-width:400px; display:flex; flex-direction:column; gap:2px}
+.sub-tl li{display:flex; gap:12px; align-items:flex-start; padding:9px 0; position:relative}
+.sub-tl li:not(:last-child)::after{content:""; position:absolute; inset-inline-start:12px; top:34px; bottom:-6px; width:2px; background:var(--line)}
+.sub-tl .dot{width:26px; height:26px; border-radius:50%; flex:none; display:grid; place-items:center;
+  border:1px solid var(--line); background:var(--surface-2); color:var(--muted); font-size:.72rem; font-weight:800}
+.sub-tl .dot svg{width:14px; height:14px}
+.sub-tl .tx b{display:block; font-size:.86rem}
+.sub-tl .tx i{display:block; font-style:normal; font-size:.74rem; color:var(--muted); margin-top:2px; line-height:1.5}
+.sub-tl li.done .dot{background:color-mix(in srgb, var(--ok) 18%, transparent); border-color:color-mix(in srgb, var(--ok) 55%, transparent); color:var(--ok)}
+.sub-tl li.now .dot{background:color-mix(in srgb, var(--warn) 20%, transparent); border-color:var(--warn); color:var(--warn)}
+.sub-tl li.now .tx b{color:var(--warn)}
+.sub-actions{display:flex; flex-direction:column; gap:9px; margin-top:18px; width:100%; max-width:400px}
+@media (min-width:640px){ .sub-actions{flex-direction:row; justify-content:center} .sub-actions .btn{width:auto; min-width:180px} }
+</style>
+</head>
+<body data-title="الاشتراك في الكورس">
+<div id="site-header"></div>
+
+<main class="section" style="padding-top:26px">
+  <div class="wrap sub-wrap">
+    <a class="sub-back" href="course.html" id="back-link">› رجوع للكورس</a>
+
+    <div class="card-panel sub-card">
+      <div class="sub-head">
+        <div class="sub-cover" id="cover"></div>
+        <div>
+          <h1 id="title">الاشتراك</h1>
+          <div class="sub-price" id="price">—</div>
+        </div>
+      </div>
+
+      <!-- ============ ١) اختيار طريقة الاشتراك ============ -->
+      <section id="view-choice">
+        <h2 class="sub-h">اختار طريقة الاشتراك</h2>
+        <button type="button" class="pay-opt" data-mode="cash">
+          <span class="po-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/><path d="M6 14.5h3.5"/></svg></span>
+          <span><b>فودافون كاش</b><span>حوّل المبلغ على رقم المحفظة، وابعت رقمك وصورة التحويل.</span></span>
+          <span class="po-arrow">‹</span>
+        </button>
+        <button type="button" class="pay-opt" data-mode="code">
+          <span class="po-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7.5 12h3.2l1.2-2 1.6 4 1.1-2h2.4"/></svg></span>
+          <span><b>كود السنتر</b><span>لو انت من طلاب السنتر ودفعت هناك، اكتب الكود وهيفتح على طول.</span></span>
+          <span class="po-arrow">‹</span>
+        </button>
+        <p class="sub-note">الاشتراك مرة واحدة، والدروس كلها تفتح على حسابك.</p>
+      </section>
+
+      <!-- ============ ٢) فودافون كاش ============ -->
+      <section id="view-cash" class="hide">
+        <button type="button" class="sub-back" id="back-choice" style="background:none; border:0; padding:0; cursor:pointer">› رجوع لطرق الاشتراك</button>
+        <h2 class="sub-h" style="margin-top:10px">فودافون كاش</h2>
+        <div class="cash-box on-card" style="width:100%; margin:0 0 14px; flex-direction:column; align-items:flex-start; gap:4px">
+          <span>حوّل المبلغ على فودافون كاش</span>
+          <b id="cash">—</b>
+        </div>
+        <form id="sub-form" class="stack" novalidate>
+          <div class="field"><label for="sf-sender">رقم الموبايل اللي حوّلت منه</label>
+            <input class="input" id="sf-sender" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required>
+            <span class="hint">نفس الرقم اللي بعت منه التحويل — المستر بيطابق بيه التحويل.</span></div>
+          <div class="field" style="margin-bottom:8px"><label for="sf-receipt">صورة التحويل (سكرين شوت)</label>
+            <input class="hide" id="sf-receipt" type="file" accept="image/*">
+            <label class="file-btn" for="sf-receipt" id="sf-receipt-btn">اختار صورة من جهازك</label>
+            <span class="hint">من رسالة فودافون كاش أو من التطبيق. مش إجباري، بس بيسرّع التفعيل.</span>
+            <img id="sf-receipt-preview" class="receipt-preview hide" alt="صورة التحويل">
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" id="sf-submit">اشترك الآن !</button>
+          <div class="form-msg" id="sf-msg"></div>
+        </form>
+        <p class="sub-note">بعد ما تبعت الطلب، بيتسجل على طول في لوحة التحكم، والأدمن يتأكد من التحويل ويفعّل حسابك.</p>
+      </section>
+
+      <!-- ============ ٣) كود السنتر ============ -->
+      <section id="view-code" class="hide">
+        <button type="button" class="sub-back" id="back-choice2" style="background:none; border:0; padding:0; cursor:pointer">› رجوع لطرق الاشتراك</button>
+        <h2 class="sub-h" style="margin-top:10px">كود السنتر</h2>
+        <p class="code-hint">لو انت من طلاب السنتر ودفعت هناك، مش هتدفع تاني على الموقع. اكتب الكود اللي المستر اداهولك، وهيفتحلك الكورس على طول.</p>
+        <form id="code-form" class="stack" novalidate>
+          <div class="field">
+            <label for="cf-code">كود السنتر</label>
+            <input class="input code-input" id="cf-code" dir="ltr" placeholder="SNTR-XXXX-XXXX"
+                   autocomplete="off" spellcheck="false" autocapitalize="characters">
+            <span class="hint">حروف كبيرة وأرقام. لو الكود مش شغال كلّم المستر.</span>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" id="cf-submit">دخّل الكود</button>
+          <div class="form-msg" id="cf-msg"></div>
+        </form>
+      </section>
+
+      <!-- ============ ٤) تم الإرسال / مستني التفعيل ============ -->
+      <section id="view-sent" class="hide">
+        <div class="sub-state">
+          <span class="st-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></span>
+          <h2 id="sent-title">تم إرسال الطلب</h2>
+          <p id="sent-sub">طلبك وصل، ومستني الإدارة تراجع التحويل وتفعّل الكورس على حسابك.</p>
+        </div>
+        <ol class="sub-tl">
+          <li class="done"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></span><span class="tx"><b>تم الإرسال</b><i>طلبك اتسجل على حسابك</i></span></li>
+          <li class="now"><span class="dot">٢</span><span class="tx"><b>مراجعة الإدارة</b><i>المستر بيتأكد من التحويل</i></span></li>
+          <li><span class="dot">٣</span><span class="tx"><b>تفعيل الحساب</b><i>الكورس بيفتح على طول بعد التفعيل</i></span></li>
+        </ol>
+        <div class="sub-actions">
+          <a class="btn btn-primary" id="sent-course" href="course.html">ارجع للكورس</a>
+          <button class="btn btn-ghost" type="button" id="sent-retry">عدّل الطلب وابعته تاني</button>
+        </div>
+      </section>
+
+      <!-- ============ ٥) مفعّل ============ -->
+      <section id="view-active" class="hide">
+        <div class="sub-state">
+          <span class="st-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></span>
+          <h2>اشتراكك مفعّل</h2>
+          <p>الكورس مفتوح على حسابك — تقدر تدخل تتفرّج على الدروس.</p>
+        </div>
+        <div class="sub-actions">
+          <a class="btn btn-primary" id="active-course" href="course.html">اتفرّج على الدروس</a>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/anytext.js"></script>
+<script src="assets/js/card.js"></script>
+<script src="assets/js/avatar.js"></script>
+<script>
+(async function () {
+  const me = await UI.boot();
+  const { esc, icon } = UI;
+  const id = UI.param("id") || "";
+  const $ = s => document.querySelector(s);
+  const show = v => ["choice", "cash", "code", "sent", "active"].forEach(k => {
+    const el = $("#view-" + k); if (el) el.classList.toggle("hide", k !== v);
+  });
+
+  if (!id) { $("#title").textContent = "الكورس مش موجود"; $("#price").textContent = ""; show("choice"); return; }
+
+  const back = "course.html?id=" + encodeURIComponent(id);
+  $("#back-link").href = back;
+  $("#sent-course").href = back;
+  $("#active-course").href = back;
+
+  if (!me) {
+    location.replace("login.html?next=" + encodeURIComponent("subscribe.html?id=" + id));
+    return;
+  }
+
+  let course = null, subs = [];
+  try {
+    course = await DB.getCourse(id);
+    subs = (await DB.mySubs()) || [];
+  } catch (e) { }
+  if (!course) { $("#title").textContent = "الكورس مش موجود"; $("#price").textContent = ""; show("choice"); return; }
+
+  document.title = "الاشتراك في " + course.title + " — منصة الوالي";
+  $("#title").textContent = course.title;
+  const priceNum = Number(course.price) || 0;
+  $("#price").textContent = priceNum ? priceNum.toFixed(2) : "مجاني";
+  $("#cover").innerHTML = course.cover_url
+    ? `<img src="${esc(course.cover_url)}" alt="">`
+    : icon("books");
+  $("#cash").textContent = SITE_CONFIG.VODAFONE_CASH;
+
+  const mine = (subs || []).find(s => s.course_id === id);
+  const active = mine && mine.status === "active" && (!mine.expires_at || new Date(mine.expires_at) > new Date());
+  const pending = mine && mine.status === "pending";
+
+  if (active) { show("active"); }
+  else if (pending) {
+    $("#sent-title").textContent = "طلبك وصل ومستني التفعيل";
+    $("#sent-sub").textContent = "الطلب اللي بعته قبل كده لسه تحت المراجعة. لو رقم المحوّل غلط، عدّله وابعته تاني.";
+    show("sent");
+  } else { show("choice"); }
+
+  /* ---------- التنقّل ---------- */
+  document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
+    show(b.dataset.mode);
+    const f = b.dataset.mode === "cash" ? $("#sf-sender") : $("#cf-code");
+    if (f) setTimeout(() => f.focus(), 80);
+  });
+  ["#back-choice", "#back-choice2"].forEach(s => { const b = $(s); if (b) b.onclick = () => show("choice"); });
+  $("#sent-retry").onclick = () => {
+    $("#sent-title").textContent = "تم إرسال الطلب";
+    $("#sent-sub").textContent = "طلبك وصل، ومستني الإدارة تراجع التحويل وتفعّل الكورس على حسابك.";
+    show("cash");
+  };
+
+  /* ---------- فودافون كاش ---------- */
+  const senderEl = $("#sf-sender"), fileEl = $("#sf-receipt"), previewEl = $("#sf-receipt-preview");
+  const fileBtn = $("#sf-receipt-btn"), msg = $("#sf-msg"), submitBtn = $("#sf-submit");
+  senderEl.value = (mine && mine.sender_phone) || me.phone || "";
+
+  fileEl.onchange = () => {
+    const f = fileEl.files && fileEl.files[0];
+    if (!f) {
+      previewEl.classList.add("hide"); previewEl.removeAttribute("src");
+      fileBtn.classList.remove("has-file"); fileBtn.textContent = "اختار صورة من جهازك";
+      return;
+    }
+    previewEl.src = URL.createObjectURL(f);
+    previewEl.classList.remove("hide");
+    fileBtn.classList.add("has-file");
+    fileBtn.textContent = "تم اختيار الصورة ✓ — دوس تغييرها";
+  };
+
+  $("#sub-form").onsubmit = async ev => {
+    ev.preventDefault();
+    const sender = senderEl.value.trim().replace(/[\s-]/g, "");
+    if (!/^01\d{9}$/.test(sender)) {
+      msg.className = "form-msg is-error";
+      msg.textContent = "اكتب رقم الموبايل اللي حوّلت منه صح (١١ رقم، يبدأ بـ 01).";
+      return;
+    }
+    submitBtn.disabled = true; submitBtn.textContent = "بيبعت…";
+    try {
+      const f = fileEl.files && fileEl.files[0];
+      const receipt = f ? await DB.uploadReceipt(f) : null;
+      await DB.requestSub({ course_id: id, sender_phone: sender, receipt_path: receipt });
+      try { if (window.Avatar) Avatar.say("joined"); } catch (e) { }
+      $("#sent-title").textContent = "تم إرسال الطلب";
+      $("#sent-sub").textContent = "طلبك وصل، ومستني الإدارة تراجع التحويل وتفعّل الكورس على حسابك.";
+      show("sent");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (e) {
+      msg.className = "form-msg is-error";
+      msg.textContent = e.message || "حصلت مشكلة، جرب تاني.";
+      submitBtn.disabled = false; submitBtn.textContent = "اشترك الآن !";
+    }
+  };
+
+  /* ---------- كود السنتر ---------- */
+  const codeMsg = $("#cf-msg"), codeBtn = $("#cf-submit");
+  $("#code-form").onsubmit = async ev => {
+    ev.preventDefault();
+    const val = $("#cf-code").value.trim();
+    if (!val) { codeMsg.className = "form-msg is-error"; codeMsg.textContent = "اكتب الكود الأول."; return; }
+    codeBtn.disabled = true; codeBtn.textContent = "بيتحقق…";
+    try {
+      const res = await DB.redeemCode(val);
+      codeMsg.className = "form-msg is-ok";
+      codeMsg.textContent = res.already ? "الكود ده مستخدم على حسابك قبل كده ✅" : "تمام ✅ الكود اتحقق، والكورس اتفعّل.";
+      setTimeout(() => { location.href = back; }, 1200);
+    } catch (e) {
+      codeMsg.className = "form-msg is-error";
+      codeMsg.textContent = e.message || "الكود مش صح، جرب تاني.";
+      codeBtn.disabled = false; codeBtn.textContent = "دخّل الكود";
+    }
+  };
+})().catch(e => { console.error(e); });
+</script>
+</body>
+</html>

@@ -1449,6 +1449,7 @@
             ${changed ? `<button type="button" class="mini-btn danger" data-reset="${it.k}">رجّع الأصل</button>` : ""}
             <span class="muted" style="font-size:.76rem" data-upload-msg="${it.k}"></span>
           </div>
+          ${it.note ? `<p class="muted" style="font-size:.76rem; margin:6px 0 0">${esc(it.note)}</p>` : ""}
         </div>`;
     }
 

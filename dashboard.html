@@ -33,6 +33,8 @@
 
     <div id="gate" class="hide"></div>
 
+    <div id="sub-notice" class="hide" style="margin-bottom:22px"></div>
+
     <div id="dash-body" class="hide">
     <div class="stat-grid">
       <div class="stat is-brand"><span>كورسات مفعّلة</span><b id="st-active">—</b></div>
@@ -277,6 +279,31 @@
     document.getElementById("st-active").textContent = UI.num(active.length);
     document.getElementById("st-lessons").textContent = UI.num(lessonCount);
     document.getElementById("st-pending").textContent = UI.num(pending.length);
+
+    /* ---------- إشعار: اشتراك اتفعّل ---------- */
+    try {
+      const notice = document.getElementById("sub-notice");
+      const fresh = active.filter(s => s.activated_at &&
+          (Date.now() - new Date(s.activated_at).getTime()) < 14 * 864e5 &&
+          !localStorage.getItem("sobhy_seen_sub_" + (s.id || s.course_id)));
+      if (notice && fresh.length) {
+        const s0 = fresh[0];
+        const c0 = s0.courses || courses.find(x => x.id === s0.course_id) || {};
+        notice.classList.remove("hide");
+        notice.innerHTML = `<div class="card-panel" style="padding:14px 16px; border-color:color-mix(in srgb, var(--ok) 45%, transparent)">
+          <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap">
+            <span class="badge badge-active">${icon("check")} تم التفعيل</span>
+            <b style="font-size:.92rem">اشتراكك في ${esc(c0.title || "الكورس")} اتفعّل — الكورس مفتوح على حسابك.</b>
+            <a class="btn btn-primary btn-sm" style="margin-inline-start:auto" href="course.html?id=${s0.course_id}">ادخل الكورس</a>
+            <button class="btn btn-ghost btn-sm" type="button" id="sub-notice-x">تمام</button>
+          </div></div>`;
+        const x = document.getElementById("sub-notice-x");
+        if (x) x.onclick = () => {
+          fresh.forEach(s => { try { localStorage.setItem("sobhy_seen_sub_" + (s.id || s.course_id), "1"); } catch (e) { } });
+          notice.classList.add("hide");
+        };
+      }
+    } catch (e) { }
 
     /* كورساتي */
     const mineBox = document.getElementById("mine");
