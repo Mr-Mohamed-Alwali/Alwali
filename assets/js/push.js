@@ -30,6 +30,9 @@
 
   async function enable() {
     if (!supported()) throw new Error("المتصفح ده مش بيدعم الإشعارات");
+    if ("Notification" in window && Notification.permission === "denied") {
+      throw new Error("الإشعارات مقفولة من إعدادات المتصفح — افتحها من إعدادات الموقع");
+    }
     const reg = await register();
     if (!reg) throw new Error("مش قادر أسجّل الإشعارات، جرب من Chrome");
     const perm = await Notification.requestPermission();

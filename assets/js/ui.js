@@ -41,7 +41,10 @@
     edit: '<path d="M4 20h4L20 8l-4-4L4 16v4Z"/><path d="m14 6 4 4"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',
-    quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.7.4-1.2 1-1.2 1.8v.3"/><path d="M12 17h.01"/>'
+    quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.7.4-1.2 1-1.2 1.8v.3"/><path d="M12 17h.01"/>',
+    bell: '<path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7Z"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/>',
+    belloff: '<path d="M18 8a6 6 0 0 0-9.3-5"/><path d="M6.4 6.6A6 6 0 0 0 6 8c0 6-2 7-2 7h13"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/><path d="M3 3l18 18"/>',
+    wifi: '<path d="M2.5 8.8a14 14 0 0 1 19 0"/><path d="M5.6 12.2a9.5 9.5 0 0 1 12.8 0"/><path d="M8.7 15.5a5 5 0 0 1 6.6 0"/><path d="M12 19h.01"/>'
   };
 
   function icon(name, cls) {
@@ -214,6 +217,164 @@
     return NAV_BASE.concat(extra);
   }
 
+  /* ---------- الإشعارات: جرس + قايمة + تشغيل إشعارات المتصفح ---------- */
+  const NB_KEY = "sobhy_nb_read";
+  const arNum = n => String(n).replace(/[0-9]/g, d => "٠١٢٣٤٥٦٧٨٩"[+d]);
+  function nbReadMap() { try { return JSON.parse(localStorage.getItem(NB_KEY) || "{}"); } catch (e) { return {}; } }
+  function nbSaveRead(m) { try { localStorage.setItem(NB_KEY, JSON.stringify(m)); } catch (e) { } }
+  function nbAgo(ts) {
+    const t = new Date(ts || 0).getTime();
+    if (!t) return "";
+    const m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return "دلوقتي";
+    if (m < 60) return "منذ " + arNum(m) + " دقيقة";
+    const h = Math.round(m / 60);
+    if (h < 24) return "منذ " + arNum(h) + " ساعة";
+    const d = Math.round(h / 24);
+    return d === 1 ? "أمس" : "منذ " + arNum(d) + " يوم";
+  }
+  /* الإشعارات بتتولّد من بيانات الاشتراكات نفسها — مفيش جدول زيادة */
+  async function nbNotices() {
+    const p = DB.me();
+    if (!p) return [];
+    let subs = [];
+    try { subs = await DB.mySubs(); } catch (e) { return []; }
+    const now = Date.now(), out = [];
+    (subs || []).forEach(s => {
+      const title = (s.courses && s.courses.title) || "الكورس";
+      const k = s.id || s.course_id || "";
+      if (s.status === "active" && s.activated_at && (now - new Date(s.activated_at).getTime()) < 60 * 864e5) {
+        out.push({ k: "act:" + k, cls: "ok", ic: "check", t: "اشتراكك اتفعّل",
+          s: title + " بقى مفتوح على حسابك.", at: s.activated_at,
+          href: "course.html?id=" + encodeURIComponent(s.course_id || "") });
+      } else if (s.status === "pending") {
+        out.push({ k: "pend:" + k, cls: "blue", ic: "clock", t: "طلب الاشتراك وصل للإدارة",
+          s: "هنراجع التحويل ونفعّل " + title + "، عادةً في نفس اليوم.", at: s.started_at,
+          href: "subscribe.html?id=" + encodeURIComponent(s.course_id || "") });
+      }
+    });
+    return out.sort((a, b) => new Date(b.at || 0) - new Date(a.at || 0)).slice(0, 12);
+  }
+  /* push.js مش محمّل في كل الصفحات — بنجيبه عند الحاجة بدل ما نحطه في كل صفحة */
+  let pushLoading = null;
+  function ensurePush() {
+    if (window.PUSH) return Promise.resolve(window.PUSH);
+    if (pushLoading) return pushLoading;
+    pushLoading = new Promise(resolve => {
+      const sc = document.createElement("script");
+      sc.src = "assets/js/push.js";
+      sc.onload = () => resolve(window.PUSH || null);
+      sc.onerror = () => resolve(null);
+      document.head.appendChild(sc);
+      setTimeout(() => resolve(window.PUSH || null), 1800);
+    });
+    return pushLoading;
+  }
+  async function nbPushState() {
+    await ensurePush();
+    if (!window.PUSH || !PUSH.supported()) return "unsupported";
+    try { const st = await PUSH.current(); return st.state || "off"; } catch (e) { return "off"; }
+  }
+  function nbStrip(state, loggedIn) {
+    if (!loggedIn) {
+      return `<span class="nb-pi">${icon("belloff")}</span>
+        <span class="nb-ptxt"><b>إشعارات المتصفح</b>
+        <span>سجّل دخولك بحسابك الأول عشان تقدر تشغّل إشعارات اشتراكك.</span></span>`;
+    }
+    if (state === "on") {
+      return `<span class="nb-pi">${icon("wifi")}</span>
+        <span class="nb-ptxt"><b>إشعارات المتصفح</b><span>مفعّلة على الجهاز ده — هيوصلك إشعار لما اشتراكك يتفعّل.</span></span>
+        <button class="nb-switch" type="button" data-nb-off title="اقفل الإشعارات" aria-label="اقفل إشعارات المتصفح"></button>`;
+    }
+    if (state === "denied") {
+      return `<span class="nb-pi warn">${icon("lock")}</span>
+        <span class="nb-ptxt"><b>الإشعارات مقفولة من المتصفح</b>
+        <span>افتحها من إعدادات الموقع في المتصفح: الإعدادات ← إشعارات الموقع ← سماح.</span></span>`;
+    }
+    if (state === "unsupported") {
+      return `<span class="nb-pi">${icon("belloff")}</span>
+        <span class="nb-ptxt"><b>المتصفح ده مش بيدعم الإشعارات</b><span>افتح الموقع من Chrome عشان يوصلك إشعار على موبايلك.</span></span>`;
+    }
+    return `<span class="nb-pi">${icon("belloff")}</span>
+      <span class="nb-ptxt"><b>شغّل إشعارات المتصفح</b>
+      <span>هيوصلك إشعار على موبايلك لما اشتراكك يتفعّل. مجاني، وبنسألك مرة واحدة.</span></span>
+      <button class="btn btn-primary nb-on" type="button" data-nb-on>اسمح بالإشعارات</button>`;
+  }
+  async function nbRender() {
+    const wrap = document.querySelector("[data-nb]");
+    if (!wrap) return;
+    const state = await nbPushState();
+    const ic = wrap.querySelector("[data-nb-ic]");
+    if (ic) ic.innerHTML = icon(state === "on" ? "bell" : "belloff");
+    const items = await nbNotices();
+    const read = nbReadMap();
+    const unread = items.filter(i => !read[i.k]).length;
+    const cnt = wrap.querySelector("[data-nb-count]");
+    if (cnt) { cnt.textContent = arNum(unread); cnt.hidden = !unread; }
+    const strip = wrap.querySelector("[data-nb-push]");
+    if (strip) {
+      strip.className = "nb-push" + (state === "denied" ? " warn" : "");
+      strip.innerHTML = nbStrip(state, !!DB.me());
+      const on = strip.querySelector("[data-nb-on]");
+      if (on) on.onclick = async e => {
+        e.stopPropagation(); on.disabled = true; on.textContent = "بنجهّز…";
+        try { await ensurePush(); await PUSH.enable(); toast("تم ✓ هيوصلك إشعار لما اشتراكك يتفعّل", "ok"); }
+        catch (err) { toast(err && err.message ? err.message : "مش قادر أشغّل الإشعارات", "err"); }
+        nbRender();
+      };
+      const off = strip.querySelector("[data-nb-off]");
+      if (off) off.onclick = async e => {
+        e.stopPropagation();
+        try { await ensurePush(); await PUSH.disable(); toast("قفلنا إشعارات المتصفح", "ok"); } catch (err) { }
+        nbRender();
+      };
+    }
+    const list = wrap.querySelector("[data-nb-list]");
+    if (list) {
+      if (!DB.me()) {
+        list.innerHTML = `<div class="nb-empty">${icon("user")}<div>سجّل دخولك بحسابك عشان توصلك إشعارات اشتراكك هنا.</div>
+          <a class="btn btn-primary btn-sm" href="login.html">تسجيل الدخول</a></div>`;
+      } else if (!items.length) {
+        list.innerHTML = `<div class="nb-empty">${icon("bell")}<div>مفيش إشعارات لسه.<br>أول ما اشتراكك يتفعّل هتلاقي الخبر هنا.</div></div>`;
+      } else {
+        list.innerHTML = items.map(i => `<a class="nb-item${read[i.k] ? "" : " is-new"}" href="${esc(i.href)}" data-nb-k="${esc(i.k)}">
+          <span class="nb-item-ic ${i.cls}">${icon(i.ic)}</span>
+          <span class="nb-body"><b>${esc(i.t)}</b><span>${esc(i.s)}</span><em>${esc(nbAgo(i.at))}</em></span>
+          ${read[i.k] ? "" : '<span class="nb-new"></span>'}</a>`).join("");
+        list.querySelectorAll("[data-nb-k]").forEach(a => a.onclick = () => {
+          const m = nbReadMap(); m[a.dataset.nbK] = 1; nbSaveRead(m);
+        });
+      }
+    }
+    const all = wrap.querySelector("[data-nb-readall]");
+    if (all) all.onclick = e => {
+      e.stopPropagation();
+      const m = nbReadMap(); items.forEach(i => { m[i.k] = 1; }); nbSaveRead(m);
+      nbRender(); toast("اتعلّموا مقروءين", "ok");
+    };
+  }
+  function wireBell() {
+    const wrap = document.querySelector("[data-nb]");
+    if (!wrap) return;
+    const btn = wrap.querySelector("[data-nb-btn]");
+    const panel = wrap.querySelector("[data-nb-panel]");
+    btn.onclick = e => {
+      e.stopPropagation();
+      const open = panel.hidden;
+      panel.hidden = !open;
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) nbRender();
+    };
+    panel.onclick = e => e.stopPropagation();
+    document.addEventListener("click", () => {
+      if (!panel.hidden) { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !panel.hidden) { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+    });
+    nbRender();
+  }
+
   function header() {
     const host = document.getElementById("site-header");
     if (!host) return;
@@ -246,6 +407,18 @@
           <nav class="nav-links">${links}</nav>
           <div class="nav-actions">
             <button class="icon-btn" data-theme-toggle title="الوضع الليلي/النهاري"></button>
+            <div class="nb-wrap" data-nb>
+              <button class="icon-btn nb-btn" type="button" data-nb-btn title="الإشعارات" aria-label="الإشعارات" aria-expanded="false">
+                <span class="nb-ic" data-nb-ic></span>
+                <span class="nb-count" data-nb-count hidden></span>
+              </button>
+              <div class="nb-panel" data-nb-panel hidden>
+                <div class="nb-head"><b>الإشعارات</b><button class="nb-mark" type="button" data-nb-readall>تعليم الكل كمقروء</button></div>
+                <div class="nb-push" data-nb-push></div>
+                <div class="nb-list" data-nb-list></div>
+                <a class="nb-all" href="dashboard.html">كل الإشعارات في صفحتي</a>
+              </div>
+            </div>
             ${actions}
             <button class="icon-btn menu-btn" data-menu-open title="القائمة">${icon("menu")}</button>
           </div>
@@ -266,6 +439,7 @@
     applyTheme(currentTheme());
     document.querySelectorAll("[data-theme-toggle]").forEach(b => b.onclick = () =>
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+    wireBell();
     document.querySelectorAll("[data-logout]").forEach(b => b.onclick = async () => {
       await DB.signOut(); location.href = "index.html";
     });
