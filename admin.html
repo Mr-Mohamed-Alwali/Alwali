@@ -11,9 +11,158 @@
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/components.css">
 <script src="assets/js/palette.js"></script>
+<style>
+/* ============ قائمة لوحة التحكم (يمين) — ٤ مجموعات قابلة للفتح ============ */
+.adm-shell{display:grid; grid-template-columns:262px minmax(0,1fr); gap:22px; align-items:start}
+.adm-nav{
+  position:sticky; top:16px; z-index:40;
+  max-height:calc(100vh - 32px); overflow:auto; overscroll-behavior:contain;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg,14px);
+  padding:12px 12px 14px; display:flex; flex-direction:column; gap:10px;
+}
+.adm-nav-fixed{display:flex; flex-direction:column; gap:8px; padding-bottom:10px; border-bottom:1px solid var(--line)}
+.adm-close{display:none; align-self:flex-start; width:34px; height:34px; border-radius:10px;
+  border:1px solid var(--line-strong); background:transparent; color:var(--text); font-size:1rem;
+  font-weight:800; cursor:pointer; line-height:1; font-family:inherit}
+.adm-search{font-size:.86rem; padding:8px 12px; border-radius:10px}
+.adm-quick{display:grid; grid-template-columns:1fr 1fr; gap:6px}
+.adm-quick .adm-q-main{grid-column:1 / -1}
+.adm-q{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:34px;
+  padding:7px 10px; border-radius:10px; border:1px solid var(--line-strong); background:transparent;
+  color:var(--text); font-weight:800; font-size:.8rem; font-family:inherit; cursor:pointer; text-align:center}
+.adm-q:hover{background:var(--surface-2)}
+.adm-q-main{background:var(--brand); border-color:var(--brand-text); color:var(--brand-ink)}
+.adm-groups{display:flex; flex-direction:column; gap:6px}
+.adm-group{display:flex; flex-direction:column; gap:2px}
+.adm-gh{display:flex; align-items:center; gap:8px; width:100%; min-height:40px; padding:8px 11px;
+  border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--text);
+  font-weight:800; font-size:.86rem; font-family:inherit; cursor:pointer; text-align:start}
+.adm-gh:hover{background:var(--surface-2); border-color:var(--line-strong)}
+.adm-gh-t{flex:1; min-width:0; display:flex; align-items:center; gap:6px}
+.adm-gh-n{font-size:.68rem; font-weight:800; color:var(--muted); background:var(--surface-2);
+  border-radius:999px; padding:1px 7px; border:1px solid var(--line)}
+.adm-gh-c{opacity:.65; font-size:.95rem; transition:transform .18s ease; line-height:1; transform:rotate(-90deg)}
+.adm-dot{width:6px; height:6px; border-radius:50%; background:var(--brand-text); flex:0 0 auto}
+.adm-group.is-open .adm-gh{background:var(--surface-2); border-color:var(--line-strong)}
+.adm-group.is-open .adm-gh-c{transform:rotate(90deg)}
+.adm-group.is-open .adm-gh-n{display:none}
+.adm-gb{display:none; flex-direction:column; gap:2px; padding:4px 0 2px}
+.adm-group.is-open .adm-gb{display:flex}
+.adm-gb button{display:flex; align-items:center; justify-content:flex-start; gap:8px; width:100%;
+  min-height:36px; padding:7px 10px; border-radius:9px; border:1px solid transparent;
+  background:transparent; color:var(--text); font-weight:700; font-size:.85rem;
+  font-family:inherit; text-align:start; cursor:pointer; line-height:1.3}
+.adm-gb button:hover{background:var(--surface-2); border-color:var(--line)}
+.adm-gb button.is-active{background:var(--brand); color:var(--brand-ink); border-color:var(--brand-text); font-weight:800}
+.adm-gb button[data-jump]::after{content:"↗"; margin-inline-start:auto; opacity:.6; font-size:.85rem}
+.adm-none{font-size:.82rem; color:var(--muted); text-align:center; padding:8px}
+.adm-main{min-width:0}
+.adm-mobilebar{display:none}
+.adm-flash{animation:admFlash 1.8s ease}
+@keyframes admFlash{
+  0%,100%{box-shadow:0 0 0 0 rgba(0,128,255,0)}
+  20%,70%{box-shadow:0 0 0 3px var(--brand-text)}
+}
+.adm-scrim{display:none}
+
+@media (max-width:1000px){
+  .adm-shell{display:block}
+  .adm-mobilebar{display:block; position:sticky; top:0; z-index:45; padding:10px 0; margin-bottom:6px;
+    background:linear-gradient(var(--bg) 72%, transparent)}
+  .adm-burger{display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:11px 14px;
+    border-radius:12px; border:1px solid var(--line-strong); background:var(--surface); color:var(--text);
+    font-weight:800; font-size:.92rem; font-family:inherit; cursor:pointer; text-align:start}
+  .adm-burger-lines{display:inline-flex; flex-direction:column; justify-content:center; gap:4px; width:18px; flex:0 0 auto}
+  .adm-burger-lines i{display:block; height:2px; border-radius:2px; background:currentColor}
+  .adm-burger-lines i:nth-child(2){width:13px}
+  .adm-now{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .adm-burger::after{content:"القائمة"; font-size:.78rem; font-weight:700; color:var(--muted); flex:0 0 auto}
+  .adm-nav{position:fixed; top:0; bottom:0; inset-inline-start:0; width:min(88vw,340px); max-height:none; height:100%;
+    border-radius:0; border:0; border-inline-end:1px solid var(--line); box-shadow:var(--shadow); z-index:95;
+    padding:16px 14px 30px; transform:translateX(102%); transition:transform .22s ease; visibility:hidden}
+  .adm-nav.is-open{transform:none; visibility:visible}
+  .adm-close{display:block}
+  .adm-gh{min-height:48px; font-size:.94rem; padding:10px 12px}
+  .adm-gb button{min-height:44px; font-size:.9rem; padding:9px 12px}
+  .adm-quick .adm-q{min-height:40px; font-size:.85rem}
+  .adm-scrim{display:block; position:fixed; inset:0; background:rgba(0,0,0,.58); z-index:90}
+  .adm-scrim[hidden]{display:none}
+  body.adm-locked{overflow:hidden}
+  .panel-grid{grid-template-columns:1fr}
+  .admin-item{flex-wrap:wrap}
+  .admin-item .t{flex:1 1 0; min-width:0}
+  .admin-item .row-actions{flex:1 1 100%; justify-content:flex-start; margin-top:8px}
+}
+
+/* ===== مسار الكورسات: الأبواب / الصفوف / الباقة / المحاضرة ===== */
+.scr-head{display:flex; align-items:flex-start; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:16px}
+.scr-head h2{font-size:1.15rem; margin:0 0 4px}
+.scr-head p{font-size:.84rem; color:var(--muted); margin:0; line-height:1.7}
+.crumb{font-size:.8rem; color:var(--muted); margin:0 0 12px}
+.crumb a{color:var(--brand-text); text-decoration:none}
+.doors-legacy{margin:14px 0 0; font-size:.8rem}
+.doors-legacy a{color:var(--muted); text-decoration:underline}
+.door-grid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px}
+.door{display:flex; flex-direction:column; align-items:flex-start; gap:6px; text-align:start;
+  background:var(--surface-2); border:1px solid var(--line); border-radius:16px; padding:16px; cursor:pointer;
+  color:var(--text); font:inherit; transition:transform .15s, border-color .15s}
+.door:hover{transform:translateY(-2px); border-color:var(--brand)}
+.door .door-ico{width:38px; height:38px; border-radius:12px; display:grid; place-items:center;
+  background:color-mix(in srgb, var(--brand) 18%, transparent); color:var(--brand-text)}
+.door h3{margin:2px 0 0; font-size:1rem}
+.door p{margin:0; font-size:.8rem; color:var(--muted); line-height:1.6}
+.door .door-meta{margin-top:auto; padding-top:10px}
+.door .door-go{font-size:.8rem; font-weight:700; color:var(--brand-text)}
+.grade-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:10px}
+.gcard{display:flex; flex-direction:column; gap:4px; align-items:flex-start; padding:14px;
+  background:var(--surface-2); border:1px dashed var(--line); border-radius:14px; cursor:pointer; color:var(--text); font:inherit}
+.gcard.has{border-style:solid; border-color:var(--brand)}
+.gcard b{font-size:.95rem}
+.gcard span{font-size:.78rem; color:var(--muted)}
+.pkg-hero{display:flex; gap:14px; align-items:flex-start}
+.pkg-cover{width:74px; height:74px; flex:none; border-radius:16px; overflow:hidden; display:grid; place-items:center;
+  background:color-mix(in srgb, var(--brand) 16%, transparent); color:var(--brand-text)}
+.pkg-cover img{width:100%; height:100%; object-fit:cover}
+.pkg-hero h2{font-size:1.1rem; margin:0 0 8px}
+.meta-row{display:flex; gap:6px; flex-wrap:wrap}
+.cr-tabs{display:flex; gap:6px; flex-wrap:wrap; margin:16px 0 12px; border-bottom:1px solid var(--line); padding-bottom:0}
+.cr-tabs button{background:none; border:0; border-bottom:2px solid transparent; padding:10px 12px; cursor:pointer;
+  color:var(--muted); font:inherit; font-size:.86rem; font-weight:700}
+.cr-tabs button.is-active{color:var(--text); border-bottom-color:var(--brand)}
+.step-head{display:flex; align-items:center; gap:10px; margin-bottom:4px; flex-wrap:wrap}
+.step-num{width:26px; height:26px; border-radius:50%; background:var(--brand); color:var(--brand-ink);
+  display:grid; place-items:center; font-size:.8rem; font-weight:800; flex:none}
+.step-head h3{margin:0; font-size:1rem}
+.step-head .badge{margin-inline-start:auto}
+.step-sub{font-size:.8rem; color:var(--muted); margin:0 0 12px; margin-inline-start:36px; line-height:1.7}
+.hw-queue-note{display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:.84rem;
+  font-weight:700; color:var(--text); background:var(--surface-2); border:1px solid var(--line);
+  border-radius:12px; padding:10px 12px}
+.hw-queue-note.is-clear{font-weight:400; color:var(--muted)}
+.grading-filters{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px}
+.grading-filters .select{max-width:260px}
+.hw-answer{margin:4px 0 0; font-size:.84rem; line-height:1.7}
+.hw-answer b{color:var(--muted); font-weight:700}
+.hw-q{font-weight:700; color:var(--text)}
+.adm-chooser-scrim{position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:120; display:grid; place-items:center; padding:18px}
+.adm-chooser{background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:18px;
+  width:100%; max-width:420px; box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.adm-chooser h3{margin:0 0 4px; font-size:1.02rem}
+.ch-opts{display:grid; gap:10px; margin:14px 0}
+.ch-opt{display:flex; flex-direction:column; gap:3px; align-items:flex-start; text-align:start; cursor:pointer;
+  background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:13px; color:var(--text); font:inherit}
+.ch-opt:hover{border-color:var(--brand)}
+.ch-opt b{font-size:.95rem}
+.ch-opt span{font-size:.78rem; color:var(--muted)}
+@media (max-width:760px){
+  .door-grid{grid-template-columns:1fr}
+  .pkg-hero{flex-direction:column}
+  .cr-tabs button{padding:9px 8px; font-size:.8rem}
+}
+
+</style>
 </head>
 <body data-title="لوحة التحكم">
-<div id="site-header"></div>
 
 <main class="section" style="padding-top:26px">
   <div class="wrap">
@@ -32,24 +181,68 @@
       </div>
     </div>
 
-    <div class="admin-tabs">
-      <button data-panel="students" class="is-active">الطلاب والاشتراكات</button>
-      <button data-panel="courses">الكورسات</button>
-      <button data-panel="lessons">الدروس</button>
-      <button data-panel="content">محتوى الموقع</button>
-      <button data-panel="home">تحرير الرئيسية</button>
-      <button data-panel="palette">الألوان</button>
-      <button data-panel="pages">الصفحات</button>
-      <button data-panel="science">المحتوى العلمي</button>
-      <button data-panel="codes">أكواد السنتر</button>
-      <button data-panel="scodes">أكواد الطلاب</button>
-      <button data-panel="bundles">الباقات</button>
-      <button data-panel="exams">الامتحانات</button>
-      <button data-panel="users">المستخدمين</button>
-      <button data-panel="team">الفريق</button>
-      <button data-panel="support">دعم المنصة</button>
-      <button data-panel="payments">المدفوعات</button>
-    </div>
+    <div class="adm-shell">
+      <aside class="adm-nav" id="adm-nav" aria-label="قائمة لوحة التحكم">
+        <div class="adm-nav-fixed">
+          <button type="button" class="adm-close" id="adm-close" aria-label="اقفل القائمة">✕</button>
+          <input class="input adm-search" id="adm-search" type="search" placeholder="دوّر على تاب… مثال: مدفوعات" aria-label="ابحث في القائمة" autocomplete="off">
+          <div class="adm-quick">
+            <button type="button" class="adm-q adm-q-main" data-panel="lessons" data-quick="lesson">أضف درس</button>
+            <button type="button" class="adm-q" data-panel="students" data-quick="activate">فعّل اشتراك</button>
+            <button type="button" class="adm-q" data-panel="content" data-quick="image">ارفع صورة</button>
+          </div>
+        </div>
+        <nav class="adm-groups" id="adm-groups">
+          <div class="adm-group" data-g="money">
+            <button type="button" class="adm-gh" data-gh="money"><span class="adm-gh-t">الطلاب والفلوس</span><span class="adm-gh-n">5</span><span class="adm-gh-c">›</span></button>
+            <div class="adm-gb">
+              <button type="button" data-panel="students" data-scope="students" data-kw="طلبه طلبة اشتراك تفعيل" class="is-active">الطلاب والاشتراكات</button>
+              <button type="button" data-panel="payments" data-scope="students" data-kw="دفع فودافون كاش تحويل">المدفوعات</button>
+              <button type="button" data-panel="bundles" data-scope="content" data-kw="باقات اسعار شهري">الباقات</button>
+              <button type="button" data-panel="scodes" data-scope="codes" data-kw="اكواد طلاب">أكواد الطلاب</button>
+              <button type="button" data-panel="codes" data-scope="codes" data-kw="اكواد سنتر">أكواد السنتر</button>
+            </div>
+          </div>
+          <div class="adm-group" data-g="content">
+            <button type="button" class="adm-gh" data-gh="content"><span class="adm-gh-t">المحتوى</span><span class="adm-gh-n">4</span><span class="adm-gh-c">›</span></button>
+            <div class="adm-gb">
+              <button type="button" data-panel="courses" data-scope="content" data-kw="كورسات">الكورسات</button>
+              <button type="button" data-panel="lessons" data-scope="content" data-kw="دروس حصص فيديو">الحصص المنفصلة</button>
+              <button type="button" data-panel="exams" data-scope="content" data-kw="امتحانات اسئلة">الامتحانات</button>
+              <button type="button" data-panel="science" data-scope="science" data-kw="علمي ملخصات">المحتوى العلمي</button>
+              <button type="button" data-panel="grading" data-scope="grading" data-kw="واجب تصحيح إجابات">تصحيح الواجب</button>
+            </div>
+          </div>
+          <div class="adm-group" data-g="site">
+            <button type="button" class="adm-gh" data-gh="site"><span class="adm-gh-t">الموقع</span><span class="adm-gh-n">5</span><span class="adm-gh-c">›</span></button>
+            <div class="adm-gb">
+              <button type="button" data-panel="content" data-scope="site" data-kw="نصوص صور محتوى">محتوى الموقع</button>
+              <button type="button" data-panel="home" data-scope="site" data-kw="الرئيسية">تحرير الرئيسية</button>
+              <button type="button" data-panel="palette" data-scope="site" data-kw="الوان شعار">الصور والألوان</button>
+              <button type="button" data-panel="pages" data-scope="site" data-kw="صفحات">الصفحات</button>
+              <button type="button" data-panel="content" data-scope="site" data-kw="اوائل متفوقين" data-jump="top">الأوائل</button>
+            </div>
+          </div>
+          <div class="adm-group" data-g="support">
+            <button type="button" class="adm-gh" data-gh="support"><span class="adm-gh-t">الدعم والإعدادات</span><span class="adm-gh-n">4</span><span class="adm-gh-c">›</span></button>
+            <div class="adm-gb">
+              <button type="button" data-panel="science" data-scope="science" data-kw="اسئلة شائعة" data-jump="faq">الأسئلة الشائعة</button>
+              <button type="button" data-panel="support" data-scope="full" data-kw="دعم رسائل">دعم الطلاب</button>
+              <button type="button" data-panel="team" data-scope="full" data-kw="فريق">الفريق</button>
+              <button type="button" data-panel="users" data-scope="full" data-kw="مستخدمين حسابات">المستخدمين</button>
+            </div>
+          </div>
+        </nav>
+        <p class="adm-none hide" id="adm-none">مفيش تاب بالاسم ده</p>
+      </aside>
+      <div class="adm-main">
+        <div class="adm-mobilebar">
+          <button type="button" class="adm-burger" id="adm-burger" aria-expanded="false" aria-controls="adm-nav">
+            <span class="adm-burger-lines" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="adm-now" id="adm-now">الطلاب والاشتراكات</span>
+          </button>
+        </div>
+
 
     <!-- ============ الطلاب ============ -->
     <section data-view="students">
@@ -65,6 +258,19 @@
 
     <!-- ============ الكورسات ============ -->
     <section data-view="courses" class="hide">
+      <div id="doors-wrap">
+        <div class="card-panel">
+          <div class="scr-head">
+            <div>
+              <h2>الكورسات</h2>
+              <p>اختار نوع البيع الأول، وبعدها الصف — والخطوات بتظهرلك واحدة ورا التانية.</p>
+            </div>
+          </div>
+          <div id="doors-body"><div class="empty">بيتحمّل…</div></div>
+          <p class="doors-legacy"><a href="#" id="doors-legacy-link">قائمة الكورسات القديمة (تعديل كورس واحد)</a></p>
+        </div>
+      </div>
+      <div id="courses-legacy" class="hide">
       <div class="panel-grid">
         <div class="card-panel">
           <h2 style="font-size:1.15rem; margin-bottom:14px">الكورسات</h2>
@@ -113,6 +319,51 @@
             </div>
           </form>
         </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ============ اختيار الصف ============ -->
+    <section data-view="grade" class="hide">
+      <div class="crumb" id="grade-crumb"></div>
+      <div class="card-panel">
+        <div class="scr-head">
+          <div>
+            <h2 id="grade-title">اختار الصف</h2>
+            <p id="grade-sub"></p>
+          </div>
+        </div>
+        <div class="grade-grid" id="grade-body"></div>
+      </div>
+    </section>
+
+    <!-- ============ جوّه الباقة / الحصص المنفصلة ============ -->
+    <section data-view="pkg" class="hide">
+      <div class="crumb" id="pkg-crumb"></div>
+      <div id="pkg-body"></div>
+    </section>
+
+    <!-- ============ صفحة المحاضرة ============ -->
+    <section data-view="lect" class="hide">
+      <div class="crumb" id="lect-crumb"></div>
+      <div id="lect-body"></div>
+    </section>
+
+    <!-- ============ تصحيح الواجب ============ -->
+    <section data-view="grading" class="hide">
+      <div class="card-panel">
+        <div class="scr-head">
+          <div>
+            <h2>تصحيح الواجب</h2>
+            <p>كل إجابة محتاجة تصحيح، من كل المحاضرات والباقات، في لستة واحدة.</p>
+          </div>
+          <span class="badge badge-pending" id="grading-count">…</span>
+        </div>
+        <div class="grading-filters">
+          <select class="select" id="grading-pkg"><option value="">كل الباقات</option></select>
+          <select class="select" id="grading-lesson"><option value="">كل المحاضرات</option></select>
+        </div>
+        <div id="grading-body"><div class="empty">بيتحمّل…</div></div>
       </div>
     </section>
 
@@ -644,10 +895,12 @@
         </div>
       </div>
     </section>
+      </div><!-- /adm-main -->
+    </div><!-- /adm-shell -->
+    <div class="adm-scrim" id="adm-scrim" hidden></div>
   </div>
 </main>
 
-<div id="site-footer"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="assets/js/config.js"></script>
@@ -674,24 +927,30 @@
   /* ---------- تبويبات ---------- */
   /* إخفاء التابات اللي برّه تخصص الأدمن (المنع الحقيقي في قاعدة البيانات) */
   (function scopeTabs() {
-    const MAP = { students: "students", payments: "students", courses: "content", lessons: "content",
-                  content: "content", bundles: "content", codes: "codes", scodes: "codes", palette: "content", pages: "content", science: "science",
-                  support: "support", users: "full", team: "full", home: "content" };
+    /* كل تاب → تخصص واحد. «site» تخصص جديد للموقع، و«support» مالهاش تخصص فبتفضل للأدمن الكامل. */
+    const MAP = { students: "students", payments: "students",
+                  courses: "content", lessons: "content", exams: "content", bundles: "content",
+                  grading: "grading",
+                  codes: "codes", scodes: "codes",
+                  science: "science",
+                  content: "site", home: "site", palette: "site", pages: "site",
+                  support: "full", users: "full", team: "full" };
     let visible = 0, first = null;
-    document.querySelectorAll(".admin-tabs [data-panel]").forEach(b => {
+    document.querySelectorAll(".adm-groups [data-panel]").forEach(b => {
       const need = MAP[b.dataset.panel];
       const ok = !need || (need === "full" ? DB.isAdmin() && DB.can("full") : DB.can(need));
       if (!ok) { b.remove(); return; }
       visible++; if (!first) first = b;
     });
-    const active = document.querySelector(".admin-tabs [data-panel].is-active");
+    const active = document.querySelector(".adm-groups [data-panel].is-active");
     if (!active && first) {
-      document.querySelectorAll(".admin-tabs [data-panel]").forEach(x => x.classList.remove("is-active"));
+      document.querySelectorAll(".adm-groups [data-panel]").forEach(x => x.classList.remove("is-active"));
       first.classList.add("is-active");
       document.querySelectorAll("[data-view]").forEach(v => v.classList.add("hide"));
       const view = document.querySelector('[data-view="' + first.dataset.panel + '"]');
       if (view) view.classList.remove("hide");
     }
+    try { document.dispatchEvent(new CustomEvent("adm:scoped")); } catch (e) {}
   })();
 
   /* فتح تاب مباشرة من الرابط: admin.html#users */
@@ -1712,7 +1971,8 @@
     { k: "students", n: "الطلاب والفلوس" },
     { k: "codes", n: "الأكواد" },
     { k: "grading", n: "التصحيح" },
-    { k: "science", n: "المحتوى العلمي" }
+    { k: "science", n: "المحتوى العلمي" },
+    { k: "site", n: "الموقع" }
   ];
 
   async function loadUsers() {
@@ -2605,5 +2865,213 @@
   if (wantTab) document.querySelector(`[data-panel="${wantTab}"]`).click();
 })();
 </script>
+<script>
+/* ============ قائمة لوحة التحكم: درج + بحث + مجموعات + اختصارات ============
+   مستقلة عن قاعدة البيانات، فلو أي سكربت تاني وقع القائمة بتفضل شغالة. */
+(function () {
+  var nav = document.getElementById("adm-nav");
+  if (!nav) return;
+  var grpEls = Array.prototype.slice.call(nav.querySelectorAll(".adm-group"));
+  var search = document.getElementById("adm-search");
+  var none = document.getElementById("adm-none");
+  var burger = document.getElementById("adm-burger");
+  var scrim = document.getElementById("adm-scrim");
+  var nowEl = document.getElementById("adm-now");
+  var closeBtn = document.getElementById("adm-close");
+
+  function norm(s) {
+    return String(s == null ? "" : s)
+      .replace(/[\u064B-\u0652\u0640]/g, "")
+      .replace(/[\u0623\u0625\u0622]/g, "\u0627")
+      .replace(/\u0649/g, "\u064A")
+      .replace(/\u0629/g, "\u0647")
+      .replace(/\s+/g, " ").trim().toLowerCase();
+  }
+  function openGroup(key) {
+    grpEls.forEach(function (g) { g.classList.toggle("is-open", g.dataset.g === key); });
+  }
+  function markNav(label) {
+    nav.querySelectorAll("[data-panel]").forEach(function (x) {
+      x.classList.toggle("is-active", x.textContent.trim() === label);
+    });
+    if (nowEl) nowEl.textContent = label;
+    var activeGroup = grpEls.filter(function (g) { return g.querySelector("[data-panel].is-active"); })[0];
+    if (activeGroup && !(search && search.value)) openGroup(activeGroup.dataset.g);
+    grpEls.forEach(function (g) {
+      var head = g.querySelector(".adm-gh-t");
+      var old = head.querySelector(".adm-dot");
+      if (old) old.remove();
+      if (g.querySelector("[data-panel].is-active") && !g.classList.contains("is-open")) {
+        var dot = document.createElement("span");
+        dot.className = "adm-dot";
+        head.appendChild(dot);
+      }
+    });
+  }
+
+  /* ---------- فلترة بالصلاحيات (بتتنادى بعد ما السكربت الرئيسي يشيل التابات) ---------- */
+  function prune() {
+    grpEls.forEach(function (g) {
+      var vis = g.querySelectorAll("[data-panel]:not(.hide)").length;
+      g.classList.toggle("hide", vis === 0);
+      var n = g.querySelector(".adm-gh-n");
+      if (n) n.textContent = vis;
+    });
+    nav.querySelectorAll("[data-quick]").forEach(function (b) {
+      var ok = !!nav.querySelector('.adm-gb [data-panel="' + b.dataset.panel + '"]:not(.hide)');
+      b.classList.toggle("hide", !ok);
+    });
+    var act = nav.querySelector("[data-panel].is-active");
+    if (act && nowEl) nowEl.textContent = act.textContent.trim();
+  }
+  document.addEventListener("adm:scoped", prune);
+
+  /* ---------- بحث ---------- */
+  function filter(q) {
+    var nq = norm(q), shown = 0;
+    grpEls.forEach(function (g) {
+      var any = 0;
+      g.querySelectorAll("[data-panel]").forEach(function (b) {
+        var hay = norm(b.textContent) + " " + norm(b.dataset.kw || "");
+        var hit = !nq || hay.indexOf(nq) !== -1;
+        b.classList.toggle("hide", !hit);
+        if (hit) any++;
+      });
+      g.classList.toggle("hide", any === 0);
+      shown += any;
+      if (nq) g.classList.toggle("is-open", any > 0);
+    });
+    if (none) none.classList.toggle("hide", shown !== 0);
+    if (!nq) { var act = nav.querySelector("[data-panel].is-active"); if (act) markNav(act.textContent.trim()); }
+  }
+  if (search) {
+    search.oninput = function () { filter(search.value); };
+    search.onkeydown = function (e) {
+      if (e.key === "Escape") { search.value = ""; filter(""); }
+      if (e.key === "Enter") {
+        var first = Array.prototype.filter.call(nav.querySelectorAll(".adm-gb [data-panel]"), function (b) {
+          return !b.classList.contains("hide");
+        })[0];
+        if (first) first.click();
+      }
+    };
+  }
+
+  /* ---------- الدرج ---------- */
+  function openDrawer() {
+    nav.classList.add("is-open");
+    if (scrim) scrim.hidden = false;
+    if (burger) burger.setAttribute("aria-expanded", "true");
+    document.body.classList.add("adm-locked");
+    if (search) setTimeout(function () { try { search.focus({ preventScroll: true }); } catch (e) {} }, 220);
+  }
+  function closeDrawer() {
+    nav.classList.remove("is-open");
+    if (scrim) scrim.hidden = true;
+    if (burger) burger.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("adm-locked");
+  }
+  if (burger) burger.onclick = function () { nav.classList.contains("is-open") ? closeDrawer() : openDrawer(); };
+  if (scrim) scrim.onclick = closeDrawer;
+  if (closeBtn) closeBtn.onclick = closeDrawer;
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawer(); });
+
+  /* ---------- تنقّل ---------- */
+  nav.addEventListener("click", function (ev) {
+    var head = ev.target.closest ? ev.target.closest("[data-gh]") : null;
+    if (head) {
+      var g = head.closest(".adm-group");
+      if (g.classList.contains("is-open")) g.classList.remove("is-open");
+      else openGroup(g.dataset.g);
+      return;
+    }
+    var b = ev.target.closest ? ev.target.closest("[data-panel]") : null;
+    if (!b || !nav.contains(b)) return;
+    var target = b;
+    if (b.hasAttribute("data-quick")) {
+      target = nav.querySelector('.adm-gb [data-panel="' + b.dataset.panel + '"]') || b;
+    }
+    nav.querySelectorAll("[data-panel]").forEach(function (x) { x.classList.toggle("is-active", x === target); });
+    document.querySelectorAll("[data-view]").forEach(function (v) {
+      v.classList.toggle("hide", v.dataset.view !== b.dataset.panel);
+    });
+    if (nowEl) nowEl.textContent = target.textContent.trim();
+    if (window.matchMedia("(max-width:1000px)").matches) closeDrawer();
+    if (b.dataset.quick) setTimeout(function () { quick(b.dataset.quick); }, 80);
+    if (b.dataset.jump === "top") setTimeout(function () { jumpContent("الأوائل"); }, 80);
+    if (b.dataset.jump === "faq") setTimeout(function () { jumpFaq(0); }, 80);
+  });
+
+  /* ---------- الاختصارات ---------- */
+  function focusSoon(el) {
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(function () { try { el.focus({ preventScroll: true }); } catch (e) {} }, 350);
+  }
+  function quick(kind) {
+    if (kind === "lesson") {
+      var t = document.querySelector('#lesson-form input[name="title"]');
+      if (t) focusSoon(t);
+      else { var h = document.getElementById("lesson-form-title"); if (h) h.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    } else if (kind === "activate") {
+      focusSoon(document.getElementById("student-search"));
+    } else if (kind === "image") {
+      jumpContent("الصور والشعار");
+    }
+  }
+
+  /* ---------- التنقّل لمجموعة جوّه «محتوى الموقع» ---------- */
+  function jumpContent(word, tries) {
+    tries = tries || 0;
+    var host = document.getElementById("content-groups");
+    var found = null;
+    if (host) {
+      Array.prototype.some.call(host.querySelectorAll("details.content-group"), function (d) {
+        var s = d.querySelector("summary span") || d.querySelector("summary");
+        if (s && norm(s.textContent).indexOf(norm(word)) !== -1) { found = d; return true; }
+        return false;
+      });
+    }
+    if (found) { found.open = true; flash(found); return; }
+    if (tries === 18) {
+      var cs = document.getElementById("content-search");
+      if (cs && cs.value) { cs.value = ""; cs.dispatchEvent(new Event("input")); }
+    }
+    if (tries < 45) setTimeout(function () { jumpContent(word, tries + 1); }, 160);
+  }
+  function jumpFaq(tries) {
+    var sec = document.querySelector('[data-view="science"]');
+    var target = null;
+    if (sec) {
+      Array.prototype.some.call(sec.querySelectorAll("h2, h3"), function (h) {
+        if (norm(h.textContent).indexOf(norm("الأسئلة الشائعة")) !== -1) {
+          target = h.closest(".card-panel") || h.parentNode || h; return true;
+        }
+        return false;
+      });
+    }
+    if (target) { flash(target); return; }
+    if (tries < 30) setTimeout(function () { jumpFaq(tries + 1); }, 160);
+  }
+  function flash(el) {
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.remove("adm-flash");
+    void el.offsetWidth;
+    el.classList.add("adm-flash");
+    setTimeout(function () { el.classList.remove("adm-flash"); }, 2000);
+  }
+
+  /* فتح المجموعة الصح من أول ما الصفحة تفتح */
+  function boot() {
+    prune();
+    var act = nav.querySelector("[data-panel].is-active");
+    if (act) markNav(act.textContent.trim());
+    else openGroup(grpEls[0] && grpEls[0].dataset.g);
+  }
+  boot();
+  setTimeout(boot, 900);
+})();
+</script>
+  <script src="assets/js/admin-flow.js"></script>
 </body>
 </html>
