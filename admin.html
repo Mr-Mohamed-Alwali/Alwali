@@ -1143,6 +1143,13 @@
 
   async function loadStudents() {
     students = await DB.admin.students();
+    /* رسالة الواتساب الجاهزة (من محتوى الموقع → رسالة الواتساب الجاهزة للطالب) */
+    let cmap = {};
+    try { cmap = (await DB.content()) || {}; } catch (e) { cmap = {}; }
+    const waTpl = String(cmap["wa.student_msg"] || "").trim() ||
+      ((window.SITE_CONTENT && window.SITE_CONTENT.defaults && window.SITE_CONTENT.defaults["wa.student_msg"]) ||
+        "أهلاً {name}، اشتراكك في منصة الوالي اتفعّل. لو محتاج أي حاجة كلّمني.");
+    const waFor = s => UI.waLinkTo(s.phone, waTpl.replace(/\{name\}/g, String(s.full_name || "").trim() || "يا بطل"));
     const q = (document.getElementById("student-search").value || "").trim().toLowerCase();
     const list = students.filter(s => !q || [s.full_name, s.email, s.phone].join(" ").toLowerCase().includes(q));
     document.getElementById("pay-student").innerHTML = students
@@ -1151,6 +1158,7 @@
 
     document.getElementById("students").innerHTML = list.length ? list.map(s => {
       const subs = s.subscriptions || [];
+      const waHref = waFor(s);
       return `
         <div class="admin-item student-row">
           <div style="display:flex; gap:12px; align-items:center">
@@ -1185,7 +1193,7 @@
               ${courses.map(c => `<option value="${c.id}">${esc(c.title)}</option>`).join("")}
             </select>
             <button class="mini-btn" data-activate="${s.id}">فعّل الكورس</button>
-            <a class="mini-btn" target="_blank" rel="noopener" href="${UI.waLink("أهلاً " + (s.full_name || "") + "، اشتراكك في المنصة اتفعّل ✅")}">واتساب</a>
+            <a class="mini-btn" target="_blank" rel="noopener" ${waHref ? `href="${esc(waHref)}" title="ابعت للطالب على واتساب"` : `aria-disabled="true" title="الطالب مالوش رقم محفوظ" style="opacity:.55;cursor:not-allowed"`} ${waHref ? "" : `onclick="return false"`}>${waHref ? "واتساب" : "مفيش رقم"}</a>
           </div>
         </div>`;
     }).join("") : `<div class="empty">مفيش طلبة مسجلين لسه.</div>`;
