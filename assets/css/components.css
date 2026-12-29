@@ -1633,3 +1633,60 @@ body.he-edit a, body.he-edit button, body.he-edit summary, body.he-edit input{po
   .aweal-figure img{border-radius:14px}
   #top-students .section-head{margin-bottom:12px}
 }
+
+/* =========================================================
+   جرس الإشعارات في الشريط العلوي (ui.js)
+   ========================================================= */
+.nb-wrap{position:relative; display:inline-flex}
+.nb-btn{position:relative}
+.nb-btn .nb-ic{display:grid; place-items:center; line-height:0}
+.nb-btn .nb-ic svg{width:19px; height:19px}
+.nb-count{position:absolute; top:-5px; inset-inline-end:-5px; min-width:18px; height:18px; padding:0 5px;
+  border-radius:999px; background:var(--cta-hero,#4BF7A1); color:#0E335D; font-size:.66rem; font-weight:800;
+  display:grid; place-items:center; line-height:1; box-shadow:0 0 0 2px var(--brand); font-family:inherit}
+.nb-count[hidden]{display:none}
+.nb-panel{position:absolute; top:calc(100% + 12px); inset-inline-end:0; width:392px; z-index:1200;
+  background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:16px;
+  box-shadow:0 26px 60px -26px rgba(0,0,0,.55); overflow:hidden; text-align:start}
+.nb-panel[hidden]{display:none}
+.nb-head{display:flex; align-items:center; gap:10px; padding:13px 16px; border-bottom:1px solid var(--line)}
+.nb-head b{font-size:.92rem}
+.nb-mark{margin-inline-start:auto; background:none; border:0; padding:0; cursor:pointer;
+  color:var(--brand-text); font:inherit; font-size:.74rem; font-weight:700}
+.nb-push{display:flex; align-items:center; gap:10px; padding:11px 16px; border-bottom:1px solid var(--line);
+  background:color-mix(in srgb, var(--cta) 10%, transparent)}
+.nb-push.warn{background:color-mix(in srgb, var(--warn) 14%, transparent)}
+.nb-pi{width:30px; height:30px; border-radius:9px; flex:none; display:grid; place-items:center;
+  background:color-mix(in srgb, var(--cta) 22%, transparent); color:var(--brand-text)}
+.nb-pi.warn{background:color-mix(in srgb, var(--warn) 22%, transparent); color:var(--warn)}
+.nb-pi svg{width:17px; height:17px}
+.nb-ptxt{flex:1 1 auto; min-width:0}
+.nb-ptxt b{display:block; font-size:.82rem}
+.nb-ptxt span{display:block; font-size:.72rem; color:var(--muted); line-height:1.55; margin-top:1px}
+.nb-on{padding:7px 12px; font-size:.76rem; border-radius:9px; flex:none}
+.nb-switch{width:42px; height:24px; border-radius:999px; background:var(--ok); position:relative; flex:none;
+  border:0; cursor:pointer}
+.nb-switch::after{content:""; position:absolute; top:3px; inset-inline-start:21px; width:18px; height:18px;
+  border-radius:999px; background:#fff}
+.nb-list{max-height:310px; overflow:auto}
+.nb-item{display:flex; gap:11px; padding:12px 16px; border-bottom:1px solid var(--line); text-decoration:none; color:inherit}
+.nb-item:last-child{border-bottom:0}
+.nb-item.is-new{background:color-mix(in srgb, var(--cta) 9%, transparent)}
+.nb-item-ic{width:34px; height:34px; border-radius:10px; flex:none; display:grid; place-items:center}
+.nb-item-ic svg{width:18px; height:18px}
+.nb-item-ic.ok{background:var(--ok-soft); color:var(--ok)}
+.nb-item-ic.blue{background:color-mix(in srgb, var(--cta) 16%, transparent); color:var(--brand-text)}
+.nb-body{flex:1 1 auto; min-width:0}
+.nb-body b{display:block; font-size:.83rem; line-height:1.5}
+.nb-body span{display:block; font-size:.75rem; color:var(--muted); line-height:1.6; margin-top:2px}
+.nb-body em{display:block; font-style:normal; font-size:.68rem; color:var(--muted); opacity:.85; margin-top:4px}
+.nb-new{width:8px; height:8px; border-radius:999px; background:var(--cta); flex:none; margin-top:6px}
+.nb-all{display:block; text-align:center; padding:11px; font-size:.76rem; font-weight:700;
+  color:var(--brand-text); text-decoration:none; border-top:1px solid var(--line)}
+.nb-empty{display:grid; justify-items:center; gap:8px; padding:22px 18px; text-align:center;
+  font-size:.78rem; color:var(--muted); line-height:1.7}
+.nb-empty svg{width:26px; height:26px; opacity:.6}
+@media (max-width:760px){
+  .nb-panel{position:fixed; top:76px; inset-inline:8px; width:auto; max-height:74vh; overflow:auto}
+  .nb-list{max-height:none}
+}
