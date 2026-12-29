@@ -35,6 +35,15 @@
 
     <div id="sub-notice" class="hide" style="margin-bottom:22px"></div>
 
+    <div id="push-card" class="card-panel hide" style="margin-bottom:22px">
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap">
+        <b style="font-size:.92rem">عايز يوصلك إشعار على موبايلك لما الاشتراك يتفعّل؟</b>
+        <span class="muted" style="font-size:.78rem">إشعار من المتصفح، مجاني، وبنسألك مرة واحدة بس.</span>
+        <button class="btn btn-primary btn-sm" type="button" id="push-on" style="margin-inline-start:auto">سماح بالإشعارات</button>
+        <span class="muted" style="font-size:.78rem" id="push-state"></span>
+      </div>
+    </div>
+
     <div id="dash-body" class="hide">
     <div class="stat-grid">
       <div class="stat is-brand"><span>كورسات مفعّلة</span><b id="st-active">—</b></div>
@@ -433,6 +442,35 @@
     console.error(e);
     UI.toast(e.message || "حصلت مشكلة في تحميل البيانات", "err");
   }
+})();
+</script>
+<script src="assets/js/push.js"></script>
+<script>
+(async function () {
+  const card = document.getElementById("push-card");
+  if (!card || !window.PUSH || !PUSH.supported()) return;
+  let st = { state: "off" };
+  try { st = await PUSH.current(); } catch (e) { return; }
+  if (st.state === "on") return;
+  card.classList.remove("hide");
+  const msg = document.getElementById("push-state");
+  const btn = document.getElementById("push-on");
+  if (st.state === "denied") {
+    msg.textContent = "الإشعارات مقفولة من إعدادات المتصفح — افتحها من إعدادات الموقع.";
+    btn.classList.add("hide");
+    return;
+  }
+  btn.onclick = async function () {
+    btn.disabled = true; btn.textContent = "بيجهّز…";
+    try {
+      await PUSH.enable();
+      btn.textContent = "تم ✓";
+      msg.textContent = "هيوصلك إشعار على الجهاز ده لما اشتراكك يتفعّل.";
+    } catch (err) {
+      btn.disabled = false; btn.textContent = "سماح بالإشعارات";
+      msg.textContent = (err && err.message) || "حصلت مشكلة، جرب تاني.";
+    }
+  };
 })();
 </script>
 </body>
