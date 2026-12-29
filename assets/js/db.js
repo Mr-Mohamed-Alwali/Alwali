@@ -308,13 +308,13 @@
       ],
       exams: [
         { id: "x1", title: "الامتحان الشامل — الدراسات الاجتماعية", description: "امتحان على الترم الأول كله: جغرافيا الوطن العربي وتاريخ مصر الحديث.",
-          stage: "prep", grade: "i3", bundle_id: "b-t1-i3", duration_minutes: 20, total_mark: 10, pass_mark: 5,
+          stage: "prep", grade: "i3", bundle_id: "b-t1-i3", kind: "final", duration_minutes: 20, total_mark: 10, pass_mark: 5,
           scope_flags: ["term"], status: "published", price: 0, sell_alone: false, sort: 1, created_at: "2026-12-27T18:00:00Z", cover_url: "assets/img/covers/x1.jpg" },
         { id: "x2", title: "امتحان تجريبي — التاريخ", description: "امتحان قصير على أول وحدتين.",
-          stage: "prep", grade: "i3", bundle_id: null, duration_minutes: 10, total_mark: 0, pass_mark: 0,
+          stage: "prep", grade: "i3", bundle_id: null, kind: "lesson", duration_minutes: 10, total_mark: 0, pass_mark: 0,
           scope_flags: [], status: "draft", price: 0, sell_alone: false, sort: 2, created_at: "2026-12-27T19:00:00Z" },
         { id: "x3", title: "امتحان سريع — جغرافيا", description: "امتحان موضوعي قصير: ٣ أسئلة اختيار من متعدد.",
-          stage: "prep", grade: "i3", bundle_id: null, duration_minutes: 10, total_mark: 6, pass_mark: 3,
+          stage: "prep", grade: "i3", bundle_id: null, kind: "lesson", duration_minutes: 10, total_mark: 6, pass_mark: 3,
           scope_flags: ["single"], status: "published", price: 50, sell_alone: true, sort: 3, created_at: "2026-12-27T19:30:00Z",
           cover_url: "assets/img/covers/x3.jpg" }
       ],
@@ -2911,6 +2911,176 @@
     const { data, error } = await sb.rpc("admin_set_bundle_access", { p_id: id, p_status: status });
     if (error) throw error;
     return data;
+  };
+
+
+  /* ---------- أدمن: واجب المحاضرة (سؤال + إجابة متوقعة + إجابات الطلبة) ---------- */
+  function hwSeedDemo(d) {
+    if (d.__hw_seeded) return;
+    d.homework_questions = d.homework_questions || [];
+    d.homework_answers = d.homework_answers || [];
+    var ls = (d.lessons || []).slice(0, 3);
+    var studs = (d.profiles || []).filter(function (p) { return p.role !== "admin"; });
+    var names = studs.length ? studs : [{ id: "u-sara", full_name: "سارة" }, { id: "u-youssef", full_name: "يوسف" }, { id: "u-hana", full_name: "هنا" }];
+    var bank = [["س ١", "الموقع الفلكى"], ["س ٢", "خط الاستواء"], ["س ٣", "التضاريس"], ["س ٤", "المناخ"], ["س ١", "الموارد الطبيعية"]];
+    var n = 0;
+    ls.forEach(function (lesson, li) {
+      var count = li === 0 ? 2 : 1;
+      for (var k = 0; k < count; k++) {
+        var qq = bank[n % bank.length];
+        d.homework_questions.push({ id: "hwq" + (n + 1), lesson_id: lesson.id, sort: k + 1, prompt: qq[0], expected_answer: qq[1] });
+        n++;
+      }
+    });
+    var q1 = d.homework_questions[0], q2 = d.homework_questions[1] || q1,
+        q3 = d.homework_questions[2] || q1, q4 = d.homework_questions[3] || q1;
+    var when = new Date().toISOString();
+    var s0 = names[0], s1 = names[1] || names[0], s2 = names[2] || names[0];
+    d.homework_answers.push(
+      { id: "hwa1", question_id: q1.id, student_id: s0.id, answer: "الموقع الفلكى", status: "auto_ok", created_at: when },
+      { id: "hwa2", question_id: q2.id, student_id: s1.id, answer: "خط الأستواء", status: "auto_ok", created_at: when },
+      { id: "hwa3", question_id: q1.id, student_id: s2.id, answer: "مش فاهم", status: "review", created_at: when },
+      { id: "hwa4", question_id: q2.id, student_id: s0.id, answer: "خط جرينتش", status: "review", created_at: when },
+      { id: "hwa5", question_id: q3.id, student_id: s1.id, answer: "الجبال والهضاب", status: "review", created_at: when },
+      { id: "hwa6", question_id: q4.id, student_id: s2.id, answer: "حار وجاف", status: "review", created_at: when }
+    );
+    d.__hw_seeded = true;
+    demoSave(d);
+  }
+
+  DB.admin.homeworkOf = async function (lessonId) {
+    if (!lessonId) return [];
+    if (!LIVE) {
+      const d = demoLoad(); hwSeedDemo(d);
+      return (d.homework_questions || []).filter(q => q.lesson_id === lessonId)
+        .sort((a, b) => (a.sort || 0) - (b.sort || 0));
+    }
+    /* الجدول بييجي من sql/upgrade-v10-dashboard.sql — لو لسه ما اتشغّلش بنرجّع فاضي بدل ما نكسر الصفحة */
+    const { data, error } = await sb.from("homework_questions")
+      .select("*").eq("lesson_id", lessonId).order("sort", { ascending: true });
+    if (error) return [];
+    return data || [];
+  };
+
+  DB.admin.saveHomeworkQuestion = async function (q) {
+    const payload = {
+      lesson_id: q.lesson_id, prompt: String(q.prompt || "").trim(),
+      expected_answer: String(q.expected_answer || "").trim() || null,
+      sort: Number(q.sort) || 0
+    };
+    if (!LIVE) {
+      const d = demoLoad(); hwSeedDemo(d);
+      d.homework_questions = d.homework_questions || [];
+      if (q.id) { const old = d.homework_questions.find(x => x.id === q.id); if (old) Object.assign(old, payload); }
+      else {
+        payload.id = "hwq" + Date.now();
+        payload.sort = payload.sort || (d.homework_questions.filter(x => x.lesson_id === q.lesson_id).length + 1);
+        d.homework_questions.push(payload);
+      }
+      demoSave(d); return payload;
+    }
+    if (!payload.sort) {
+      const { data } = await sb.from("homework_questions").select("id").eq("lesson_id", q.lesson_id);
+      payload.sort = ((data || []).length + 1);
+    }
+    if (q.id) {
+      const { data, error } = await sb.from("homework_questions").update(payload).eq("id", q.id).select().maybeSingle();
+      if (error) throw error; return data;
+    }
+    const { data, error } = await sb.from("homework_questions").insert(payload).select().maybeSingle();
+    if (error) throw error; return data;
+  };
+
+  DB.admin.deleteHomeworkQuestion = async function (id) {
+    if (!LIVE) {
+      const d = demoLoad();
+      d.homework_questions = (d.homework_questions || []).filter(q => q.id !== id);
+      d.homework_answers = (d.homework_answers || []).filter(a => a.question_id !== id);
+      demoSave(d); return true;
+    }
+    const { error } = await sb.from("homework_questions").delete().eq("id", id);
+    if (error) throw error;
+    return true;
+  };
+
+  DB.admin.homeworkAnswers = async function (lessonId) {
+    if (!lessonId) return [];
+    if (!LIVE) {
+      const d = demoLoad(); hwSeedDemo(d);
+      const qids = (d.homework_questions || []).filter(q => q.lesson_id === lessonId).map(q => q.id);
+      return (d.homework_answers || []).filter(a => qids.indexOf(a.question_id) > -1)
+        .map(a => Object.assign({}, a, {
+          student: (d.profiles || []).find(p => p.id === a.student_id),
+          student_name: ((d.profiles || []).find(p => p.id === a.student_id) || {}).full_name
+        }));
+    }
+    const q = await sb.from("homework_questions").select("id").eq("lesson_id", lessonId);
+    if (q.error) return [];
+    const ids = (q.data || []).map(r => r.id);
+    if (!ids.length) return [];
+    const { data, error } = await sb.from("homework_answers")
+      .select("*, profiles(id,full_name,phone)").in("question_id", ids)
+      .order("created_at", { ascending: false });
+    if (error) return [];
+    return (data || []).map(a => Object.assign({}, a, {
+      student: a.profiles, student_name: (a.profiles || {}).full_name
+    }));
+  };
+
+  /* طابور التصحيح: كل إجابة status = review، من كل المحاضرات */
+  DB.admin.pendingHomework = async function () {
+    if (!LIVE) {
+      const d = demoLoad(); hwSeedDemo(d);
+      const qs = d.homework_questions || [], ans = d.homework_answers || [];
+      return ans.filter(a => a.status === "review").map(a => {
+        const q = qs.find(x => x.id === a.question_id) || {};
+        const l = (d.lessons || []).find(x => x.id === q.lesson_id) || {};
+        const c = (d.courses || []).find(x => x.id === l.course_id) || {};
+        const p = (d.profiles || []).find(x => x.id === a.student_id) || {};
+        return { id: a.id, answer: a.answer, status: a.status, created_at: a.created_at,
+          question_id: q.id, prompt: q.prompt, expected_answer: q.expected_answer,
+          lesson_id: l.id, lesson_title: l.title, course_id: c.id, course_title: c.title,
+          student_id: a.student_id, student_name: p.full_name || p.email || "طالب", student_phone: p.phone || "" };
+      });
+    }
+    const { data, error } = await sb.from("homework_answers")
+      .select("*, homework_questions(id,prompt,expected_answer,lesson_id), profiles(id,full_name,phone)")
+      .eq("status", "review").order("created_at", { ascending: true });
+    if (error) return [];
+    const rows = data || [];
+    const lids = Array.from(new Set(rows.map(r => (r.homework_questions || {}).lesson_id).filter(Boolean)));
+    let lessons = [], courses = [];
+    if (lids.length) {
+      const r1 = await sb.from("lessons").select("id,title,course_id").in("id", lids);
+      lessons = r1.data || [];
+      const cids = Array.from(new Set(lessons.map(l => l.course_id).filter(Boolean)));
+      if (cids.length) {
+        const r2 = await sb.from("courses").select("id,title").in("id", cids);
+        courses = r2.data || [];
+      }
+    }
+    const L = {}, C = {};
+    lessons.forEach(l => { L[l.id] = l; });
+    courses.forEach(c => { C[c.id] = c; });
+    return rows.map(r => {
+      const q = r.homework_questions || {}, l = L[q.lesson_id] || {}, c = C[l.course_id] || {}, p = r.profiles || {};
+      return { id: r.id, answer: r.answer, status: r.status, created_at: r.created_at,
+        question_id: q.id, prompt: q.prompt, expected_answer: q.expected_answer,
+        lesson_id: l.id, lesson_title: l.title, course_id: c.id, course_title: c.title,
+        student_id: r.student_id, student_name: p.full_name || p.email || "طالب", student_phone: p.phone || "" };
+    });
+  };
+
+  DB.admin.reviewHomeworkAnswer = async function (id, status) {
+    if (!LIVE) {
+      const d = demoLoad();
+      const a = (d.homework_answers || []).find(x => x.id === id);
+      if (a) a.status = status;
+      demoSave(d); return true;
+    }
+    const { error } = await sb.from("homework_answers").update({ status }).eq("id", id);
+    if (error) throw error;
+    return true;
   };
 
   /* عناصر الأقسام لأكتر من درس في استعلام واحد (صفحة الكورس) */
