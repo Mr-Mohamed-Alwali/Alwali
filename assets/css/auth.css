@@ -164,59 +164,60 @@
 
 /* =========================================================
    تعليمات مهمة قبل ما تبدأ — مودال فوق صفحة التسجيل
+   كل ألوان المودال في متغيرات --pm-* تحت:
+   تبديله لدارك = تضيف data-skin="dark" على .prestart في signup.html
    ========================================================= */
 body.prestart-open{overflow:hidden}
+
 .prestart{
+  --pm-bg:#ffffff;
+  --pm-ink:#0F172A;
+  --pm-muted:#6B7280;
+  --pm-card:#F3F4F6;
+  --pm-card-bd:#EAEDF1;
+  --pm-band:color-mix(in srgb, var(--cta) 7%, #ffffff);
+  --pm-band-bd:color-mix(in srgb, var(--cta) 22%, #ffffff);
+  --pm-accent:var(--cta);
   position:fixed; inset:0; z-index:900; display:flex; align-items:center; justify-content:center;
   padding:clamp(10px,2.4vw,26px); overflow:auto;
-  background:rgba(4,9,20,.68); backdrop-filter:blur(7px);
+  background:rgba(4,9,20,.62); backdrop-filter:blur(6px);
+}
+.prestart[data-skin="dark"]{
+  --pm-bg:#0B1220; --pm-ink:#F3F4F6; --pm-muted:#9CA3AF;
+  --pm-card:#0E335D; --pm-card-bd:#123E6E;
+  --pm-band:color-mix(in srgb, var(--cta) 16%, #0B1220);
+  --pm-band-bd:color-mix(in srgb, var(--cta) 34%, #0B1220);
 }
 .prestart[hidden]{display:none}
 .prestart-box{
-  width:100%; max-width:880px; max-height:calc(100vh - 2*clamp(10px,2.4vw,26px)); overflow:auto;
-  background:var(--bg); border:1px solid var(--line); border-radius:var(--r-lg);
-  box-shadow:var(--shadow); padding:clamp(14px,2.3vw,24px);
+  width:100%; max-width:900px; max-height:calc(100vh - 2*clamp(10px,2.4vw,26px)); overflow:auto;
+  background:var(--pm-bg); color:var(--pm-ink); border-radius:18px;
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.6); padding:clamp(16px,2.6vw,26px);
 }
-.prestart-band{
-  border-radius:14px; padding:13px 15px; margin-bottom:15px;
-  background:linear-gradient(120deg, color-mix(in srgb, var(--cta) 24%, var(--bg)), color-mix(in srgb, var(--cta) 7%, var(--bg)));
-  border:1px solid color-mix(in srgb, var(--cta) 36%, transparent);
-}
-.prestart-band h2{margin:0; font-size:clamp(1rem,1.6vw,1.16rem); line-height:1.4}
-.prestart-band p{margin:5px 0 0; font-size:.8rem; color:var(--muted); line-height:1.7}
+.prestart-title{margin:0 0 14px; text-align:center; font-size:clamp(1rem,1.7vw,1.14rem); font-weight:800; color:var(--pm-ink)}
+.prestart-band{border-radius:10px; padding:12px 15px; margin-bottom:16px; background:var(--pm-band); border:1px solid var(--pm-band-bd)}
+.prestart-band b{display:block; font-size:.92rem; color:var(--pm-ink)}
+.prestart-band span{display:block; font-size:.79rem; color:var(--pm-muted); margin-top:4px}
 .prestart-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px}
-.prestart-card{
-  position:relative; background:var(--surface-2); border:1px solid var(--line);
-  border-radius:14px; padding:13px 14px 14px;
-}
-.prestart-ico{
-  width:38px; height:38px; border-radius:12px; display:grid; place-items:center; flex:none;
-  background:color-mix(in srgb, var(--cta) 16%, transparent);
-  border:1px solid color-mix(in srgb, var(--cta) 32%, transparent); color:var(--cta);
-}
-.prestart-ico svg{width:21px; height:21px}
-.prestart-num{
-  position:absolute; inset-block-start:13px; inset-inline-end:13px;
-  width:24px; height:24px; border-radius:50%; display:grid; place-items:center;
-  background:var(--cta); color:#fff; font-size:.74rem; font-weight:800; line-height:1;
-}
-.prestart-card h3{margin:10px 0 0; font-size:.9rem; line-height:1.45}
-.prestart-card p{margin:5px 0 0; font-size:.78rem; color:var(--muted); line-height:1.7}
-.prestart-ok{width:100%; margin-top:15px}
+.prestart-card{background:var(--pm-card); border:1px solid var(--pm-card-bd); border-radius:14px; padding:13px 14px 15px}
+.prestart-card.is-wide{grid-column:1 / -1}
+.pc-head{display:flex; align-items:center; gap:9px}
+.pc-ico{width:42px; height:42px; border-radius:11px; flex:none; display:grid; place-items:center; background:var(--pm-accent); color:#fff}
+.pc-ico svg{width:22px; height:22px}
+.pc-num{font-size:1rem; font-weight:800; color:var(--pm-accent); line-height:1}
+.prestart-card h3{margin:10px 0 0; font-size:.92rem; color:var(--pm-ink)}
+.prestart-card p{margin:5px 0 0; font-size:.79rem; color:var(--pm-muted); line-height:1.7}
+.prestart-foot{margin:16px 0 0; text-align:center; font-size:.79rem; color:var(--pm-muted)}
+.prestart-actions{display:flex; justify-content:flex-end; margin-top:14px}
+.prestart-ok{min-width:150px}
 
 @media (max-width:760px){
   .prestart{padding:0; align-items:flex-start}
-  .prestart-box{
-    max-width:none; max-height:none; border-radius:0; border:0;
-    padding:14px 14px 18px;
-  }
+  .prestart-box{max-width:none; max-height:none; border-radius:0; padding:16px 14px 20px}
   .prestart-grid{grid-template-columns:1fr; gap:9px}
-  .prestart-card{display:grid; grid-template-columns:38px minmax(0,1fr); column-gap:11px; padding:11px 12px}
-  .prestart-ico{grid-row:1 / span 2; width:36px; height:36px}
-  .prestart-ico svg{width:20px; height:20px}
-  .prestart-card h3,.prestart-card p{grid-column:2}
-  .prestart-card h3{margin:0; align-self:end; padding-inline-end:26px}
-  .prestart-card p{margin:2px 0 0}
-  .prestart-num{inset-block-start:9px; inset-inline-end:10px; width:21px; height:21px; font-size:.7rem}
-  .prestart-ok{margin-top:13px}
+  .prestart-card{padding:12px 13px 13px}
+  .pc-ico{width:38px; height:38px}
+  .pc-ico svg{width:20px; height:20px}
+  .prestart-actions{justify-content:stretch}
+  .prestart-ok{width:100%}
 }
