@@ -127,9 +127,47 @@
   }
 
   /* ---------- تعليمات قبل ما تبدأ (مرة واحدة في الجلسة) ---------- */
+  /* النصوص والأيقونات بتيجي من لوحة التحكم (site_content + signup_instructions)
+     ولو مفيش داتا أو حصل خطأ، اللي مكتوب في signup.html بيفضل زي ما هو. */
+  function prContent() {
+    try { return (window.UI && UI.content) ? (UI.content() || {}) : {}; } catch (e) { return {}; }
+  }
+  function prIcon(name) {
+    const P = (window.DB && DB.PRESTART_ICONS) || {};
+    const d = P[name] || P.star || "";
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
+  }
+  function renderPrestart(rows) {
+    const grid = $("#prestart-grid");
+    if (!grid || !rows || !rows.length) return;
+    grid.innerHTML = rows.map((r, i) => {
+      const wide = (i === rows.length - 1 && rows.length % 3 === 1) ? " is-wide" : "";
+      return `<div class="prestart-card${wide}">
+        <div class="pc-head"><span class="pc-ico">${prIcon(r.icon)}</span><span class="pc-num">${num(i + 1)}</span></div>
+        <h3>${esc(r.title || "")}</h3>
+        <p>${esc(r.description || "")}</p>
+      </div>`;
+    }).join("");
+  }
+  async function loadPrestart() {
+    if (!$("#prestart-grid")) return;
+    try {
+      const rows = await DB.signupInstructions();
+      const active = (rows || []).filter(r => r.is_active !== false);
+      if (active.length) renderPrestart(active);
+    } catch (e) { /* الجدول لسه مش موجود؟ الافتراضي بيفضل */ }
+  }
   function prestartGate() {
     const box = $("#prestart");
     if (!box) return;
+    const c = prContent();
+    /* المودال مقفول من اللوحة؟ */
+    if (String(c["prestart.enabled"] == null ? "1" : c["prestart.enabled"]) === "0") return;
+    const put = (sel, val) => { const el = $(sel); if (el && val) el.textContent = val; };
+    put("#prestart-h", c["prestart.title"]);
+    put("#prestart-band-t", c["prestart.welcome"]);
+    put("#prestart-band-s", c["prestart.welcome_sub"]);
+    put("#prestart-foot", c["prestart.foot"]);
     const KEY = "sobhy_prestart_seen";
     try { if (sessionStorage.getItem(KEY) === "1") return; } catch (e) { }
     box.hidden = false;
@@ -316,7 +354,7 @@
     const h = location.hash.replace("#", "");
     if (h === "admin") { show("admin"); }
     else if (h === "pending") { show("pending"); }
-    else { show("student"); paintStep(); prestartGate(); }
+    else { show("student"); paintStep(); prestartGate(); loadPrestart(); }
     $$("[data-back-login]").forEach(b => b.onclick = () => location.href = "login.html");
   }
 

@@ -498,6 +498,47 @@
   function emailForPhone(v) { return normPhone(v) + SYNTH_DOMAIN; }
   function isSynthEmail(e) { return String(e || "").toLowerCase().indexOf(SYNTH_DOMAIN) > -1; }
 
+  /* ================= تعليمات مودال «قبل ما تبدأ» ================= */
+  const INSTR_KEY = "sobhy_instr_v1";
+  /* الأيقونات الجاهزة اللي الأدمن بيختار منها — مش كود */
+  const PRESTART_ICONS = {
+    monitor: '<rect x="3" y="4" width="18" height="14" rx="2.5"/><path d="M3 8.5h18"/><path d="M6.4 6.3h.01M8.8 6.3h.01"/>',
+    idcard: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8" cy="11" r="2.2"/><path d="M5.2 15.6c.6-1.3 1.6-2 2.8-2s2.2.7 2.8 2"/><path d="M14.5 10h4.2M14.5 13.2h3"/>',
+    lock: '<rect x="4.5" y="10" width="15" height="10" rx="2.4"/><path d="M8 10V7.6a4 4 0 0 1 8 0V10"/><path d="M12 14v2.2"/>',
+    layers: '<path d="M12 3.5 3.5 8 12 12.5 20.5 8 12 3.5Z"/><path d="M3.5 12 12 16.5 20.5 12"/><path d="M3.5 16 12 20.5 20.5 16"/>',
+    card: '<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/><path d="M6 14.5h3.5"/>',
+    wifi: '<path d="M2.5 8.8a14 14 0 0 1 19 0"/><path d="M5.6 12.2a9.5 9.5 0 0 1 12.8 0"/><path d="M8.7 15.5a5 5 0 0 1 6.6 0"/><path d="M12 19h.01"/>',
+    bell: '<path d="M18 8.5a6 6 0 1 0-12 0c0 6.6-2.6 8-2.6 8h17.2s-2.6-1.4-2.6-8"/><path d="M13.8 20.3a2.1 2.1 0 0 1-3.6 0"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    play: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/>',
+    check: '<path d="m4 12 5 5L20 6"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+    phone: '<path d="M7 3h3l2 5-2.5 1.5a11 11 0 0 0 5 5L16 12l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 5 5a2 2 0 0 1 2-2Z"/>',
+    file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/>',
+    star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',
+    shield: '<path d="M12 3 5 6v6c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>'
+  };
+  /* السبعة الافتراضيين — بيظهروا لو الجدول فاضي أو حصل خطأ */
+  const DEFAULT_INSTRUCTIONS = [
+    { sort_order: 1, title: "سجّل من المتصفح", description: "استخدم Chrome من موبايلك أو اللابتوب.", icon: "monitor", is_active: true },
+    { sort_order: 2, title: "اسمك بالعربي", description: "اكتب اسمك زي البطاقة، والحساب بيتفتح على رقم موبايلك فاكتبه صح.", icon: "idcard", is_active: true },
+    { sort_order: 3, title: "حسابك ليك لوحدك", description: "حساب واحد لكل طالب، ومتشاركش كلمة السر مع حد.", icon: "lock", is_active: true },
+    { sort_order: 4, title: "اختار صفك صح", description: "الكورسات بتظهر على حسب الصف.", icon: "layers", is_active: true },
+    { sort_order: 5, title: "الاشتراك", description: "فودافون كاش أو كود السنتر، والكورس بيفتح بعد ما الإدارة تتأكد من الدفع.", icon: "card", is_active: true },
+    { sort_order: 6, title: "النت قبل الفيديو", description: "اتأكد إن النت كويس، ولو حصلت مشكلة كلّم الدعم.", icon: "wifi", is_active: true },
+    { sort_order: 7, title: "اسمح بالإشعارات", description: "أول ما تدخل حسابك دوس «سماح» عشان يوصلك إشعار على موبايلك لما اشتراكك يتفعّل.", icon: "bell", is_active: true }
+  ];
+  /* مفاتيح نصوص المودال في site_content */
+  const PRESTART_KEYS = {
+    enabled: "prestart.enabled",
+    title: "prestart.title",
+    welcome: "prestart.welcome",
+    welcomeSub: "prestart.welcome_sub",
+    foot: "prestart.foot"
+  };
+
   const DB = {
     live: LIVE,
     stages: STAGES,
@@ -1023,6 +1064,22 @@
       const m = {};
       (data || []).forEach(r => { m[r.key] = r.value; });
       return m;
+    },
+
+    /* ---------- تعليمات مودال التسجيل ---------- */
+    async signupInstructions() {
+      if (!LIVE) {
+        try {
+          const raw = localStorage.getItem(INSTR_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) { }
+        return DEFAULT_INSTRUCTIONS.map((r, i) => Object.assign({ id: "d" + i }, r));
+      }
+      const { data, error } = await sb.from("signup_instructions")
+        .select("id,sort_order,title,description,icon,is_active")
+        .order("sort_order", { ascending: true });
+      if (error) throw error;
+      return data || [];
     },
 
     /* ---------- إشعارات المتصفح (Web Push) ---------- */
@@ -3144,9 +3201,51 @@
     return true;
   };
 
+  /* ---------- تعليمات مودال التسجيل: حفظ من اللوحة ---------- */
+  DB.admin.saveInstructions = async function (rows) {
+    const clean = (rows || []).map((r, i) => ({
+      id: r.id && String(r.id).length > 8 ? r.id : null,
+      sort_order: i + 1,
+      title: String(r.title || "").slice(0, 120),
+      description: String(r.description || "").slice(0, 400),
+      icon: PRESTART_ICONS[r.icon] ? r.icon : "star",
+      is_active: r.is_active !== false
+    })).filter(r => r.title.trim());
+    if (!LIVE) {
+      const out = clean.map((r, i) => Object.assign({}, r, { id: r.id || "d" + i }));
+      try { localStorage.setItem(INSTR_KEY, JSON.stringify(out)); } catch (e) { }
+      return out;
+    }
+    const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() :
+      "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16);
+      });
+    const payload = clean.map(r => ({
+      id: r.id || newId(), sort_order: r.sort_order, title: r.title,
+      description: r.description, icon: r.icon, is_active: r.is_active
+    }));
+    if (payload.length) {
+      const { error } = await sb.from("signup_instructions").upsert(payload, { onConflict: "id" });
+      if (error) throw error;
+    }
+    const { data: existing, error: e2 } = await sb.from("signup_instructions").select("id");
+    if (e2) throw e2;
+    const keep = {};
+    payload.forEach(r => { keep[r.id] = 1; });
+    const gone = (existing || []).map(x => x.id).filter(id => !keep[id]);
+    if (gone.length) {
+      const { error } = await sb.from("signup_instructions").delete().in("id", gone);
+      if (error) throw error;
+    }
+    return payload;
+  };
+
   /* عناصر الأقسام لأكتر من درس في استعلام واحد (صفحة الكورس) */
   DB.itemsFor = itemsFor;
   DB.mediaFor = mediaFor;
+  DB.PRESTART_ICONS = PRESTART_ICONS;
+  DB.PRESTART_KEYS = PRESTART_KEYS;
+  DB.DEFAULT_INSTRUCTIONS = DEFAULT_INSTRUCTIONS;
 
   window.DB = DB;
 })();
