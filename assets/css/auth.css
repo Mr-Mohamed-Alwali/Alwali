@@ -154,6 +154,7 @@
     order:-1; min-height:0; height:150px;
     border-inline-start:0; border-bottom:1px dashed color-mix(in srgb, var(--cta) 32%, transparent);
   }
+  .auth-photo-img{object-position:50% 12%}
   .auth-photo-ph svg{width:30px; height:30px}
   .auth-photo-ph b{font-size:.88rem}
   .auth-photo-ph i{font-size:.72rem}
