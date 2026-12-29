@@ -388,7 +388,7 @@
 
     const actions = p
       ? `<a class="btn btn-ghost btn-sm" href="dashboard.html">${icon("user")} صفحتي</a>
-         ${p.role === "admin" ? `<a class="btn btn-brand btn-sm" href="admin.html">${icon("cap")} لوحة التحكم</a>` : ""}
+         ${p.role === "admin" ? `<a class="btn btn-brand btn-sm" href="admin.html">${icon("cap")} ${esc(t("admin.title") || "إدارة المنصة")}</a>` : ""}
          <button class="icon-btn" data-logout title="خروج">${icon("logout")}</button>`
       : `<a class="btn btn-brand btn-sm" href="login.html#register">حساب جديد</a>
          <a class="btn btn-outline-brand btn-sm" href="login.html">تسجيل الدخول</a>`;
@@ -430,7 +430,7 @@
           <button class="icon-btn" data-menu-close>${icon("close")}</button>
         </div>
         <nav>${NAV.map(linkHTML).join("")}
-          ${p ? `<a href="dashboard.html">صفحتي</a>${p.role === "admin" ? `<a href="admin.html">لوحة التحكم</a>` : ""}` : ""}
+          ${p ? `<a href="dashboard.html">صفحتي</a>${p.role === "admin" ? `<a href="admin.html">${esc(t("admin.title") || "إدارة المنصة")}</a>` : ""}` : ""}
         </nav>
         ${p ? `<button class="btn btn-ghost btn-block" data-logout>خروج</button>`
             : `<a class="btn btn-brand" href="login.html#register">حساب جديد</a><a class="btn btn-ghost" href="login.html">تسجيل الدخول</a>`}
@@ -454,7 +454,7 @@
   /* ---------- الفوتر ---------- */
   /* الاسم في آخر الفوتر: لينك أزرق بيفتح فيسبوك صاحب المنصة في تاب جديد.
      اللينك بيتظبط من مكان واحد بس: مفتاح المحتوى footer.author_url
-     (لوحة التحكم → محتوى الموقع)، وأصله في assets/js/content.js.
+     (إدارة المنصة → محتوى الموقع)، وأصله في assets/js/content.js.
      نص السطر زي ما هو (footer.made) — بنستبدل الاسم اللي جواه باللينك بس. */
   function madeLine() {
     const raw = t("footer.made") || "";

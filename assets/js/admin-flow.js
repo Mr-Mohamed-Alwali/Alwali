@@ -1,5 +1,5 @@
 /* =========================================================
-   admin-flow.js — مسار الكورسات في لوحة التحكم
+   admin-flow.js — مسار الكورسات في إدارة المنصة
    الأبواب (باقة الترم / الاشتراك الشهري / الحصص المنفصلة)
    ← الصف ← الباقة ← المحاضرة (فيديو، ملزمة، واجب، اختبار)
    بيسند نفسه على نفس فورمات الصفحة — مفيش نسخة تانية من أي فورم.
@@ -136,7 +136,7 @@
     var box = $("#grade-body");
     if (!box) return;
     goView("grade");
-    $("#grade-crumb").innerHTML = 'لوحة التحكم › <a href="#" data-back-doors>الكورسات</a> › <b>' + d.t + "</b>";
+    $("#grade-crumb").innerHTML = 'إدارة المنصة › <a href="#" data-back-doors>الكورسات</a> › <b>' + d.t + "</b>";
     $("#grade-title").textContent = d.t + " — اختار الصف";
     $("#grade-sub").textContent = S.door === "lessons"
       ? "دوس على الصف اللي عايز تشوف حصصه المنفصلة."
@@ -192,7 +192,7 @@
     var isLessons = S.mode === "lessons";
     var title = isLessons ? "الحصص المنفصلة — " + gName(S.grade) : (b ? b.title : "باقة جديدة — " + gName(S.grade));
 
-    $("#pkg-crumb").innerHTML = 'لوحة التحكم › <a href="#" data-back-doors>الكورسات</a> › ' +
+    $("#pkg-crumb").innerHTML = 'إدارة المنصة › <a href="#" data-back-doors>الكورسات</a> › ' +
       '<a href="#" data-back-grades>' + DOORS[S.door].t + "</a> › <b>" + esc(isLessons ? gName(S.grade) : (b ? b.title : "باقة جديدة")) + "</b>";
 
     var meta = isLessons
@@ -556,7 +556,7 @@
     var idx = (lessonsOf(lesson.course_id) || []).map(function (l) { return l.id; }).indexOf(lessonId);
     goView("lect");
     var wrap = $("#lect-body");
-    $("#lect-crumb").innerHTML = 'لوحة التحكم › <a href="#" data-back-doors>الكورسات</a> › ' +
+    $("#lect-crumb").innerHTML = 'إدارة المنصة › <a href="#" data-back-doors>الكورسات</a> › ' +
       '<b>' + esc(course ? course.title : "المحاضرة") + "</b> › " + esc(lesson.title);
 
     wrap.innerHTML =

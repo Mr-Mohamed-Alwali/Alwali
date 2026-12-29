@@ -96,13 +96,18 @@
     }
   }
 
-  /* ---------- الصورة: من لوحة التحكم (محتوى الموقع → الصور والشعار) ---------- */
+  /* ---------- الصورة: من إدارة المنصة (محتوى الموقع → الصور والشعار) ---------- */
   async function wirePhoto() {
     const img = $(".auth-photo-img");
     if (!img) return;
     const ph = $(".auth-photo-ph");
     let saved = "";
-    try { const c = await DB.content(); saved = (c && c["image.teacher"]) || ""; } catch (e) { saved = ""; }
+    const isLogin = document.body.dataset.auth === "login";
+    try {
+      const c = await DB.content();
+      /* صفحة الدخول ليها صورتها الخاصة، ولو مفيش ترجع لصورة المستر */
+      saved = (c && (isLogin ? (c["image.login_photo"] || c["image.teacher"]) : c["image.teacher"])) || "";
+    } catch (e) { saved = ""; }
 
     /* الترتيب: الصورة اللي اترفعت من اللوحة → بعدين assets/img/teacher.jpg → بعدين البلوك الفاضي */
     const list = [];
@@ -127,7 +132,7 @@
   }
 
   /* ---------- تعليمات قبل ما تبدأ (مرة واحدة في الجلسة) ---------- */
-  /* النصوص والأيقونات بتيجي من لوحة التحكم (site_content + signup_instructions)
+  /* النصوص والأيقونات بتيجي من إدارة المنصة (site_content + signup_instructions)
      ولو مفيش داتا أو حصل خطأ، اللي مكتوب في signup.html بيفضل زي ما هو. */
   function prContent() {
     try { return (window.UI && UI.content) ? (UI.content() || {}) : {}; } catch (e) { return {}; }
