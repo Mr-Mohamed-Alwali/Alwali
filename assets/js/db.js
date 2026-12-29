@@ -735,7 +735,8 @@
       return fn;
     },
 
-    async signUp({ email, password, full_name, phone, parent_phone, stage, team_request }) {
+    async signUp({ email, password, full_name, phone, parent_phone, stage, grade, school,
+                   governorate, study_system, father_phone, mother_phone, team_request }) {
       /* الموبايل إجباري. الإيميل لو اكتب بيتستخدم كحساب، ولو لأ بنصنع واحد من الرقم. */
       const realEmail = String(email || "").trim().toLowerCase();
       if (!normPhone(phone)) throw new Error("اكتب رقم موبايلك.");
@@ -745,14 +746,20 @@
         if (d.profiles.some(p => p.email === authEmail || normPhone(p.phone) === normPhone(phone)))
           throw new Error("الرقم أو الإيميل ده مسجل قبل كده");
         d.profiles.push({ id: "u-" + Date.now(), email: authEmail, full_name, phone, parent_phone: parent_phone || null,
-                          stage: stage || null, role: "student", created_at: new Date().toISOString(),
+                          stage: stage || null, grade: grade || null, school: school || null,
+                          governorate: governorate || null, study_system: study_system || null,
+                          father_phone: father_phone || parent_phone || null, mother_phone: mother_phone || null,
+                          role: "student", created_at: new Date().toISOString(),
                           team_request: !!team_request, team_requested_at: team_request ? new Date().toISOString() : null });
         demoSave(d); localStorage.setItem(SESSION_KEY, email);
         await DB.loadProfile(); return profile;
       }
       const { data, error } = await sb.auth.signUp({
         email: authEmail, password,
-        options: { data: { full_name, phone, parent_phone: parent_phone || null, stage: stage || null, team_request: !!team_request } }
+        options: { data: { full_name, phone, parent_phone: parent_phone || null, stage: stage || null,
+                            grade: grade || null, school: school || null, governorate: governorate || null,
+                            study_system: study_system || null, father_phone: father_phone || null,
+                            mother_phone: mother_phone || null, team_request: !!team_request } }
       });
       if (error) throw error;
       if (!data.session) {
