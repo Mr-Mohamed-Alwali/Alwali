@@ -96,13 +96,34 @@
     }
   }
 
-  /* ---------- الصورة ---------- */
-  function wirePhoto() {
+  /* ---------- الصورة: من لوحة التحكم (محتوى الموقع → الصور والشعار) ---------- */
+  async function wirePhoto() {
     const img = $(".auth-photo-img");
     if (!img) return;
-    if (img.complete && img.naturalWidth === 0) img.remove();
-    img.addEventListener("error", () => img.remove());
-    img.addEventListener("load", () => { const ph = $(".auth-photo-ph"); if (ph) ph.style.display = "none"; });
+    const ph = $(".auth-photo-ph");
+    let saved = "";
+    try { const c = await DB.content(); saved = (c && c["image.teacher"]) || ""; } catch (e) { saved = ""; }
+
+    /* الترتيب: الصورة اللي اترفعت من اللوحة → بعدين assets/img/teacher.jpg → بعدين البلوك الفاضي */
+    const list = [];
+    if (saved) list.push(saved);
+    list.push(img.getAttribute("src") || "assets/img/teacher.jpg");
+
+    img.classList.add("hide");
+    let i = 0;
+    const next = () => {
+      if (i >= list.length) { if (ph) ph.style.display = ""; img.remove(); return; }
+      const src = list[i++];
+      const probe = new Image();
+      probe.onload = () => {
+        img.src = src;
+        img.classList.remove("hide");
+        if (ph) ph.style.display = "none";
+      };
+      probe.onerror = next;
+      probe.src = src;
+    };
+    next();
   }
 
   /* ---------- تعليمات قبل ما تبدأ (مرة واحدة في الجلسة) ---------- */
@@ -302,7 +323,7 @@
   /* ---------- الإقلاع ---------- */
   window.AUTH = {
     async boot() {
-      wirePhoto();
+      await wirePhoto();
       fillSelects();
       wireLive();
       const kind = document.body.dataset.auth;
