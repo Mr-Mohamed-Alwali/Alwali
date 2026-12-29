@@ -150,10 +150,9 @@
   .auth-shell{padding:0; align-items:stretch}
   .auth-frame{max-width:none; min-height:100vh; border-radius:0; border:0; box-shadow:none}
   .auth-body{display:flex; flex-direction:column}
-  .auth-photo{
-    order:-1; min-height:0; height:150px;
-    border-inline-start:0; border-bottom:1px dashed color-mix(in srgb, var(--cta) 32%, transparent);
-  }
+  /* الموبايل: صورة المستر مش بتظهر خالص — الفورم بياخد الشاشة كلها.
+     على اللابتوب زي ما هي. */
+  .auth-photo{display:none}
   .auth-photo-img{object-position:50% 12%}
   .auth-photo-ph svg{width:30px; height:30px}
   .auth-photo-ph b{font-size:.88rem}
