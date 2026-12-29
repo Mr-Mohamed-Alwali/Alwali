@@ -168,6 +168,18 @@
   const num = n => Number(n || 0).toLocaleString("ar-EG");
   const dur = m => { m = Number(m) || 0; return m >= 60 ? `${Math.floor(m / 60)} س ${m % 60 ? (m % 60) + " د" : ""}`.trim() : `${m} د`; };
   const waLink = txt => `https://wa.me/${C.WHATSAPP_NUMBER}?text=${encodeURIComponent(txt || "")}`;
+  /* رقم أي حد (مصري) → صيغة دولية للواتساب: 01xxxxxxxxx → 201xxxxxxxxx */
+  const waNumber = raw => {
+    let d = String(raw == null ? "" : raw).replace(/[^\d]/g, "");
+    if (!d) return "";
+    if (d.indexOf("00") === 0) d = d.slice(2);
+    if (d.indexOf("20") === 0 && d.length >= 12) return d;
+    if (d.charAt(0) === "0") d = "20" + d.slice(1);
+    else if (d.length === 10 && d.charAt(0) === "1") d = "20" + d;
+    return (d.length >= 11 && d.length <= 15) ? d : "";
+  };
+  /* لينك واتساب لرقم شخص معيّن — بيرجع فاضي لو الرقم مش صالح */
+  const waLinkTo = (raw, txt) => { const n = waNumber(raw); return n ? `https://wa.me/${n}?text=${encodeURIComponent(txt || "")}` : ""; };
 
   function ytId(url) {
     if (!url) return "";
@@ -690,7 +702,7 @@
     return w[n] || ("رقم " + n);
   }
 
-  window.UI = { icon, esc, param, dur, num, waLink, ytId, toast, reveal, applyTheme, brand, gradeName,
+  window.UI = { icon, esc, param, dur, num, waLink, waNumber, waLinkTo, ytId, toast, reveal, applyTheme, brand, gradeName,
     content: () => contentMap,
                 t, applyContent, cover, courseCard, dateShort, ordinal, seo, slugify, slugPath, content: () => contentMap };
 
