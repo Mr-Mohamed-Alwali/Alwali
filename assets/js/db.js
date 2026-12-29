@@ -126,6 +126,26 @@
         sell_alone: !!r[5], price: r[6] || 0,
         lesson_media: [{ youtube_url: "https://www.youtube.com/watch?v=DEMO_" + (i + 1), pdf_url: r[3] || "" }]
       }));
+  /* ---------- إشعار المتصفح: بينادي دالة Supabase (send-push) ---------- */
+  async function sendPush(user_id, title, body, url) {
+    if (!LIVE || !sb) return false;
+    try {
+      const s = await sb.auth.getSession();
+      const token = s && s.data && s.data.session && s.data.session.access_token;
+      if (!token) return false;
+      const res = await fetch(String(C.SUPABASE_URL).replace(/\/+$/, "") + "/functions/v1/send-push", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token,
+          "apikey": C.SUPABASE_ANON_KEY
+        },
+        body: JSON.stringify({ user_id: user_id, title: title, body: body, url: url })
+      });
+      return res.ok;
+    } catch (e) { return false; }
+  }
+
     return {
       courses: [
         { id: "c-prep-3", notes: "اتفرّج على فيديو تسليم الواجب قبل ما تسلّم — كده تتأكد إنك مسلم صح.\nتسليم الواجب مرة واحدة بس، فخلّي بالك قبل ما تدوس.\nالامتحان بيفتح بعد الواجب، وعندك 3 محاولات.", stage: "prep", grade: "i3", title: "الدراسات الاجتماعية — الصف الثالث الإعدادي", description: "منهج الترم كامل: جغرافيا الوطن العربي وتاريخ مصر الحديث، شرح مبسط وملازم وامتحانات على كل درس.", cover_url: "assets/img/covers/c-prep-3.jpg", price: 200, old_price: 250, is_featured: true, is_published: true, sort: 1 },
@@ -1005,6 +1025,31 @@
       return m;
     },
 
+    /* ---------- إشعارات المتصفح (Web Push) ---------- */
+    push: {
+      async save(sub) {
+        if (!sub || !sub.endpoint) throw new Error("الاشتراك مش مظبوط");
+        if (!LIVE) {
+          try { localStorage.setItem("sobhy_push_demo", JSON.stringify(sub)); } catch (e) { }
+          return true;
+        }
+        const k = sub.keys || {};
+        const { error } = await sb.from("push_subscriptions").upsert({
+          endpoint: sub.endpoint, user_id: profile.id,
+          p256dh: k.p256dh || "", auth: k.auth || "",
+          ua: String(navigator.userAgent || "").slice(0, 120)
+        }, { onConflict: "endpoint" });
+        if (error) throw error;
+        return true;
+      },
+      async remove(endpoint) {
+        if (!LIVE) { try { localStorage.removeItem("sobhy_push_demo"); } catch (e) { } return true; }
+        const { error } = await sb.from("push_subscriptions").delete().eq("endpoint", endpoint);
+        if (error) throw error;
+        return true;
+      }
+    },
+
     /* ---------- لوحة التحكم (أدمن) ---------- */
     admin: {
       async students() {
@@ -1039,6 +1084,15 @@
           activated_at: status === "active" ? new Date().toISOString() : null
         }, { onConflict: "student_id,course_id" }).select().maybeSingle();
         if (error) throw error;
+        /* إشعار المتصفح للطالب — لو فشل مش بيوقف التفعيل */
+        if (status === "active") {
+          try {
+            const { data: c } = await sb.from("courses").select("title").eq("id", course_id).maybeSingle();
+            await sendPush(student_id, "اشتراكك اتفعّل ✅",
+              "كورس " + ((c && c.title) || "") + " مفتوح على حسابك — ادخل وابدأ.",
+              "course.html?id=" + course_id);
+          } catch (e) { }
+        }
         return data;
       },
 
