@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>لوحة التحكم</title>
+<title>إدارة المنصة</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
 <script>(function(){try{var s=localStorage.getItem("sobhy_theme");var t=s||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="assets/css/components.css">
 <script src="assets/js/palette.js"></script>
 <style>
-/* ============ قائمة لوحة التحكم (يمين) — ٤ مجموعات قابلة للفتح ============ */
+/* ============ قائمة إدارة المنصة (يمين) — ٤ مجموعات قابلة للفتح ============ */
 .adm-shell{display:grid; grid-template-columns:262px minmax(0,1fr); gap:22px; align-items:start}
 .adm-nav{
   position:sticky; top:16px; z-index:40;
@@ -162,7 +162,7 @@
 
 </style>
 </head>
-<body data-title="لوحة التحكم">
+<body data-title="إدارة المنصة">
 
 <main class="section" style="padding-top:26px">
   <div class="wrap">
@@ -170,7 +170,7 @@
       <div class="dash-identity">
         <div class="dash-avatar">⚙</div>
         <div>
-          <h1>لوحة التحكم</h1>
+          <h1 id="admin-h">إدارة المنصة</h1>
           <p id="admin-sub">أضف الكورسات والدروس، وفعّل اشتراكات الطلبة.</p>
         </div>
       </div>
@@ -182,7 +182,7 @@
     </div>
 
     <div class="adm-shell">
-      <aside class="adm-nav" id="adm-nav" aria-label="قائمة لوحة التحكم">
+      <aside class="adm-nav" id="adm-nav" aria-label="قائمة إدارة المنصة">
         <div class="adm-nav-fixed">
           <button type="button" class="adm-close" id="adm-close" aria-label="اقفل القائمة">✕</button>
           <input class="input adm-search" id="adm-search" type="search" placeholder="دوّر على تاب… مثال: مدفوعات" aria-label="ابحث في القائمة" autocomplete="off">
@@ -2242,7 +2242,7 @@
       if (!u) return;
       const self = u.id === (DB.me() || {}).id;
       const msg = self
-        ? "ده حسابك انت. لو شلت صلاحيتك هتخرج من لوحة التحكم على طول، ومش هتقدر ترجعها من الموقع — لازم من الداتابيز. متأكد؟"
+        ? "ده حسابك انت. لو شلت صلاحيتك هتخرج من إدارة المنصة على طول، ومش هتقدر ترجعها من الموقع — لازم من الداتابيز. متأكد؟"
         : `تشيل صلاحية ${u.full_name || u.email}؟ هيرجع طالب عادي، وحسابه وكل حاجة عليه بتفضل زي ما هي.`;
       if (!confirm(msg)) return;
       try { await DB.admin.setScopes(u.id, []); toast("اتشالت الصلاحية", "ok"); await loadTeam(); }
@@ -2974,7 +2974,7 @@
 })();
 </script>
 <script>
-/* ============ قائمة لوحة التحكم: درج + بحث + مجموعات + اختصارات ============
+/* ============ قائمة إدارة المنصة: درج + بحث + مجموعات + اختصارات ============
    مستقلة عن قاعدة البيانات، فلو أي سكربت تاني وقع القائمة بتفضل شغالة. */
 (function () {
   var nav = document.getElementById("adm-nav");
@@ -3185,6 +3185,16 @@
   <script>
   /* ============ محرر تعليمات التسجيل ============ */
   (function () {
+    /* اسم إدارة المنصة: من محتوى الموقع، ولو فاضي «إدارة المنصة» */
+    (async function () {
+      try {
+        var c = await DB.content();
+        var name = String(c["admin.title"] || "").trim() || "إدارة المنصة";
+        var h = document.getElementById("admin-h");
+        if (h) h.textContent = name;
+        document.title = name;
+      } catch (e) { }
+    })();
     var list = document.getElementById("si-list");
     if (!list || !window.DB) return;
     var ICONS = DB.PRESTART_ICONS || {};
