@@ -204,12 +204,13 @@
             </div>
           </div>
           <div class="adm-group" data-g="content">
-            <button type="button" class="adm-gh" data-gh="content"><span class="adm-gh-t">المحتوى</span><span class="adm-gh-n">4</span><span class="adm-gh-c">›</span></button>
+            <button type="button" class="adm-gh" data-gh="content"><span class="adm-gh-t">المحتوى</span><span class="adm-gh-n">6</span><span class="adm-gh-c">›</span></button>
             <div class="adm-gb">
               <button type="button" data-panel="courses" data-scope="content" data-kw="كورسات">الكورسات</button>
               <button type="button" data-panel="lessons" data-scope="content" data-kw="دروس حصص فيديو">الحصص المنفصلة</button>
               <button type="button" data-panel="exams" data-scope="content" data-kw="امتحانات اسئلة">الامتحانات</button>
               <button type="button" data-panel="science" data-scope="science" data-kw="علمي ملخصات">المحتوى العلمي</button>
+              <button type="button" data-panel="science" data-scope="content" data-kw="اسئلة شائعة" data-jump="faq">الأسئلة الشائعة</button>
               <button type="button" data-panel="grading" data-scope="grading" data-kw="واجب تصحيح إجابات">تصحيح الواجب</button>
             </div>
           </div>
@@ -224,9 +225,8 @@
             </div>
           </div>
           <div class="adm-group" data-g="support">
-            <button type="button" class="adm-gh" data-gh="support"><span class="adm-gh-t">الدعم والإعدادات</span><span class="adm-gh-n">4</span><span class="adm-gh-c">›</span></button>
+            <button type="button" class="adm-gh" data-gh="support"><span class="adm-gh-t">الدعم والإعدادات</span><span class="adm-gh-n">3</span><span class="adm-gh-c">›</span></button>
             <div class="adm-gb">
-              <button type="button" data-panel="science" data-scope="science" data-kw="اسئلة شائعة" data-jump="faq">الأسئلة الشائعة</button>
               <button type="button" data-panel="support" data-scope="full" data-kw="دعم رسائل">دعم الطلاب</button>
               <button type="button" data-panel="team" data-scope="full" data-kw="فريق">الفريق</button>
               <button type="button" data-panel="users" data-scope="full" data-kw="مستخدمين حسابات">المستخدمين</button>
@@ -937,7 +937,9 @@
                   support: "full", users: "full", team: "full" };
     let visible = 0, first = null;
     document.querySelectorAll(".adm-groups [data-panel]").forEach(b => {
-      const need = MAP[b.dataset.panel];
+      /* data-scope على الزرار بيكسب لو موجود — عشان تاب شاشته حاجة وصلاحيته حاجة تانية
+         (مثال: «الأسئلة الشائعة» شاشتها science بس صلاحيتها content) */
+      const need = b.dataset.scope || MAP[b.dataset.panel];
       const ok = !need || (need === "full" ? DB.isAdmin() && DB.can("full") : DB.can(need));
       if (!ok) { b.remove(); return; }
       visible++; if (!first) first = b;
@@ -2044,8 +2046,8 @@
     if (!box) return;
     if (!reqs || !reqs.length) { box.innerHTML = ""; return; }
     box.innerHTML = `<div class="panel" style="margin-bottom:14px; border-color:var(--warn)">
-      <h3 style="margin:0 0 6px">طلبات انضمام (${UI.num(reqs.length)})</h3>
-      <p class="muted" style="font-size:.82rem; margin:0 0 12px">دول سجلوا وعلّموا إنهم من الفريق. مش أدمنز لحد ما توافق.</p>
+      <h3 style="margin:0 0 6px">طلبات حساب كادمن (${UI.num(reqs.length)})</h3>
+      <p class="muted" style="font-size:.82rem; margin:0 0 12px">دول طلبوا حساب كادمن من صفحة التسجيل. مش أدمنز لحد ما توافق.</p>
       <div class="stack">${reqs.map(r => `<div class="user-row">
         <div class="user-main">
           <b>${esc(r.full_name || "بدون اسم")}</b>

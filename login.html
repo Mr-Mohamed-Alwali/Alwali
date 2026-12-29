@@ -25,92 +25,97 @@
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/auth.css">
 <script src="assets/js/palette.js"></script>
 </head>
-<body data-title="تسجيل الدخول">
-<div id="site-header"></div>
+<body data-title="تسجيل الدخول" data-auth="login">
 
-<main class="auth-wrap">
-  <div class="auth-card card-panel">
-    <h1 id="auth-title">تسجيل الدخول</h1>
-    <p class="muted" style="font-size:.88rem; margin-bottom:18px" id="auth-sub">ادخل على حسابك وكمّل من الدرس اللي وقفت عنده.</p>
+<main class="auth-shell">
+  <div class="auth-frame">
 
-    <div class="auth-tabs">
-      <button data-tab="login" class="is-active">دخول</button>
-      <button data-tab="register">حساب جديد</button>
+    <div class="auth-brand">
+      <span class="auth-mark"><img src="assets/img/crest.svg" alt="" width="26" height="26"></span>
+      <span class="auth-txt"><b>منصة الوالي</b><span>مستر محمد صبحي</span></span>
     </div>
 
-    <div class="form-msg" id="msg"></div>
+    <div class="auth-body">
 
-    <form id="form" novalidate>
-      <div class="field" data-only="register">
-        <label for="full_name">الاسم بالكامل</label>
-        <input class="input" id="full_name" name="full_name" autocomplete="name" placeholder="مثال: أحمد محمد علي">
-      </div>
-      <div class="field" data-only="login">
-        <label for="identifier">الموبايل أو الإيميل</label>
-        <input class="input" id="identifier" name="identifier" type="text" dir="ltr" autocomplete="username" placeholder="01xxxxxxxxx أو you@example.com">
-        <span class="hint">اكتب رقم موبايلك اللي سجلت بيه، أو إيميلك لو كنت كتبته.</span>
-      </div>
-      <div class="field">
-        <label for="password">الباسورد</label>
-        <input class="input" id="password" name="password" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••" required minlength="6">
-        <span class="hint" data-only="register">٦ حروف على الأقل.</span>
-      </div>
-      <div class="field" data-only="register">
-        <label for="phone">رقم الموبايل</label>
-        <input class="input" id="phone" name="phone" type="tel" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx">
-        <span class="hint">ده اللي هتدخل بيه، وهو اللي هنكلمك عليه في التفعيل.</span>
-      </div>
-      
-      <div class="field" data-only="register" id="field-email-opt">
-        <label for="email_opt">الإيميل <span class="hint">(اختياري)</span></label>
-        <input class="input" id="email_opt" name="email_opt" type="email" dir="ltr" autocomplete="email" placeholder="you@example.com">
-        <span class="hint">لو كتبته هيبقى تقدر تدخل بيه كمان. مش مطلوب.</span>
+      <!-- ============ المحتوى (يمين) ============ -->
+      <div class="auth-pane">
+        <div class="auth-inner">
+
+          <!-- شاشة الاختيار -->
+          <section id="view-choice">
+            <h1 class="auth-h1">أهلاً بيك في منصة الوالي</h1>
+            <p class="auth-sub">اختار نوع الحساب وهنبدأ على طول.</p>
+
+            <div class="auth-opts">
+              <a class="auth-opt" href="signup.html#student">
+                <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5 12 4l10 4.5-10 4.5L2 8.5z"/><path d="M6 10.6V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.4"/></svg></span>
+                <span class="t"><b>سجل كطالب</b><i>كورسات وملازم وواجبات وامتحانات</i></span>
+                <span class="go"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></span>
+              </a>
+              <a class="auth-opt admin" href="signup.html#admin">
+                <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v6c0 4.4-3.1 7.6-7.5 9-4.4-1.4-7.5-4.6-7.5-9V6L12 3z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                <span class="t"><b>سجل كادمن</b><i>بيتفعّل بعد مراجعة الإدارة</i></span>
+                <span class="go"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></span>
+              </a>
+            </div>
+
+            <div class="auth-link">يوجد لديك حساب؟ <button type="button" data-go="login">ادخل الآن</button></div>
+          </section>
+
+          <!-- شاشة الدخول -->
+          <section id="view-login" class="hide">
+            <h1 class="auth-h1">تسجيل الدخول</h1>
+            <p class="auth-sub">ادخل على حسابك وكمّل من الدرس اللي وقفت عنده.</p>
+
+            <div class="form-msg" id="msg"></div>
+
+            <form id="form-login" novalidate>
+              <div class="field">
+                <label for="identifier">الموبايل أو الإيميل</label>
+                <input class="input" id="identifier" type="text" dir="ltr" autocomplete="username" placeholder="01xxxxxxxxx أو you@example.com">
+                <span class="hint">اكتب رقم موبايلك اللي سجلت بيه، أو إيميلك لو كنت كتبته.</span>
+              </div>
+              <div class="field">
+                <label for="password">كلمة السر</label>
+                <input class="input" id="password" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••" required>
+              </div>
+              <button class="btn btn-primary btn-block" type="submit" id="btn-login">دخول</button>
+            </form>
+
+            <div class="auth-link">لسه معندكش حساب؟ <button type="button" data-go="choice">سجل من هنا</button></div>
+
+            <div id="demo-box" class="hide" style="margin-top:22px; border-top:1px dashed var(--line); padding-top:16px">
+              <p style="font-size:.8rem; color:var(--muted); margin:0 0 10px">وضع المعاينة — ادخل بحساب تجريبي:</p>
+              <div class="btn-row">
+                <button class="btn btn-ghost btn-sm" type="button" data-demo="student">طالب (سارة)</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-demo="admin">أدمن (عبدالرحمن)</button>
+              </div>
+            </div>
+
+            <p style="font-size:.78rem; color:var(--muted); margin:18px 0 0; text-align:center">
+              بالدخول انت موافق على إن بياناتك بتتحفظ علشان تفتح الدروس اللي مشترك فيها بس.
+            </p>
+          </section>
+
+        </div>
       </div>
 
-      <div class="field" data-only="register" id="field-team">
-        <label style="display:flex; gap:9px; align-items:flex-start; cursor:pointer; font-weight:400">
-          <input type="checkbox" id="team_request" style="margin-top:5px">
-          <span>أنا من فريق المنصة
-            <small class="hint" style="display:block">الطلب بيروح للإدارة. مش بتاخد أي صلاحية غير لما تتم الموافقة عليك.</small>
-          </span>
-        </label>
+      <!-- ============ صورة المستر (شمال / فوق في الموبايل) ============ -->
+      <div class="auth-photo">
+        <img class="auth-photo-img" src="assets/img/teacher.jpg" alt="المستر محمد صبحي">
+        <div class="auth-photo-ph">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.5-2h7L17 8.5h3a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18v-8A1.5 1.5 0 0 1 4 8.5z"/><circle cx="12" cy="13.5" r="3.4"/></svg>
+          <b>صورة المستر محمد صبحي</b>
+          <i>تتحط هنا</i>
+        </div>
       </div>
 
-      <div class="field" data-only="register" id="field-parent">
-        <label for="parent_phone">رقم ولي الأمر</label>
-        <input class="input" id="parent_phone" name="parent_phone" type="tel" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx">
-        <span class="hint">ولي أمرك يفتح صفحة المتابعة بالرقم ده ويشوف درجاتك وواجبك — من غير ما يعمل حساب.</span>
-      </div>
-
-      <div class="field" data-only="register" id="field-stage">
-        <label for="stage">المرحلة الدراسية</label>
-        <select class="select" id="stage" name="stage">
-          <option value="primary">ابتدائي</option>
-          <option value="prep" selected>إعدادي</option>
-          <option value="secondary">ثانوي</option>
-        </select>
-        <span class="hint">هتشوف كورسات مرحلتك بس — الأدمن يقدر يغيّرها بعدين.</span>
-      </div>
-<button class="btn btn-primary btn-block" type="submit" id="submit-btn">دخول</button>
-    </form>
-
-    <div id="demo-box" class="hide" style="margin-top:20px; border-top:1px dashed var(--line); padding-top:16px">
-      <p class="muted" style="font-size:.8rem; margin-bottom:10px">وضع المعاينة — ادخل بحساب تجريبي:</p>
-      <div class="btn-row">
-        <button class="btn btn-ghost btn-sm" data-demo="student">طالب (سارة)</button>
-        <button class="btn btn-ghost btn-sm" data-demo="admin">أدمن (عبدالرحمن)</button>
-      </div>
     </div>
-
-    <p class="muted" style="font-size:.8rem; margin:18px 0 0; text-align:center">
-      بالدخول انت موافق على إن بياناتك بتتحفظ علشان تفتح الدروس اللي مشترك فيها بس.
-    </p>
   </div>
 </main>
-
-<div id="site-footer"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="assets/js/config.js"></script>
@@ -120,93 +125,15 @@
 <script src="assets/js/anytext.js"></script>
 <script src="assets/js/card.js"></script>
 <script src="assets/js/avatar.js"></script>
+<script src="assets/js/auth.js"></script>
 <script>
 (async function () {
-  await UI.boot();
-  const { esc } = UI;
-  const next = UI.param("next") || "dashboard.html";
-  let mode = location.hash === "#register" ? "register" : "login";
-
-  const form = document.getElementById("form");
-  const msg = document.getElementById("msg");
-  const btn = document.getElementById("submit-btn");
-
-  function setMode(m) {
-    mode = m;
-    document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("is-active", b.dataset.tab === m));
-    document.querySelectorAll("[data-only=register]").forEach(el => el.classList.toggle("hide", m !== "register"));
-    document.querySelectorAll("[data-only=login]").forEach(el => el.classList.toggle("hide", m !== "login"));
-    /* خانات اختيارية بتتشال من لوحة التحكم → محتوى الموقع → صفحة تسجيل الدخول */
-    [["login.show_email", "field-email-opt"], ["login.show_parent_phone", "field-parent"],
-     ["login.show_stage", "field-stage"], ["login.show_team", "field-team"]].forEach(pair => {
-      const el = document.getElementById(pair[1]);
-      const v = String(UI.t(pair[0]) == null ? "" : UI.t(pair[0])).toLowerCase();
-      if (el && (v === "0" || v === "false" || v === "off")) el.classList.add("hide");
-    });
-    document.getElementById("auth-title").textContent = m === "register" ? UI.t("login.register_title") : UI.t("login.title");
-    document.getElementById("auth-sub").textContent = m === "register" ? UI.t("login.register_sub") : UI.t("login.sub");
-    btn.textContent = m === "register" ? UI.t("login.btn_register") : UI.t("login.btn_login");
-    document.getElementById("password").autocomplete = m === "register" ? "new-password" : "current-password";
-    msg.className = "form-msg";
-    history.replaceState(null, "", "#" + m);
+  try { await UI.boot(); } catch (e) { }
+  await AUTH.boot();
+  if (DB.me()) {
+    const box = document.getElementById("msg");
+    if (box) { box.textContent = "انت داخل بالفعل كـ " + (DB.me().full_name || DB.me().phone || ""); box.className = "form-msg is-info"; }
   }
-  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => setMode(b.dataset.tab));
-  setMode(mode);
-
-  const show = (text, kind) => { msg.textContent = text; msg.className = "form-msg is-" + kind; };
-
-  form.onsubmit = async e => {
-    e.preventDefault();
-    msg.className = "form-msg";
-    const identifier = ((document.getElementById("identifier") || {}).value || "").trim();
-    const password = document.getElementById("password").value;
-    if (mode === "login" && !identifier) return show("اكتب رقم موبايلك أو إيميلك.", "error");
-    if (!password) return show("اكتب الباسورد.", "error");
-    if (mode === "register" && password.length < 6) return show("الباسورد لازم ٦ حروف على الأقل.", "error");
-    btn.disabled = true;
-    btn.textContent = "لحظة…";
-    try {
-      if (mode === "register") {
-        const full_name = document.getElementById("full_name").value.trim();
-        const phone = document.getElementById("phone").value.trim();
-        const email = ((document.getElementById("email_opt") || {}).value || "").trim();
-        if (!full_name) throw new Error("اكتب اسمك بالكامل.");
-        if (String(phone).replace(/\D/g, "").length < 10) throw new Error("اكتب رقم موبايل صح.");
-        const stage = document.getElementById("stage").value || "prep";
-        const parent_phone = (document.getElementById("parent_phone") || {}).value || "";
-        const team_request = !!(document.getElementById("team_request") || {}).checked;
-        const reqOn = k => ["1", "true", "on"].indexOf(String(UI.t(k) == null ? "" : UI.t(k)).toLowerCase()) > -1;
-        if (reqOn("login.req_email") && !email) throw new Error("اكتب إيميلك.");
-        if (reqOn("login.req_parent_phone") && !String(parent_phone).trim()) throw new Error("اكتب رقم ولي أمرك.");
-        await DB.signUp({ email, password, full_name, phone, parent_phone: parent_phone.trim(), stage, team_request });
-        show("تمام! حسابك اتعمل.", "ok");
-      } else {
-        await DB.signIn(identifier, password);
-        show("أهلاً بيك 👋", "ok");
-      }
-      setTimeout(() => location.href = next, 600);
-    } catch (err) {
-      show(err.message || "حصلت مشكلة، جرب تاني.", err.needsConfirm ? "ok" : "error");
-      btn.disabled = false;
-      btn.textContent = mode === "register" ? UI.t("login.btn_register") : UI.t("login.btn_login");
-    }
-  };
-
-  /* أزرار المعاينة */
-  if (!DB.live) {
-    document.getElementById("demo-box").classList.remove("hide");
-    document.querySelectorAll("[data-demo]").forEach(b => b.onclick = async () => {
-      const isAdmin = b.dataset.demo === "admin";
-      document.getElementById("identifier").value = isAdmin ? "admin@demo.com" : "sara@demo.com";
-      document.getElementById("password").value = "123456";
-      setMode("login");
-      try { await DB.signIn(isAdmin ? "admin@demo.com" : "sara@demo.com", "123456"); location.href = isAdmin ? "admin.html" : next; }
-      catch (e) { show(e.message, "error"); }
-    });
-  }
-
-  /* لو داخل بالفعل */
-  if (DB.me()) { const p = DB.me(); show(`انت داخل بالفعل كـ ${p.full_name || p.email}`, "info"); }
 })();
 </script>
 </body>
