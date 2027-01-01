@@ -115,7 +115,8 @@
       desc += " — دراسات اجتماعية وتاريخ للمرحلة الإعدادية والثانوية والابتدائي";
     }
     if (brandName && desc.indexOf(brandName) === -1) desc += ` — ${brandName}`;
-    const image = base ? base + "/assets/img/og.png" : "assets/img/og.png";
+    /* صورة المشاركة: صورة الكورس لو موجودة، وإلا صورة المنصة */
+    const image = opts.image ? String(opts.image) : (base ? base + "/assets/img/og.png" : "assets/img/og.png");
 
     document.title = fullTitle;
 
@@ -718,4 +719,828 @@
     if (opts.guard === "admin" && !DB.isAdmin()) { location.href = DB.me() ? "dashboard.html" : "login.html"; return null; }
     return DB.me();
   };
+})();
+
+/* =========================================================
+   إضافات المنصة — كل حاجة من الملف ده
+   بحث · استعادة كلمة السر · كمل من حيث وقفت · ٣ كروت ·
+   إشعارات · دعوة صاحب · نقاط الدرس · ملء الشاشة · ورق الرسم
+   ========================================================= */
+(function () {
+  "use strict";
+  var DB = window.DB;
+  if (!DB) return;
+  var C = window.SITE_CONFIG || {};
+  var UI = window.UI || {};
+  var esc = UI.esc || function (s) { return String(s == null ? "" : s); };
+  var icon = UI.icon || function () { return ""; };
+  var num = UI.num || function (n) { return String(n == null ? "" : n); };
+  var toast = UI.toast || function () { };
+
+  var LIVE = !!DB.live;
+  var BASE = String(C.SUPABASE_URL || "").replace(/\/+$/, "");
+  var KEY = C.SUPABASE_ANON_KEY || "";
+  var REF = (function () { try { return new URL(BASE).host.split(".")[0]; } catch (e) { return ""; } })();
+  var PAGE = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+
+  /* ---------------- اتصال البيانات (من غير ما نلمس db.js) ---------------- */
+  function token() {
+    try {
+      var raw = localStorage.getItem("sb-" + REF + "-auth-token");
+      if (!raw) {
+        /* احتياط: أي مفتاح جلسة لسوبابيز على نفس المتصفح */
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i) || "";
+          if (/^sb-.*-auth-token$/.test(k)) { raw = localStorage.getItem(k); if (raw) break; }
+        }
+      }
+      if (!raw) return "";
+      var o = JSON.parse(raw);
+      return (o && o.access_token) || "";
+    } catch (e) { return ""; }
+  }
+  async function rest(path, opts) {
+    opts = opts || {};
+    var h = { apikey: KEY, "Content-Type": "application/json" };
+    var t = token();
+    h.Authorization = "Bearer " + (t || KEY);
+    if (opts.prefer) h.Prefer = opts.prefer;
+    var r = await fetch(BASE + "/rest/v1/" + path, {
+      method: opts.method || "GET", headers: h,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    var text = await r.text();
+    var data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+    if (!r.ok) throw new Error((data && (data.message || data.hint || data.error_description)) || ("HTTP " + r.status));
+    return data;
+  }
+  async function rpc(name, args) { return rest("rpc/" + name, { method: "POST", body: args || {} }); }
+
+  /* وضع المعاينة: تخزين محلي بسيط بنفس الشكل */
+  var DKEY = "alawi_extra_v1";
+  function dget() { try { return JSON.parse(localStorage.getItem(DKEY) || "{}"); } catch (e) { return {}; } }
+  function dset(o) { try { localStorage.setItem(DKEY, JSON.stringify(o)); } catch (e) { } }
+  function dtab(name, seed) {
+    var d = dget();
+    if (!d[name]) { d[name] = seed || []; dset(d); }
+    return d[name];
+  }
+  function dsave(name, rows) { var d = dget(); d[name] = rows; dset(d); }
+
+  /* ---------------- أدوات ---------------- */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function ready(fn) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
+    else fn();
+  }
+  function wait(sel, cb, tries) {
+    tries = tries == null ? 40 : tries;
+    var n = $(sel);
+    if (n) return cb(n);
+    if (tries <= 0) return;
+    setTimeout(function () { wait(sel, cb, tries - 1); }, 120);
+  }
+  /* عربي للمقارنة: شيل التشكيل ووحّد الحروف */
+  function norm(s) {
+    return String(s == null ? "" : s)
+      .replace(/[\u064B-\u0652\u0640]/g, "")
+      .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ة/g, "ه")
+      .toLowerCase().trim();
+  }
+  function dstr(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long" });
+  }
+  function copyText(txt, msg) {
+    var done = function () { toast(msg || "اتنسخ ✓", "ok"); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done, function () { fallback(); });
+      } else fallback();
+    } catch (e) { fallback(); }
+    function fallback() {
+      var t = document.createElement("textarea");
+      t.value = txt; t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); done(); } catch (e) { toast("انسخ اللينك يدوي", "err"); }
+      t.remove();
+    }
+  }
+  function origin() { return location.origin + location.pathname.replace(/[^/]*$/, ""); }
+  function absUrl(u) {
+    if (!u) return "";
+    if (/^https?:\/\//i.test(u)) return u;
+    return origin() + String(u).replace(/^\.?\//, "");
+  }
+
+  /* ---------------- شكل: ورق رسم + شاشة تحميل + حركات ---------------- */
+  var CSS = [
+    /* ورق الرسم: مربعات في قسم ونقط في اللي بعده، ثابتة تحت المحتوى */
+    "body{--x-line:rgba(0,128,255,.055);--x-dot:rgba(0,128,255,.10)}",
+    "[data-theme='light'] body{--x-line:rgba(0,128,255,.07);--x-dot:rgba(0,128,255,.12)}",
+    "section.section,section.strip,section.hero{position:relative;isolation:isolate}",
+    "section.section>.wrap,section.strip>.wrap,section.hero>.wrap,section.hero>.hero-inner{position:relative;z-index:1}",
+    "section.section::before,section.strip::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;",
+    "background-image:linear-gradient(var(--x-line) 1px,transparent 1px),linear-gradient(90deg,var(--x-line) 1px,transparent 1px);",
+    "background-size:26px 26px;background-attachment:fixed;opacity:.9}",
+    "section.section:nth-of-type(even)::before,section.strip:nth-of-type(even)::before{",
+    "background-image:radial-gradient(var(--x-dot) 1.2px,transparent 1.2px);background-size:22px 22px;background-attachment:fixed}",
+    /* شاشة التحميل */
+    "#x-load{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;",
+    "background:var(--bg,#080C14);transition:opacity .45s ease,visibility .45s}",
+    "[data-theme='light'] #x-load{background:#fff}",
+    "#x-load.is-off{opacity:0;visibility:hidden}",
+    "#x-load .x-spin{width:46px;height:46px;border-radius:50%;border:3px solid rgba(0,128,255,.22);border-top-color:#0080ff;animation:x-spin .8s linear infinite}",
+    "@keyframes x-spin{to{transform:rotate(360deg)}}",
+    "#x-load .x-lt{font-weight:800;font-size:1.05rem;letter-spacing:.2px}",
+    /* بحث */
+    ".x-search-btn{position:relative}",
+    "#x-sbox{position:fixed;inset:0;z-index:9000;background:rgba(4,8,16,.62);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;padding:9vh 14px 14px}",
+    "[data-theme='light'] #x-sbox{background:rgba(240,244,250,.72)}",
+    "#x-sbox.hide{display:none}",
+    "#x-sbox .x-sin{width:100%;max-width:640px;background:var(--card,#111a2b);border:1px solid var(--line,#243044);border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)}",
+    "#x-sbox .x-shead{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line,#243044)}",
+    "#x-sbox input{flex:1;background:none;border:0;outline:0;color:inherit;font:inherit;font-size:1rem;min-width:0}",
+    "#x-sbox .x-sres{max-height:58vh;overflow:auto;padding:6px}",
+    "#x-sbox .x-sr{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:12px;color:inherit;text-decoration:none}",
+    "#x-sbox .x-sr:hover{background:rgba(0,128,255,.09)}",
+    "#x-sbox .x-sr i{flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(0,128,255,.14);color:var(--brand,#3b9bff)}",
+    "#x-sbox .x-sr i svg{width:17px;height:17px}",
+    "#x-sbox .x-sr b{display:block;font-size:.92rem;font-weight:700}",
+    "#x-sbox .x-sr small{display:block;opacity:.62;font-size:.76rem;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46ch}",
+    "#x-sbox .x-sk{font-size:.68rem;opacity:.6;margin-inline-start:auto;flex:0 0 auto}",
+    "#x-sbox .x-sempty{padding:26px 16px;text-align:center;opacity:.7;font-size:.88rem}",
+    /* كروت صفحتي */
+    ".x-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 22px}",
+    "@media(max-width:820px){.x-3{grid-template-columns:1fr}}",
+    ".x-c{background:var(--card,#111a2b);border:1px solid var(--line,#243044);border-radius:16px;padding:15px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit}",
+    ".x-c .x-ci{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(0,128,255,.14);color:var(--brand,#3b9bff)}",
+    ".x-c .x-ci svg{width:20px;height:20px}",
+    ".x-c b{font-size:.95rem}",
+    ".x-c small{opacity:.66;font-size:.8rem;line-height:1.6}",
+    ".x-c .x-go{margin-top:auto;font-size:.8rem;font-weight:700;color:var(--brand,#3b9bff)}",
+    ".x-notice{display:flex;gap:12px;align-items:flex-start;background:rgba(0,128,255,.09);border:1px solid rgba(0,128,255,.28);border-radius:14px;padding:13px 15px;margin-bottom:12px}",
+    ".x-notice.ok{background:rgba(24,180,110,.1);border-color:rgba(24,180,110,.3)}",
+    ".x-notice .x-ni{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(0,128,255,.16)}",
+    ".x-notice .x-ni svg{width:18px;height:18px}",
+    ".x-notice b{display:block;font-size:.92rem;margin-bottom:3px}",
+    ".x-notice p{margin:0;font-size:.84rem;opacity:.8;line-height:1.7}",
+    ".x-notice .x-x{margin-inline-start:auto;background:none;border:0;color:inherit;opacity:.5;cursor:pointer;font-size:1.1rem;line-height:1}",
+    ".x-chip{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(24,180,110,.14);color:#22c07d;border:1px solid rgba(24,180,110,.3);margin-inline-start:8px;vertical-align:middle}",
+    ".x-chip.wait{background:rgba(255,176,32,.13);color:#e0a33a;border-color:rgba(255,176,32,.32)}",
+    ".x-chip svg{width:12px;height:12px}",
+    /* نقاط الدرس */
+    ".x-notes{background:var(--card,#111a2b);border:1px solid var(--line,#243044);border-radius:16px;padding:16px 18px;margin:16px 0}",
+    ".x-notes h3{font-size:1rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}",
+    ".x-notes ul{margin:0;padding-inline-start:20px}",
+    ".x-notes li{font-size:.9rem;line-height:1.95;margin-bottom:2px}",
+    /* ملء الشاشة */
+    ".x-fs{position:absolute;inset-inline-end:10px;top:10px;z-index:5;display:inline-flex;align-items:center;gap:6px;",
+    "background:rgba(8,12,20,.72);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:7px 11px;font:inherit;font-size:.78rem;cursor:pointer}",
+    ".x-fs svg{width:15px;height:15px}",
+    "#player{position:relative}",
+    /* حركة الإجابة */
+    "@keyframes x-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}",
+    "@keyframes x-pop{0%{transform:scale(.96)}60%{transform:scale(1.03)}100%{transform:scale(1)}}",
+    ".rv-item.is-bad{animation:x-shake .45s ease 1}",
+    ".rv-item.is-ok .rv-state{color:#22c07d}",
+    ".x-explain{margin-top:10px;padding:11px 13px;border-radius:12px;background:rgba(0,128,255,.08);border:1px solid rgba(0,128,255,.22);font-size:.86rem;line-height:1.85}",
+    ".x-explain b{color:var(--brand,#3b9bff)}",
+    ".exam-opt.is-on{animation:x-pop .22s ease 1}",
+    ".exam-opt.is-on .eo-i{background:#22c07d;color:#04120b;border-color:#22c07d}",
+    /* كارت الدعوة */
+    ".x-ref{display:flex;gap:12px;flex-wrap:wrap;align-items:center}",
+    ".x-ref .x-code{font-family:ui-monospace,monospace;font-size:1.05rem;font-weight:800;letter-spacing:2px;background:rgba(0,128,255,.12);border:1px dashed rgba(0,128,255,.4);border-radius:10px;padding:7px 13px}",
+    /* استعادة كلمة السر */
+    "#x-pw{position:fixed;inset:0;z-index:9500;background:rgba(4,8,16,.66);display:flex;align-items:center;justify-content:center;padding:18px}",
+    "#x-pw.hide{display:none}",
+    "#x-pw .x-pwbox{width:100%;max-width:420px;background:var(--card,#111a2b);border:1px solid var(--line,#243044);border-radius:18px;padding:20px}",
+    "#x-pw h3{margin:0 0 6px;font-size:1.05rem}",
+    "#x-pw p{margin:0 0 14px;font-size:.85rem;opacity:.72;line-height:1.75}",
+    ".x-forgot{display:inline-block;margin-top:8px;font-size:.82rem;font-weight:700;color:var(--brand,#3b9bff);cursor:pointer;background:none;border:0;padding:0;font-family:inherit}",
+    /* لوحة أدوات المنصة */
+    ".x-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}",
+    ".x-tabs button{border:1px solid var(--line,#243044);background:transparent;color:inherit;font:inherit;font-size:.82rem;font-weight:700;padding:7px 12px;border-radius:999px;cursor:pointer}",
+    ".x-tabs button.is-on{background:rgba(0,128,255,.16);border-color:rgba(0,128,255,.45);color:var(--brand,#3b9bff)}",
+    ".x-note{display:flex;gap:10px;align-items:flex-start;background:rgba(0,128,255,.07);border:1px solid rgba(0,128,255,.2);border-radius:12px;padding:11px 13px;font-size:.83rem;line-height:1.75;margin-bottom:14px}",
+    ".x-note.ok{background:rgba(24,180,110,.1);border-color:rgba(24,180,110,.3)}",
+    ".x-note svg{width:17px;height:17px;flex:0 0 auto;margin-top:2px}",
+    ".x-form{background:rgba(127,127,127,.05);border:1px solid var(--line,#243044);border-radius:14px;padding:13px}",
+    ".x-form .field{margin-bottom:10px}",
+    /* صفحات المحتوى: نقاط وقوايم واضحة */
+    ".page-body ul,.page-body ol{padding-inline-start:22px; margin:10px 0}",
+    ".page-body ul{list-style:disc}",
+    ".page-body ol{list-style:decimal}",
+    ".page-body li{margin-bottom:6px; line-height:1.9}",
+    ".page-body h2{margin-top:22px}",
+    ".page-body h3{margin-top:18px}"
+  ].join("");
+
+  function injectCSS() {
+    if (document.getElementById("x-style")) return;
+    var s = document.createElement("style");
+    s.id = "x-style";
+    s.textContent = CSS;
+    document.head.appendChild(s);
+  }
+
+  /* شاشة التحميل: بتظهر فورًا وبتختفي أول ما الصفحة تخلص */
+  function loader() {
+    if (sessionStorage.getItem("x_loaded")) return;
+    var el = document.createElement("div");
+    el.id = "x-load";
+    el.innerHTML = '<div class="x-spin"></div><div class="x-lt">' + esc((C.BRAND_NAME || C.SITE_NAME || "الوالي")) + "</div>";
+    (document.body || document.documentElement).appendChild(el);
+    var off = function () {
+      try { sessionStorage.setItem("x_loaded", "1"); } catch (e) { }
+      el.classList.add("is-off");
+      setTimeout(function () { el.remove(); }, 600);
+    };
+    if (document.readyState === "complete") setTimeout(off, 180);
+    else window.addEventListener("load", function () { setTimeout(off, 180); });
+    setTimeout(off, 4500); /* لو حاجة علّقت، ما نغطّيش الصفحة */
+  }
+
+  /* الوضع الليلي: ?theme=dark|light للاختبار وللمشاركة، وما بيتخزنش */
+  function themeParam() {
+    var t = (new URLSearchParams(location.search)).get("theme");
+    if (t !== "dark" && t !== "light") return;
+    var set = function () {
+      document.documentElement.setAttribute("data-theme", t);
+      var b = document.querySelector("[data-theme-toggle]");
+      if (b && UI.icon) b.innerHTML = UI.icon(t === "dark" ? "sun" : "moon");
+    };
+    set();
+    setTimeout(set, 300); setTimeout(set, 1200);
+  }
+
+  /* زر الوضع الليلي لو الصفحة مفيهاش هيدر (الدخول والتسجيل واللوحة) */
+  function themeFab() {
+    setTimeout(function () {
+      if (document.querySelector("[data-theme-toggle]")) return;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("data-theme-toggle", "1");
+      b.title = "الوضع الليلي/النهاري";
+      b.setAttribute("aria-label", "الوضع الليلي/النهاري");
+      b.style.cssText = "position:fixed;inset-inline-start:14px;bottom:14px;z-index:8000;width:42px;height:42px;border-radius:50%;" +
+        "display:grid;place-items:center;cursor:pointer;background:rgba(127,127,127,.16);color:inherit;" +
+        "border:1px solid rgba(127,127,127,.34);backdrop-filter:blur(6px)";
+      document.body.appendChild(b);
+      var paint = function () {
+        var dark = document.documentElement.getAttribute("data-theme") === "dark";
+        b.innerHTML = icon(dark ? "sun" : "moon");
+      };
+      paint();
+      b.onclick = function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("sobhy_theme", next); } catch (e) { }
+        paint();
+      };
+    }, 900);
+  }
+
+  /* إخفاء الأقسام الفاضية */
+  function hideEmpty() {
+    var run = function () {
+      var c = document.getElementById("courses");
+      if (c && !c.hidden) {
+        var grid = c.querySelector(".course-grid,.prod-grid,.grid");
+        var has = grid ? grid.querySelectorAll("a,.prod-card,.course-card").length : 0;
+        if (grid && !has) c.style.display = "none";
+      }
+      $$(".prod-grid").forEach(function (g) {
+        if (g.querySelector(".pv-empty,.empty") && !g.querySelector("a,.prod-card")) {
+          var box = g.closest("section,div.card-panel");
+          if (box) box.style.display = "none";
+        }
+      });
+    };
+    run(); setTimeout(run, 1200); setTimeout(run, 2600);
+  }
+
+  /* ---------------- بحث جوه المنصة ---------------- */
+  var SIDX = null;
+  async function index() {
+    if (SIDX) return SIDX;
+    var out = [];
+    function add(t, d, href, k, ic) { if (t) out.push({ t: t, d: d || "", href: href, k: k, ic: ic }); }
+    try {
+      (await DB.listCourses({}) || []).forEach(function (c) {
+        add(c.title, c.description, "course.html?id=" + encodeURIComponent(c.id), "كورس", "books");
+      });
+    } catch (e) { }
+    try {
+      (await DB.listBundles({}) || []).forEach(function (b) {
+        add(b.title, b.subtitle || b.description, "product.html?id=" + encodeURIComponent(b.id), "باقة", "card");
+      });
+    } catch (e) { }
+    try {
+      (await DB.faqList() || []).forEach(function (q) {
+        if (q.published === false) return;
+        add(q.question_text, q.answer_text, "index.html#faq", "سؤال شائع", "quiz");
+      });
+    } catch (e) { }
+    try {
+      (await DB.pages() || []).forEach(function (p) {
+        if (p.is_published === false) return;
+        add(p.title, p.subtitle, "page.html?s=" + encodeURIComponent(p.slug), "صفحة", "file");
+      });
+    } catch (e) { }
+    SIDX = out;
+    return out;
+  }
+  function searchBox() {
+    if (document.getElementById("x-sbox")) return;
+    var box = document.createElement("div");
+    box.id = "x-sbox";
+    box.className = "hide";
+    box.innerHTML = '<div class="x-sin" role="dialog" aria-label="بحث">' +
+      '<div class="x-shead">' + icon("search") +
+      '<input type="search" id="x-sinput" placeholder="دور على كورس، باقة، أو سؤال…" autocomplete="off">' +
+      '<button class="icon-btn" type="button" data-x-sclose aria-label="قفل">' + icon("close") + "</button></div>" +
+      '<div class="x-sres" id="x-sres"><div class="x-sempty">اكتب حاجة… الكورسات والباقات والأسئلة الشائعة كلها بتتفتش.</div></div></div>';
+    document.body.appendChild(box);
+
+    var inp = $("#x-sinput", box), res = $("#x-sres", box);
+    function close() { box.classList.add("hide"); document.body.style.overflow = ""; }
+    function open() {
+      box.classList.remove("hide"); document.body.style.overflow = "hidden";
+      setTimeout(function () { inp.focus(); }, 60);
+      index();
+    }
+    box.addEventListener("click", function (e) {
+      if (e.target === box || e.target.closest("[data-x-sclose]")) close();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !box.classList.contains("hide")) close();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); open(); }
+    });
+    var tm = null;
+    inp.addEventListener("input", function () {
+      clearTimeout(tm);
+      tm = setTimeout(async function () {
+        var q = norm(inp.value);
+        if (q.length < 2) {
+          res.innerHTML = '<div class="x-sempty">اكتب حرفين على الأقل.</div>';
+          return;
+        }
+        var all = await index();
+        var hits = all.filter(function (x) { return norm(x.t + " " + x.d).indexOf(q) > -1; }).slice(0, 24);
+        if (!hits.length) { res.innerHTML = '<div class="x-sempty">مفيش نتيجة لـ «' + esc(inp.value) + '».</div>'; return; }
+        res.innerHTML = hits.map(function (h) {
+          return '<a class="x-sr" href="' + esc(h.href) + '"><i>' + icon(h.ic) + "</i><span><b>" + esc(h.t) + "</b>" +
+            (h.d ? "<small>" + esc(String(h.d).slice(0, 110)) + "</small>" : "") + "</span>" +
+            '<span class="x-sk">' + esc(h.k) + "</span></a>";
+        }).join("");
+        $$("a", res).forEach(function (a) { a.onclick = function () { close(); }; });
+      }, 130);
+    });
+    window.X = window.X || {};
+    window.X.openSearch = open;
+  }
+  function searchButton() {
+    wait(".nav-actions", function (nav) {
+      if (nav.querySelector("[data-x-search]")) return;
+      var b = document.createElement("button");
+      b.className = "icon-btn x-search-btn";
+      b.type = "button";
+      b.setAttribute("data-x-search", "1");
+      b.title = "بحث في المنصة";
+      b.setAttribute("aria-label", "بحث في المنصة");
+      b.innerHTML = icon("search");
+      b.onclick = function () { if (window.X && window.X.openSearch) window.X.openSearch(); };
+      var themeBtn = nav.querySelector("[data-theme-toggle]");
+      if (themeBtn && themeBtn.nextSibling) nav.insertBefore(b, themeBtn.nextSibling);
+      else nav.insertBefore(b, nav.firstChild);
+    });
+    searchBox();
+  }
+
+  /* ---------------- فوتر: الشروط وعن المستر ---------------- */
+  function footerLinks() {
+    wait("#site-footer .site-footer", function (ft) {
+      var col = ft.querySelectorAll(".footer-grid > div")[1];
+      if (!col || col.querySelector("[data-x-terms]")) return;
+      var a1 = document.createElement("a");
+      a1.href = "page.html?s=terms"; a1.textContent = "الشروط والخصوصية"; a1.setAttribute("data-x-terms", "1");
+      var a2 = document.createElement("a");
+      a2.href = "page.html?s=about"; a2.textContent = "عن المستر"; a2.setAttribute("data-x-terms", "1");
+      col.appendChild(a1); col.appendChild(a2);
+    });
+  }
+
+  /* ---------------- بيانات الطالب ---------------- */
+  async function progressRows() {
+    if (!LIVE) return dtab("progress");
+    try {
+      return (await rest("student_progress?select=kind,ref_id,status,score,total,course_id,updated_at&order=updated_at.desc&limit=60")) || [];
+    } catch (e) { return []; }
+  }
+  async function myPaths() {
+    var out = [];
+    try {
+      var bs = (await DB.myBundles()) || [];
+      for (var i = 0; i < bs.length; i++) {
+        if (bs[i].status !== "active" || !bs[i].bundle) continue;
+        try {
+          var p = await DB.bundlePath(bs[i].bundle_id);
+          if (p && p.rows) p.rows.forEach(function (r) { out.push(r); });
+        } catch (e) { }
+      }
+    } catch (e) { }
+    return out;
+  }
+  async function notices() {
+    var me = DB.me();
+    if (!me) return [];
+    if (!LIVE) return dtab("notices");
+    try {
+      return (await rest("student_notices?select=id,title,body,kind,created_at&or=(student_id.is.null,student_id.eq." +
+        me.id + ")&order=created_at.desc&limit=6")) || [];
+    } catch (e) { return []; }
+  }
+
+  /* ---------------- صفحتي: كمل + ٣ كروت + إشعارات ---------------- */
+  async function dashboard() {
+    if (PAGE !== "dashboard.html") return;
+    var me = DB.me();
+    if (!me) return;
+    wait("#dash-body", function (body) {
+      if ($("#x-dash")) return;
+      var host = document.createElement("div");
+      host.id = "x-dash";
+      var anchor = body.querySelector(".stat-grid");
+      if (anchor) body.insertBefore(host, anchor); else body.insertBefore(host, body.firstChild);
+      paint(host, me, body);
+    });
+    /* الأرقام الفاضية تبقى ٠ بدل الشرطة */
+    var zero = function () {
+      $$("#dash-body .stat b, #st-active, #st-lessons, #st-pending").forEach(function (b) {
+        if ((b.textContent || "").trim() === "—") b.textContent = "٠";
+      });
+    };
+    setTimeout(zero, 1400); setTimeout(zero, 3000);
+  }
+
+  async function paint(host, me, body) {
+    host.innerHTML = '<div class="x-3"><div class="x-c"><div class="x-ci">' + icon("spark") +
+      '</div><b>بنجهّز صفحتك…</b><small>لحظة</small></div></div>';
+
+    var rows = await progressRows();
+    var paths = await myPaths();
+    var nt = await notices();
+
+    /* آخر درس */
+    var last = rows.filter(function (r) { return r.kind === "lesson"; })[0];
+    var lesson = null, course = null, pct = 0;
+    if (last) {
+      try { lesson = await DB.getLesson(last.ref_id); } catch (e) { }
+      if (lesson) {
+        course = lesson.courses || null;
+        try {
+          var ls = (await DB.lessonsOf(lesson.course_id)) || [];
+          var doneIds = {};
+          rows.forEach(function (r) { if (r.kind === "lesson" && r.course_id === lesson.course_id && r.status !== "todo") doneIds[r.ref_id] = 1; });
+          var done = ls.filter(function (l) { return doneIds[l.id]; }).length;
+          pct = ls.length ? Math.round((done / ls.length) * 100) : 0;
+        } catch (e) { }
+      }
+    }
+
+    /* الامتحان الجاي: من مسار الباقات الأول */
+    var nextExam = paths.filter(function (r) { return r.state === "exam" && r.course; })[0] || null;
+    /* الواجبات */
+    var hwRows = paths.filter(function (r) { return r.state === "hw" && r.course; });
+
+    var lastExam = rows.filter(function (r) { return r.kind === "exam" && r.score != null; })[0];
+    var examTxt = lastExam ? " · آخر امتحان: " + num(lastExam.score) + (lastExam.total ? "/" + num(lastExam.total) : "") : "";
+    var c1 = lesson
+      ? { ic: "play", t: "كمّل من حيث وقفت", s: (course ? course.title + " · " : "") + lesson.title + (pct ? " — خلّصت " + num(pct) + "٪ من الكورس" : "") + examTxt, href: "lesson.html?id=" + encodeURIComponent(lesson.id), go: "افتح الدرس" }
+      : { ic: "play", t: "ابدأ أول درس", s: "لسه مفتحتش أي درس. اختار كورس وابدأ.", href: "courses.html", go: "الكورسات" };
+
+    var c2 = nextExam
+      ? { ic: "scroll", t: "امتحانك الجاي", s: "امتحان " + (nextExam.course.title || "") + " مفتوح — خلّص الواجب الأول عشان يفتح.", href: "course.html?id=" + encodeURIComponent(nextExam.course.id), go: "روح للكورس" }
+      : { ic: "scroll", t: "امتحانك الجاي", s: "مفيش امتحان مستني منك دلوقتي.", href: "lesson-pack.html", go: "كل الامتحانات" };
+
+    var c3 = hwRows.length
+      ? { ic: "edit", t: "واجباتك", s: num(hwRows.length) + " واجب مستني تسليم: " + hwRows.slice(0, 2).map(function (r) { return r.course.title || ""; }).filter(Boolean).join(" · "), href: "course.html?id=" + encodeURIComponent(hwRows[0].course.id), go: "سلّم الواجب" }
+      : { ic: "edit", t: "واجباتك", s: "مفيش واجب مستني تسليم. تمام 👌", href: "dashboard.html", go: "كل حاجة تمام" };
+
+    var card = function (c) {
+      return '<a class="x-c" href="' + esc(c.href) + '"><div class="x-ci">' + icon(c.ic) + "</div><b>" + esc(c.t) +
+        "</b><small>" + esc(c.s) + '</small><span class="x-go">' + esc(c.go) + " ←</span></a>";
+    };
+
+    var html = '<div class="x-3">' + card(c1) + card(c2) + card(c3) + "</div>";
+    host.innerHTML = html;
+
+    /* الإشعارات فوق الكروت */
+    var seen = {};
+    try { seen = JSON.parse(localStorage.getItem("x_notice_seen") || "{}"); } catch (e) { }
+    var live = (nt || []).filter(function (n) { return !seen[n.id]; });
+    if (live.length) {
+      var nb = document.createElement("div");
+      nb.id = "x-notices";
+      nb.innerHTML = live.slice(0, 3).map(function (n) {
+        return '<div class="x-notice ' + (n.kind === "ok" ? "ok" : "") + '" data-nid="' + esc(n.id) + '">' +
+          '<span class="x-ni">' + icon(n.kind === "ok" ? "check" : "bell") + "</span><div><b>" + esc(n.title) + "</b>" +
+          (n.body ? "<p>" + esc(n.body) + "</p>" : "") + '</div><button class="x-x" type="button" aria-label="قفل">×</button></div>';
+      }).join("");
+      host.parentNode.insertBefore(nb, host);
+      $$("[data-nid]", nb).forEach(function (el) {
+        el.querySelector(".x-x").onclick = function () {
+          var m = {}; try { m = JSON.parse(localStorage.getItem("x_notice_seen") || "{}"); } catch (e) { }
+          m[el.dataset.nid] = 1; try { localStorage.setItem("x_notice_seen", JSON.stringify(m)); } catch (e) { }
+          el.remove();
+        };
+      });
+    }
+
+    /* رقم مؤكد / مستني تأكيد */
+    var sub = $("#hello-sub");
+    var verified = me.phone_verified === true;
+    if (LIVE) {
+      try {
+        var pr = await rest("profiles?select=phone_verified&id=eq." + me.id);
+        if (pr && pr[0]) verified = pr[0].phone_verified === true;
+      } catch (e) { }
+    }
+    if (sub && me.phone && !sub.querySelector(".x-chip")) {
+      var ok = verified;
+      var chip = document.createElement("span");
+      chip.className = "x-chip" + (ok ? "" : " wait");
+      chip.innerHTML = icon(ok ? "check" : "clock") + (ok ? "رقمك مؤكد" : "رقمك مستني تأكيد");
+      chip.title = ok ? "رقم الموبايل اتأكد من إدارة المنصة" : "المستر هيتأكد من رقمك قريب";
+      sub.appendChild(chip);
+    }
+
+    /* كارت «شارك المنصة» */
+    var code = await refCode(me);
+    if (code) {
+      var ref = document.createElement("div");
+      ref.className = "card-panel";
+      ref.style.margin = "0 0 22px";
+      var link = absUrl("signup.html?ref=" + encodeURIComponent(code));
+      ref.innerHTML = '<div class="x-ref"><div style="flex:1 1 260px">' +
+        '<b style="display:block;font-size:.95rem;margin-bottom:5px">شارك المنصة وخد خصم ١٠٪</b>' +
+        '<p class="muted" style="margin:0;font-size:.84rem;line-height:1.75">ابعت اللينك لصاحبك. أول ما يشترك ويتفعّل، هينزل لك كود خصم ١٠٪ على أي كورس.</p></div>' +
+        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="x-code">' + esc(code) + "</span>" +
+        '<button class="btn btn-primary btn-sm" type="button" data-x-copy>انسخ اللينك</button></div></div>';
+      host.parentNode.insertBefore(ref, host.nextSibling);
+      ref.querySelector("[data-x-copy]").onclick = function () { copyText(link, "اتنسخ ✓ ابعتہ لصاحبك"); };
+    }
+  }
+
+  async function refCode(me) {
+    if (!me) return "";
+    if (!LIVE) {
+      var d = dget(); d.ref = d.ref || {};
+      if (!d.ref[me.id]) { d.ref[me.id] = Math.random().toString(36).slice(2, 8).toUpperCase(); dset(d); }
+      return d.ref[me.id];
+    }
+    try {
+      var rows = await rest("profiles?select=referral_code&id=eq." + me.id);
+      return (rows && rows[0] && rows[0].referral_code) || "";
+    } catch (e) { return ""; }
+  }
+
+  /* دعوة: ?ref=CODE بيتسجل بعد الدخول/التسجيل */
+  async function claimRef() {
+    var code = (new URLSearchParams(location.search)).get("ref");
+    if (code) { try { localStorage.setItem("alawi_ref", code.trim()); } catch (e) { } }
+    var saved = "";
+    try { saved = localStorage.getItem("alawi_ref") || ""; } catch (e) { }
+    if (!saved || !DB.me()) return;
+    var me = DB.me();
+    if (me.referred_by) { try { localStorage.removeItem("alawi_ref"); } catch (e) { } return; }
+    try {
+      var r = LIVE ? await rpc("claim_referral", { p_code: saved }) : { ok: true };
+      if (r && (r.ok === true || r.error === "already")) {
+        try { localStorage.removeItem("alawi_ref"); } catch (e) { }
+      }
+    } catch (e) { }
+  }
+
+  /* ---------------- استعادة كلمة السر ---------------- */
+  function forgotUI() {
+    if (PAGE !== "login.html" && PAGE !== "signup.html") return;
+    var pw = $("#password");
+    if (!pw) return;
+    var box = pw.closest(".field") || pw.parentNode;
+    if (box.querySelector("[data-x-forgot]")) return;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "x-forgot";
+    b.setAttribute("data-x-forgot", "1");
+    b.textContent = "نسيت كلمة السر؟";
+    box.appendChild(b);
+    b.onclick = openForgot;
+  }
+  function openForgot() {
+    var box = $("#x-pw");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "x-pw";
+      box.innerHTML = '<div class="x-pwbox"><h3>نسيت كلمة السر؟</h3>' +
+        '<p>اكتب رقم الموبايل اللي سجلت بيه. الطلب بيوصل للمستر، وهو بيبعتلك كلمة سر مؤقتة على واتساب.</p>' +
+        '<div class="field"><label>رقم الموبايل</label>' +
+        '<input class="input" id="x-pw-phone" type="tel" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx"></div>' +
+        '<div class="form-msg" id="x-pw-msg"></div>' +
+        '<div class="btn-row" style="margin-top:12px"><button class="btn btn-primary" type="button" id="x-pw-send">ابعت الطلب</button>' +
+        '<button class="btn btn-ghost" type="button" id="x-pw-close">إلغاء</button></div></div>';
+      document.body.appendChild(box);
+      $("#x-pw-close", box).onclick = function () { box.classList.add("hide"); };
+      box.addEventListener("click", function (e) { if (e.target === box) box.classList.add("hide"); });
+      $("#x-pw-send", box).onclick = async function () {
+        var phone = ($("#x-pw-phone").value || "").replace(/[^\d]/g, "");
+        var msg = $("#x-pw-msg");
+        if (phone.length < 10) { msg.className = "form-msg is-error"; msg.textContent = "اكتب رقم صحيح (١١ رقم)."; return; }
+        this.disabled = true; this.textContent = "بيبعت…";
+        try {
+          if (!LIVE) { msg.className = "form-msg is-ok"; msg.textContent = "وضع المعاينة: الطلب اتسجل ✓"; this.disabled = false; this.textContent = "ابعت الطلب"; return; }
+          var r = await rpc("request_password_reset", { p_phone: phone });
+          if (r && r.ok) {
+            msg.className = "form-msg is-ok";
+            msg.textContent = "وصل الطلب ✓ المستر هيبعتلك كلمة سر مؤقتة على واتساب في أقرب وقت.";
+            this.textContent = "اتبعت ✓";
+          } else {
+            msg.className = "form-msg is-error";
+            msg.textContent = r && r.error === "many" ? "بعّتت طلبات كتير. استنى ساعة وجرب تاني." : "الرقم مش صح، جرب تاني.";
+            this.disabled = false; this.textContent = "ابعت الطلب";
+          }
+        } catch (e) {
+          msg.className = "form-msg is-error";
+          msg.textContent = "حصلت مشكلة، جرب تاني.";
+          this.disabled = false; this.textContent = "ابعت الطلب";
+        }
+      };
+    }
+    box.classList.remove("hide");
+    var me = DB.me();
+    if (me && me.phone) $("#x-pw-phone").value = me.phone;
+    setTimeout(function () { $("#x-pw-phone").focus(); }, 80);
+  }
+
+  /* ---------------- صفحة الدرس: نقاط + ملء الشاشة ---------------- */
+  async function lessonPage() {
+    if (PAGE !== "lesson.html") return;
+    var id = UI.param ? UI.param("id") : "";
+    if (!id) return;
+
+    wait("#player", function (player) {
+      var tries = 0;
+      var t = setInterval(function () {
+        tries++;
+        var fr = player.querySelector("iframe");
+        if (fr && !player.querySelector(".x-fs")) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "x-fs";
+          b.innerHTML = icon("play") + " ملء الشاشة";
+          b.onclick = function () {
+            var el = player;
+            try {
+              if (el.requestFullscreen) el.requestFullscreen();
+              else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+              else toast("متصفحك مش بيدعم ملء الشاشة", "err");
+            } catch (e) { toast("مش قادر أفتح ملء الشاشة", "err"); }
+          };
+          player.appendChild(b);
+          clearInterval(t);
+        }
+        if (tries > 30) clearInterval(t);
+      }, 300);
+    });
+
+    var notes = "";
+    try {
+      if (LIVE) {
+        var rows = await rest("lessons?id=eq." + encodeURIComponent(id) + "&select=notes");
+        notes = (rows && rows[0] && rows[0].notes) || "";
+      } else {
+        var d = dget(); notes = (d.notes && d.notes[id]) || "";
+      }
+    } catch (e) { }
+    if (!notes) return;
+
+    wait("#player", function (player) {
+      if ($("#x-notes")) return;
+      var box = document.createElement("div");
+      box.className = "x-notes";
+      box.id = "x-notes";
+      var lines = String(notes).split(/\r?\n/).map(function (s) { return s.replace(/^[-•*]\s*/, "").trim(); }).filter(Boolean);
+      box.innerHTML = "<h3>" + icon("scroll") + " نقاط الدرس</h3><ul>" +
+        lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>";
+      player.parentNode.insertBefore(box, player.nextSibling);
+    });
+  }
+
+  /* ---------------- صورة مشاركة لكل كورس ---------------- */
+  async function ogImage() {
+    if (PAGE !== "course.html" && PAGE !== "product.html") return;
+    var id = UI.param ? UI.param("id") : "";
+    if (!id || !UI.seo) return;
+    try {
+      var c = await DB.getCourse(id);
+      if (!c || !c.cover_url) return;
+      UI.seo(c.title, { image: absUrl(c.cover_url), canonicalPath: UI.slugPath("course", c), description: c.description || "" });
+    } catch (e) { }
+  }
+
+
+  /* ---------------- صفحات جاهزة لو الـSQL لسه ما اتشغّلش ---------------- */
+  var FALLBACK = {
+    terms: {
+      title: "شروط الاستخدام وسياسة الخصوصية",
+      sub: "اقراها مرة واحدة — بتشرح حقوقك وواجباتك على المنصة.",
+      html: '<h2>شروط الاستخدام</h2>' +
+        '<p>المنصة دي لشرح الدراسات الاجتماعية والتاريخ. الحساب شخصي، وبيتفتح لصاحبه بس.</p>' +
+        '<ul><li><b>الحساب شخصي:</b> ممنوع تشارك رقمك أو كلمة السر أو تسيب حسابك مفتوح لغيرك. الحساب اللي بيتشارك بيتوقف من غير استرداد.</li>' +
+        '<li><b>المحتوى:</b> الفيديوهات والملازم والامتحانات ملك المنصة. ممنوع تحميلها أو إعادة نشرها أو بيعها.</li>' +
+        '<li><b>الاشتراك:</b> الاشتراك بيفتح الكورس على حسابك للمدة المتفق عليها، وبيتفعّل بعد مراجعة التحويل.</li>' +
+        '<li><b>الدفع:</b> الدفع فودافون كاش أو كود سنتر. لو التحويل غلط أو الصورة مش واضحة، الطلب بيترجع لك.</li>' +
+        '<li><b>الاستخدام العادل:</b> ممنوع أي محاولة للوصول لبيانات طالب تاني أو تخريب المنصة.</li></ul>' +
+        '<h2>سياسة الخصوصية</h2>' +
+        '<ul><li><b>بنجمع إيه:</b> اسمك، رقم موبايلك، رقم ولي الأمر، صفك الدراسي، ونتايج امتحاناتك — عشان المنصة تشتغل وتفتح لك محتواك.</li>' +
+        '<li><b>مين يشوفها:</b> إدارة المنصة بس. ولي أمرك بيشوف ملخص تقدّمك من صفحة المتابعة بالرقم اللي سجلته، ومش بيقدر يعدّل حاجة.</li>' +
+        '<li><b>بنشاركها مع حد؟</b> لأ. مفيش بيع أو مشاركة لبياناتك مع أي جهة تانية.</li>' +
+        '<li><b>الدفع:</b> إحنا مش بنشوف بيانات كارت. التحويل بيتم من محفظتك، وإحنا بنشوف رقم المحوّل وصورة التحويل بس.</li>' +
+        '<li><b>حذف حسابك:</b> اطلب من إدارة المنصة في أي وقت، وبنشيل بياناتك واشتراكاتك.</li></ul>'
+    },
+    about: {
+      title: "عن المستر",
+      sub: "محمد صبحي — مدرس الدراسات الاجتماعية والتاريخ",
+      html: '<h2>مستر محمد صبحي</h2>' +
+        '<p>مدرس الدراسات الاجتماعية والتاريخ للمرحلة الابتدائية والإعدادية والثانوية.</p>' +
+        '<p>المنصة معمولة عشان الشرح يبقى معاك في أي وقت: فيديو لكل درس، ملزمة PDF تذاكر منها، وامتحان على كل درس يقولك غلطت فين وليه. وتقدر تسأل في أي حاجة واقفة معاك.</p>' +
+        '<h3>إزاي تبدأ؟</h3><ol><li>اعمل حساب برقم موبايلك.</li><li>اختار صفك والكورس اللي محتاجه.</li><li>اشترك، وفريق المنصة بيفعّل حسابك بعد التحويل.</li></ol>'
+    }
+  };
+  function fallbackPage() {
+    if (PAGE !== "page.html") return;
+    var slug = (UI.param ? UI.param("s") : "") || "";
+    var f = FALLBACK[slug];
+    if (!f) return;
+    var t = setInterval(function () {
+      var body = document.getElementById("pg-body");
+      if (!body) return;
+      var empty = body.querySelector(".empty");
+      if (!empty) { clearInterval(t); return; }   /* الصفحة موجودة في قاعدة البيانات */
+      clearInterval(t);
+      document.getElementById("pg-title").textContent = f.title;
+      document.getElementById("crumb-here").textContent = f.title;
+      var sub = document.getElementById("pg-sub");
+      if (sub) sub.textContent = f.sub;
+      body.innerHTML = f.html;
+      document.title = f.title + " — " + ((C.SITE_NAME || C.BRAND_NAME || ""));
+      if (UI.seo) UI.seo(f.title, { description: f.sub });
+    }, 400);
+    setTimeout(function () { clearInterval(t); }, 9000);
+  }
+
+  /* ---------------- الإقلاع ---------------- */
+  ready(function () {
+    injectCSS();
+    loader();
+    themeParam();
+    searchButton();
+    footerLinks();
+    hideEmpty();
+    forgotUI();
+    dashboard();
+    lessonPage();
+    ogImage();
+    fallbackPage();
+    themeFab();
+    /* الدعوة بعد ما الحساب يتحمّل */
+    var n = 0;
+    var t = setInterval(function () {
+      n++;
+      if (DB.me()) { clearInterval(t); claimRef(); }
+      if (n > 40) clearInterval(t);
+    }, 250);
+  });
+
+  /* للأدمن */
+  window.X = window.X || {};
+  window.X.rest = rest;
+  window.X.rpc = rpc;
+  window.X.live = LIVE;
+  window.X.dtab = dtab;
+  window.X.dsave = dsave;
+  window.X.dget = dget;
+  window.X.dset = dset;
+  window.X.icon = icon;
+  window.X.esc = esc;
+  window.X.num = num;
+  window.X.norm = norm;
+  window.X.absUrl = absUrl;
+  window.X.copyText = copyText;
+  window.X.origin = origin;
 })();
