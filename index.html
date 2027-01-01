@@ -782,8 +782,10 @@ addEventListener('orientationchange', fitStage);
 const q=new URLSearchParams(location.search);
 renderAt(q.get('t')?Number(q.get('t')):0);
 /* شبكة أمان: الإنترو بيقفل في كل الأحوال حتى لو الحركة اتعلّقت */
-setTimeout(function(){var iv=document.getElementById('intro');if(iv){iv.style.opacity='0';setTimeout(function(){if(iv.parentNode)iv.parentNode.removeChild(iv);},520);}},9600);
-if(!q.has('t')){let t0=performance.now();(function loop(){const t=performance.now()-t0;renderAt(t);if(t<9000)requestAnimationFrame(loop);else{const iv=document.getElementById('intro');iv.style.opacity='0';setTimeout(()=>iv.remove(),520);}})();}
+var awSeen=false;try{awSeen=sessionStorage.getItem('aw_intro')==='1';}catch(e){}
+if(awSeen){var _iv0=document.getElementById('intro');if(_iv0){_iv0.style.display='none';}}
+if(!awSeen){setTimeout(function(){var iv=document.getElementById('intro');if(iv){iv.style.opacity='0';setTimeout(function(){if(iv.parentNode)iv.parentNode.removeChild(iv);},520);}},9600);}
+if(!awSeen&&!q.has('t')){let t0=performance.now();(function loop(){const t=performance.now()-t0;renderAt(t);if(t<9000)requestAnimationFrame(loop);else{try{sessionStorage.setItem('aw_intro','1');}catch(e){}const iv=document.getElementById('intro');if(iv){iv.style.opacity='0';setTimeout(()=>iv.remove(),520);}}})();}
 /* ارتفاع الهيدر عشان الهيرو ياخد باقي الشاشة بالظبط */
 function awHdr(){var hd=document.getElementById("site-header");var h=(hd&&hd.offsetHeight)||0;document.documentElement.style.setProperty("--aw-hdr",h+"px");}
 awHdr();addEventListener("load",awHdr);addEventListener("resize",awHdr);
