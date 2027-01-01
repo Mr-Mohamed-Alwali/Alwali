@@ -43,7 +43,8 @@
 
   function build() {
     if (host.dataset.slider) return;
-    if (!host.children.length) return;
+    /* السلايدر بيفتح لما يبقى فيه أكتر من ٣ كورسات — أقل من كده الشبكة أحسن */
+    if (host.children.length < 4) return;
     host.dataset.slider = "1";
     var wrap = document.createElement("div");
     wrap.className = "slider";

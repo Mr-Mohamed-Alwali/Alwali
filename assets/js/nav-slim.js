@@ -1,26 +1,43 @@
 /* =========================================================
    ناف بار مبسّط — ٤ لينكات في النص
-   غيّر اللينكات من السطور اللي تحت بس.
+   بيقصّر اللينكات الموجودة نفسها (مش بيعمل لينكات جديدة)، فالأسماء
+   والترتيب لسه بيتظبطوا من لوحة التحكم → محتوى الموقع → «بار اللينكات».
+   عايز ٤ غيرهم؟ غيّر المسارات في WANT تحت.
    ========================================================= */
 (function () {
   "use strict";
-  var LINKS = [
-    { href: "index.html", label: "الرئيسية" },
-    { href: "courses.html", label: "الكورسات" },
-    { href: "subscribe.html", label: "اشترك" },
-    { href: "about.html", label: "عن المنصة" }
-  ];
+  var WANT = ["index.html", "courses.html", "bundles.html", "about.html"];
+  var MAX = 4;
+
+  function norm(href) {
+    try {
+      var u = new URL(href || "", location.href);
+      return u.pathname.split("/").pop() || "index.html";
+    } catch (e) { return String(href || ""); }
+  }
 
   function apply() {
     var nav = document.querySelector(".site-header .nav-links");
     if (!nav) return false;
     if (nav.dataset.slim) return true;
+    var links = [].filter.call(nav.children, function (e) { return e.tagName === "A"; });
+    if (!links.length) return false;
+
+    var keep = [];
+    WANT.forEach(function (w) {
+      for (var i = 0; i < links.length; i++) {
+        if (keep.indexOf(links[i]) < 0 && norm(links[i].getAttribute("href")) === w) { keep.push(links[i]); break; }
+      }
+    });
+    /* لو مالقيناش الأربعة بالمسارات، نكمّل من الترتيب نفسه لحد ٤ */
+    for (var j = 0; j < links.length && keep.length < MAX; j++) {
+      if (keep.indexOf(links[j]) < 0) keep.push(links[j]);
+    }
+    if (keep.length < 2) return false;
+
+    links.forEach(function (a) { if (keep.indexOf(a) < 0 && a.parentNode) a.parentNode.removeChild(a); });
     nav.dataset.slim = "1";
     nav.classList.add("is-slim");
-    var here = location.pathname.split("/").pop() || "index.html";
-    nav.innerHTML = LINKS.map(function (l) {
-      return '<a href="' + l.href + '"' + (l.href === here ? ' class="is-active"' : "") + ">" + l.label + "</a>";
-    }).join("");
     return true;
   }
 
