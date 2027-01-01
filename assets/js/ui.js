@@ -44,7 +44,9 @@
     quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.7.4-1.2 1-1.2 1.8v.3"/><path d="M12 17h.01"/>',
     bell: '<path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7Z"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/>',
     belloff: '<path d="M18 8a6 6 0 0 0-9.3-5"/><path d="M6.4 6.6A6 6 0 0 0 6 8c0 6-2 7-2 7h13"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/><path d="M3 3l18 18"/>',
-    wifi: '<path d="M2.5 8.8a14 14 0 0 1 19 0"/><path d="M5.6 12.2a9.5 9.5 0 0 1 12.8 0"/><path d="M8.7 15.5a5 5 0 0 1 6.6 0"/><path d="M12 19h.01"/>'
+    wifi: '<path d="M2.5 8.8a14 14 0 0 1 19 0"/><path d="M5.6 12.2a9.5 9.5 0 0 1 12.8 0"/><path d="M8.7 15.5a5 5 0 0 1 6.6 0"/><path d="M12 19h.01"/>',
+    home: '<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
   };
 
   function icon(name, cls) {
@@ -937,7 +939,106 @@
     ".page-body ol{list-style:decimal}",
     ".page-body li{margin-bottom:6px; line-height:1.9}",
     ".page-body h2{margin-top:22px}",
-    ".page-body h3{margin-top:18px}"
+    ".page-body h3{margin-top:18px}",
+    /* ===== تطبيق الطالب ===== */
+    "body.x-app{padding-bottom:150px}",
+    "body.x-app #site-header{display:none}",
+    "body.x-app main.section{padding-top:0}","body.x-app .wrap{max-width:820px}",
+    ".x-ah{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;padding:12px 14px;margin:0 -14px 14px;",
+    "background:linear-gradient(135deg,#0E335D,#0A6BD8);color:#fff;border-radius:0 0 22px 22px}",
+    ".x-av{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-weight:800;font-size:1.05rem}",
+    ".x-who{flex:1;min-width:0}.x-who b{display:block;font-size:.98rem}.x-who span{font-size:.76rem;opacity:.9}",
+    ".x-hb{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.18);border:0;color:#fff;display:grid;place-items:center;cursor:pointer;position:relative;flex:0 0 auto}",
+    ".x-hb svg{width:19px;height:19px}",
+    ".x-hb .x-dot{position:absolute;top:7px;inset-inline-end:8px;width:7px;height:7px;border-radius:50%;background:#ff5252;border:1px solid #fff}",
+    ".x-npanel{background:var(--card,#111a2b);border:1px solid var(--line,#243044);border-radius:14px;padding:10px;margin:-6px 0 14px}",
+    ".x-np-item{padding:9px 4px;border-bottom:1px dashed var(--line,#243044)}",
+    ".x-np-item:last-child{border:0}.x-np-item b{font-size:.88rem;display:block}",
+    ".x-np-item p{margin:3px 0 0;font-size:.8rem;opacity:.75;line-height:1.7}",
+    ".x-np-item em{font-size:.7rem;opacity:.55;font-style:normal}",
+    ".x-np-empty{padding:14px;text-align:center;font-size:.84rem;opacity:.7}",
+    ".x-cont{display:block;background:linear-gradient(135deg,#0E335D,#0A6BD8);color:#fff;border-radius:18px;padding:16px;text-decoration:none;",
+    "box-shadow:0 8px 20px rgba(14,51,93,.25);margin-bottom:14px}",
+    ".x-cont small{opacity:.85;font-size:.74rem}.x-cont h2{margin:6px 0 4px;font-size:1.02rem}",
+    ".x-cont p{margin:0 0 10px;font-size:.79rem;opacity:.92}",
+    ".x-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin-bottom:12px}",
+    ".x-bar i{display:block;height:100%;background:#4ADE80;border-radius:99px}",
+    ".x-cbtn{display:inline-block;background:#4ADE80;color:#06301A;font-weight:800;font-size:.82rem;padding:8px 15px;border-radius:12px}",
+    ".x-sec{font-size:.9rem;margin:18px 2px 10px}",
+    ".x-strip{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}",
+    "/* شريط ترتيبك/آخر امتحان: سطر واحد مضغوط بدل كارت كبير فاضي */",
+    ".x-strip .x-mini{flex:1 1 240px;display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:12px}",
+    ".x-strip .x-mini small{margin:0;font-size:.78rem}",
+    ".x-strip .x-mini b{font-size:.88rem}",
+    ".x-mini{flex:1 1 0;min-width:0;background:var(--card,#111a2b);border:1px solid var(--line,#243044);border-radius:14px;padding:11px 13px}",
+    ".x-mini small{display:block;font-size:.72rem;opacity:.65;margin-bottom:5px}",
+    ".x-mini b{font-size:1.05rem;font-weight:800}",
+    ".x-mini .x-rank{font-size:.86rem;color:#22c07d}",
+    ".x-row{display:flex;gap:10px;overflow-x:auto;padding:0 2px 6px;scroll-snap-type:x mandatory}",
+    ".x-cc{min-width:190px;max-width:190px;background:var(--card,#111a2b);border:1px solid var(--line,#243044);border-radius:16px;padding:11px;text-decoration:none;color:inherit;scroll-snap-align:start}",
+    ".x-th{display:grid;place-items:center;aspect-ratio:16/10;border-radius:11px;overflow:hidden;background:linear-gradient(135deg,#0E335D,#1F7BE0);color:#fff;margin-bottom:9px}",
+    ".x-th img{width:100%;height:100%;object-fit:cover}.x-th svg{width:26px;height:26px}",
+    ".x-cc b{font-size:.82rem;display:block;margin-bottom:5px;line-height:1.5}",
+    ".x-cc small{font-size:.72rem;opacity:.62}",
+    ".x-pbar{height:5px;border-radius:99px;background:rgba(127,127,127,.22);margin-top:8px;overflow:hidden}",
+    ".x-pbar i{display:block;height:100%;background:#22c07d}",
+    ".x-grid4{display:grid;grid-template-columns:1fr 1fr;gap:10px}",
+    ".x-q{position:relative;display:flex;align-items:center;gap:10px;background:var(--card,#111a2b);border:1px solid var(--line,#243044);border-radius:16px;padding:13px 12px;color:inherit;text-decoration:none;font:inherit;cursor:pointer;text-align:start}",
+    ".x-q span{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(0,128,255,.14);color:#3b9bff;flex:0 0 auto}",
+    ".x-q span svg{width:19px;height:19px}.x-q b{font-size:.85rem}",
+    ".x-q .x-badge{position:absolute;top:8px;inset-inline-end:10px;background:#ff5252;color:#fff;font-size:.66rem;font-weight:800;border-radius:99px;padding:1px 6px;font-style:normal}",
+    ".x-sup{display:flex;align-items:center;gap:11px;background:rgba(0,128,255,.08);border:1px solid rgba(0,128,255,.26);border-radius:16px;padding:12px 14px;margin-top:12px;text-decoration:none;color:inherit}",
+    ".x-sup span:first-child{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(0,128,255,.16);color:#3b9bff;flex:0 0 auto}",
+    ".x-sup b{display:block;font-size:.88rem}.x-sup small{font-size:.76rem;opacity:.7}",
+    ".x-go2{margin-inline-start:auto;font-size:.78rem;font-weight:800;color:#3b9bff}",
+    ".x-next{display:flex;gap:12px;align-items:center;background:var(--card,#111a2b);border:1px solid var(--line,#243044);border-radius:16px;padding:13px;text-decoration:none;color:inherit}",
+    ".x-date{width:54px;height:54px;border-radius:14px;background:rgba(255,196,81,.16);color:#e0a33a;display:grid;place-items:center;font-weight:800;font-size:.72rem;text-align:center;flex:0 0 auto}",
+    ".x-next b{display:block;font-size:.88rem}.x-next small{font-size:.76rem;opacity:.66}",
+    ".x-parent{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card,#111a2b);border:1px solid var(--line,#243044);border-radius:16px;padding:13px 14px;margin-top:14px}",
+    ".x-parent b{display:block;font-size:.88rem}.x-parent small{font-size:.76rem;opacity:.66;line-height:1.7;display:block;margin-top:3px}",
+    ".x-parent>div{flex:1 1 240px}",
+    ".x-verif{display:flex;align-items:center;gap:7px;font-size:.78rem;opacity:.7;margin:12px 2px 0}",
+    ".x-verif svg{width:15px;height:15px}",
+    ".x-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;justify-content:space-around;",
+    "background:var(--surface,#0f1826);border-top:1px solid var(--line,#243044);padding:8px 6px 11px}",
+    ".x-tabbar button{flex:1;background:none;border:0;color:inherit;font:inherit;font-size:.7rem;opacity:.6;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:2px}",
+    ".x-tabbar button.on{opacity:1;color:#3b9bff;font-weight:800}",
+    ".x-tabbar svg{width:20px;height:20px}",
+    "/* على الموبايل زرار الدعم ميركبش على البار السفلي */",
+    "@media(max-width:899px){body.x-app .sup-wrap{bottom:80px}}",
+    ".x-load2{padding:34px 10px;text-align:center;font-size:.85rem;opacity:.6}",
+    ".x-empty{text-align:center;padding:34px 16px;opacity:.85;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:.88rem;line-height:1.8}",
+    ".x-empty svg{width:34px;height:34px;opacity:.5}",
+    ".x-gsum{display:flex;gap:10px;margin-bottom:14px}",
+    ".x-list{display:flex;flex-direction:column;gap:9px}",
+    ".x-grow{display:flex;align-items:center;gap:11px;background:var(--card,#111a2b);border:1px solid var(--line,#243044);border-radius:14px;padding:11px 13px;text-decoration:none;color:inherit}",
+    ".x-gic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgba(127,127,127,.14);flex:0 0 auto}",
+    ".x-gic.ok{background:rgba(34,192,125,.16);color:#22c07d}.x-gic.bad{background:rgba(255,82,82,.16);color:#ff5252}",
+    ".x-gic svg{width:18px;height:18px}",
+    ".x-grow b{display:block;font-size:.86rem}.x-grow small{font-size:.72rem;opacity:.6}",
+    ".x-gsc{margin-inline-start:auto;font-weight:800;font-size:.92rem}",
+    ".x-acc{background:var(--card,#111a2b);border:1px solid var(--line,#243044);border-radius:16px;overflow:hidden}",
+    ".x-accrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line,#243044);font-size:.86rem}",
+    ".x-accrow:last-child{border:0}.x-accrow span:first-child{opacity:.65}",
+    ".x-accbtns{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}",
+    "@media(max-width:420px){.x-cc{min-width:168px;max-width:168px}}",
+    "/* اسمه في الهيدر خلاص — مش محتاجين كارت ترحيب تاني */",
+    "body.x-app .dash-identity{display:none}",
+    "body.x-app .dash-head{display:none}",
+    "/* قايمة الكورسات مكررة: موجودة في الرئيسية، فمش بنعرضها تاني في تاب كورساتي */",
+    "body.x-app .x-dup{display:none}",
+    "/* لابتوب: نفس التابات بس بالعرض الأفقي تحت الهيدر */",
+    "@media(min-width:900px){",
+    ".x-tabbar{position:static;margin:0 0 18px;padding:0;gap:8px;justify-content:flex-start;background:transparent;border:0}",
+    ".x-tabbar button{flex:0 0 auto;flex-direction:row;gap:7px;padding:9px 15px;border-radius:999px;",
+    "border:1px solid var(--line,#243044);background:var(--card,#111a2b);font-size:.85rem;opacity:.8}",
+    ".x-tabbar button.on{opacity:1;border-color:rgba(59,155,255,.55);background:rgba(59,155,255,.14);color:#3b9bff}",
+    ".x-tabbar svg{width:17px;height:17px}",
+    "body.x-app{padding-bottom:0}",
+    ".x-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;overflow:visible;padding:0}",
+    ".x-cc{min-width:0;max-width:100%}",
+    ".x-grid4{grid-template-columns:repeat(4,minmax(0,1fr))}",
+    "}"
   ].join("");
 
   function injectCSS() {
@@ -1166,20 +1267,54 @@
     } catch (e) { return []; }
   }
 
-  /* ---------------- صفحتي: كمل + ٣ كروت + إشعارات ---------------- */
+  /* ---------------- صفحتي: تطبيق الطالب ---------------- */
+  /* هيدر باسمه وصفّه + كارت «كمّل من حيث وقفت» + كورساته + ٤ أزرار + اللي جاي + بار سفلي */
+  var TABCUR = "home";
+  function tabBar(host) {
+    var T = [
+      { k: "home", t: "الرئيسية", ic: "home" },
+      { k: "courses", t: "كورساتي", ic: "books" },
+      { k: "grades", t: "درجاتي", ic: "chart" },
+      { k: "account", t: "حسابي", ic: "user" }
+    ];
+    host.innerHTML = '<nav class="x-tabbar">' + T.map(function (x) {
+      return '<button type="button" data-xtb="' + x.k + '" class="' + (x.k === TABCUR ? "on" : "") + '">' +
+        icon(x.ic) + "<span>" + x.t + "</span></button>";
+    }).join("") + "</nav>";
+    $$("[data-xtb]", host).forEach(function (b) {
+      b.onclick = function () { goTab(b.dataset.xtb); };
+    });
+  }
+  function goTab(k) {
+    TABCUR = k;
+    var map = { home: "#x-home", courses: "#x-courses", grades: "#x-grades", account: "#x-account" };
+    Object.keys(map).forEach(function (key) {
+      var el = $(map[key]);
+      if (el) el.classList.toggle("hide", key !== k);
+    });
+    $$("[data-xtb]").forEach(function (b) { b.classList.toggle("on", b.dataset.xtb === k); });
+    if (k === "grades") paintGrades();
+    if (k === "account") paintAccount();
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
   async function dashboard() {
     if (PAGE !== "dashboard.html") return;
     var me = DB.me();
     if (!me) return;
-    wait("#dash-body", function (body) {
-      if ($("#x-dash")) return;
-      var host = document.createElement("div");
-      host.id = "x-dash";
-      var anchor = body.querySelector(".stat-grid");
-      if (anchor) body.insertBefore(host, anchor); else body.insertBefore(host, body.firstChild);
-      paint(host, me, body);
+    document.body.classList.add("x-app");
+    wait("#x-home", function () {
+      if ($("#x-home").dataset.on) return;
+      $("#x-home").dataset.on = "1";
+      appHead(me);
+      tabBar($("#x-tabbar") || document.body);
+      paintHome(me);
+      /* ?tab=grades / courses / account — بيفتح تاب معيّن على طول */
+      try {
+        var q = new URLSearchParams(location.search).get("tab");
+        if (q && { home: 1, courses: 1, grades: 1, account: 1 }[q]) goTab(q);
+      } catch (e) { }
     });
-    /* الأرقام الفاضية تبقى ٠ بدل الشرطة */
     var zero = function () {
       $$("#dash-body .stat b, #st-active, #st-lessons, #st-pending").forEach(function (b) {
         if ((b.textContent || "").trim() === "—") b.textContent = "٠";
@@ -1188,15 +1323,55 @@
     setTimeout(zero, 1400); setTimeout(zero, 3000);
   }
 
-  async function paint(host, me, body) {
-    host.innerHTML = '<div class="x-3"><div class="x-c"><div class="x-ci">' + icon("spark") +
-      '</div><b>بنجهّز صفحتك…</b><small>لحظة</small></div></div>';
+  function appHead(me) {
+    var host = $("#x-apphead");
+    if (!host) return;
+    var g = me.grade ? UI.gradeName(me.grade) : (me.stage ? UI.gradeName(me.stage) : "");
+    var ini = String(me.full_name || "ط").trim().charAt(0);
+    host.innerHTML = '<div class="x-ah">' +
+      '<div class="x-av">' + esc(ini) + "</div>" +
+      '<div class="x-who"><b>' + esc(me.full_name || "أهلاً") + "</b><span>" + esc(g || "منصة الوالي") + "</span></div>" +
+      '<button class="x-hb" type="button" data-x-bell aria-label="الإشعارات">' + icon("bell") + '<i class="x-dot" data-x-dot hidden></i></button>' +
+      '<button class="x-hb" type="button" data-x-search2 aria-label="بحث">' + icon("search") + "</button>" +
+      '<a class="x-hb" href="index.html" aria-label="الرئيسية">' + icon("compass") + "</a>" +
+      '</div><div class="x-npanel hide" id="x-npanel"></div>';
+    $("[data-x-search2]", host).onclick = function () { if (window.X && X.openSearch) X.openSearch(); };
+    $("[data-x-bell]", host).onclick = function () {
+      var p = $("#x-npanel");
+      p.classList.toggle("hide");
+      if (!p.classList.contains("hide")) paintNotices(p);
+    };
+  }
+
+  async function paintNotices(host) {
+    host.innerHTML = '<div class="x-np-empty">بيتحمّل…</div>';
+    var nt = await notices();
+    if (!nt.length) { host.innerHTML = '<div class="x-np-empty">مفيش إشعارات جديدة.</div>'; return; }
+    host.innerHTML = nt.map(function (n) {
+      return '<div class="x-np-item ' + (n.kind === "ok" ? "ok" : "") + '"><b>' + esc(n.title) + "</b>" +
+        (n.body ? "<p>" + esc(n.body) + "</p>" : "") + "<em>" + esc(dstr(n.created_at)) + "</em></div>";
+    }).join("");
+    var dot = $("[data-x-dot]");
+    if (dot) dot.hidden = false;
+  }
+
+  async function paintHome(me) {
+    var host = $("#x-home");
+    if (!host) return;
+    host.innerHTML = '<div class="x-load2">بنجهّز صفحتك…</div>';
 
     var rows = await progressRows();
     var paths = await myPaths();
     var nt = await notices();
+    var verified = me.phone_verified === true;
+    if (LIVE) {
+      try {
+        var pr = await rest("profiles?select=phone_verified&id=eq." + me.id);
+        if (pr && pr[0]) verified = pr[0].phone_verified === true;
+      } catch (e) { }
+    }
 
-    /* آخر درس */
+    /* آخر درس + نسبة التقدم */
     var last = rows.filter(function (r) { return r.kind === "lesson"; })[0];
     var lesson = null, course = null, pct = 0;
     if (last) {
@@ -1207,94 +1382,246 @@
           var ls = (await DB.lessonsOf(lesson.course_id)) || [];
           var doneIds = {};
           rows.forEach(function (r) { if (r.kind === "lesson" && r.course_id === lesson.course_id && r.status !== "todo") doneIds[r.ref_id] = 1; });
-          var done = ls.filter(function (l) { return doneIds[l.id]; }).length;
-          pct = ls.length ? Math.round((done / ls.length) * 100) : 0;
+          pct = ls.length ? Math.round((ls.filter(function (l) { return doneIds[l.id]; }).length / ls.length) * 100) : 0;
         } catch (e) { }
       }
     }
 
-    /* الامتحان الجاي: من مسار الباقات الأول */
-    var nextExam = paths.filter(function (r) { return r.state === "exam" && r.course; })[0] || null;
-    /* الواجبات */
-    var hwRows = paths.filter(function (r) { return r.state === "hw" && r.course; });
-
-    var lastExam = rows.filter(function (r) { return r.kind === "exam" && r.score != null; })[0];
-    var examTxt = lastExam ? " · آخر امتحان: " + num(lastExam.score) + (lastExam.total ? "/" + num(lastExam.total) : "") : "";
-    var c1 = lesson
-      ? { ic: "play", t: "كمّل من حيث وقفت", s: (course ? course.title + " · " : "") + lesson.title + (pct ? " — خلّصت " + num(pct) + "٪ من الكورس" : "") + examTxt, href: "lesson.html?id=" + encodeURIComponent(lesson.id), go: "افتح الدرس" }
-      : { ic: "play", t: "ابدأ أول درس", s: "لسه مفتحتش أي درس. اختار كورس وابدأ.", href: "courses.html", go: "الكورسات" };
-
-    var c2 = nextExam
-      ? { ic: "scroll", t: "امتحانك الجاي", s: "امتحان " + (nextExam.course.title || "") + " مفتوح — خلّص الواجب الأول عشان يفتح.", href: "course.html?id=" + encodeURIComponent(nextExam.course.id), go: "روح للكورس" }
-      : { ic: "scroll", t: "امتحانك الجاي", s: "مفيش امتحان مستني منك دلوقتي.", href: "lesson-pack.html", go: "كل الامتحانات" };
-
-    var c3 = hwRows.length
-      ? { ic: "edit", t: "واجباتك", s: num(hwRows.length) + " واجب مستني تسليم: " + hwRows.slice(0, 2).map(function (r) { return r.course.title || ""; }).filter(Boolean).join(" · "), href: "course.html?id=" + encodeURIComponent(hwRows[0].course.id), go: "سلّم الواجب" }
-      : { ic: "edit", t: "واجباتك", s: "مفيش واجب مستني تسليم. تمام 👌", href: "dashboard.html", go: "كل حاجة تمام" };
-
-    var card = function (c) {
-      return '<a class="x-c" href="' + esc(c.href) + '"><div class="x-ci">' + icon(c.ic) + "</div><b>" + esc(c.t) +
-        "</b><small>" + esc(c.s) + '</small><span class="x-go">' + esc(c.go) + " ←</span></a>";
-    };
-
-    var html = '<div class="x-3">' + card(c1) + card(c2) + card(c3) + "</div>";
-    host.innerHTML = html;
-
-    /* الإشعارات فوق الكروت */
-    var seen = {};
-    try { seen = JSON.parse(localStorage.getItem("x_notice_seen") || "{}"); } catch (e) { }
-    var live = (nt || []).filter(function (n) { return !seen[n.id]; });
-    if (live.length) {
-      var nb = document.createElement("div");
-      nb.id = "x-notices";
-      nb.innerHTML = live.slice(0, 3).map(function (n) {
-        return '<div class="x-notice ' + (n.kind === "ok" ? "ok" : "") + '" data-nid="' + esc(n.id) + '">' +
-          '<span class="x-ni">' + icon(n.kind === "ok" ? "check" : "bell") + "</span><div><b>" + esc(n.title) + "</b>" +
-          (n.body ? "<p>" + esc(n.body) + "</p>" : "") + '</div><button class="x-x" type="button" aria-label="قفل">×</button></div>';
-      }).join("");
-      host.parentNode.insertBefore(nb, host);
-      $$("[data-nid]", nb).forEach(function (el) {
-        el.querySelector(".x-x").onclick = function () {
-          var m = {}; try { m = JSON.parse(localStorage.getItem("x_notice_seen") || "{}"); } catch (e) { }
-          m[el.dataset.nid] = 1; try { localStorage.setItem("x_notice_seen", JSON.stringify(m)); } catch (e) { }
-          el.remove();
-        };
+    /* كورساته: اشتراكات مفعّلة + كورسات الباقات */
+    var cards = [];
+    try {
+      var subs = (await DB.mySubs()) || [];
+      var act = subs.filter(function (s) { return s.status === "active"; });
+      for (var i = 0; i < act.length; i++) {
+        var c = act[i].courses || null;
+        if (!c) { try { c = await DB.getCourse(act[i].course_id); } catch (e) { } }
+        if (c) cards.push({ c: c, pct: await coursePct(c.id, rows) });
+      }
+    } catch (e) { }
+    if (!cards.length && paths.length) {
+      var seen = {};
+      paths.forEach(function (r) {
+        if (!r.course || seen[r.course.id]) return;
+        seen[r.course.id] = 1;
+        cards.push({ c: r.course, pct: 0 });
       });
     }
 
-    /* رقم مؤكد / مستني تأكيد */
-    var sub = $("#hello-sub");
-    var verified = me.phone_verified === true;
+    /* آخر نتيجة امتحان */
+    var lastExam = rows.filter(function (r) { return r.kind === "exam" && r.score != null; })[0];
+
+    /* اللي جاي: أقرب امتحان مفتوح */
+    var nextExam = paths.filter(function (r) { return r.state === "exam" && r.course; })[0] || null;
+    var nextTitle = "", nextSub = "", nextHref = "lesson-pack.html", nextDate = "";
+    if (nextExam) {
+      nextTitle = "امتحان " + (nextExam.course.title || "");
+      nextSub = "مفتوح دلوقتي — سلّم الواجب عشان يفتح";
+      nextHref = "course.html?id=" + encodeURIComponent(nextExam.course.id);
+      nextDate = "امتحان";
+    } else {
+      try {
+        var ex = (await DB.examsVisible(me.stage)) || [];
+        var open = ex.filter(function (e) { return e.can_open !== false; })[0];
+        if (open) {
+          nextTitle = open.title;
+          nextSub = num(open.qcount || 0) + " سؤال · " + num(open.duration_minutes || 0) + " دقيقة";
+          nextHref = "exam.html?id=" + encodeURIComponent(open.id);
+          nextDate = "امتحان";
+        }
+      } catch (e) { }
+    }
+
+    /* جملة الترتيب (من غير أرقام طلاب ولا أسماء) */
+    var rankTxt = "";
+    try {
+      if (LIVE) {
+        var rr = await rpc("my_rank", {});
+        if (rr && rr.ok && rr.rank) rankTxt = "انت " + ordinalAr(rr.rank) + " في دفعته";
+      } else {
+        rankTxt = "انت الثالث في دفعته";
+      }
+    } catch (e) { }
+
+    var hw = paths.filter(function (r) { return r.state === "hw" && r.course; });
+    var contHref = lesson ? "lesson.html?id=" + encodeURIComponent(lesson.id) : "courses.html";
+    var contTitle = lesson ? lesson.title : "ابدأ أول درس";
+    var contSub = lesson
+      ? ((course ? course.title + " · " : "") + "خلّصت " + num(pct) + "٪ من الكورس")
+      : "اختار كورس وابدأ من أول درس";
+
+    var html = "";
+
+    /* الإشعارات المهمة */
+    if (nt.length) {
+      html += nt.slice(0, 2).map(function (n) {
+        return '<div class="x-notice ' + (n.kind === "ok" ? "ok" : "") + '"><span class="x-ni">' +
+          icon(n.kind === "ok" ? "check" : "bell") + "</span><div><b>" + esc(n.title) + "</b>" +
+          (n.body ? "<p>" + esc(n.body) + "</p>" : "") + "</div></div>";
+      }).join("");
+    }
+
+    /* كمّل من حيث وقفت */
+    html += '<a class="x-cont" href="' + esc(contHref) + '">' +
+      '<small>كمّل من حيث وقفت</small>' +
+      "<h2>" + esc(contTitle) + "</h2>" +
+      "<p>" + esc(contSub) + "</p>" +
+      '<div class="x-bar"><i style="width:' + Math.max(4, pct) + '%"></i></div>' +
+      '<span class="x-cbtn">' + (lesson ? "افتح الدرس" : "اختار كورس") + " ←</span></a>";
+
+    /* نتيجة آخر امتحان + الترتيب */
+    var strip = "";
+    if (lastExam) {
+      strip += '<div class="x-mini"><small>آخر امتحان</small><b>' + num(lastExam.score) +
+        (lastExam.total ? " / " + num(lastExam.total) : "") + "</b></div>";
+    }
+    if (rankTxt) strip += '<div class="x-mini"><small>ترتيبك</small><b class="x-rank">' + esc(rankTxt) + "</b></div>";
+    if (strip) html += '<div class="x-strip">' + strip + "</div>";
+
+    /* كورساته */
+    if (cards.length) {
+      html += '<h3 class="x-sec">كورساتك</h3><div class="x-row">' + cards.slice(0, 8).map(function (x) {
+        var lc = x.c.lesson_count || 0;
+        return '<a class="x-cc" href="course.html?id=' + encodeURIComponent(x.c.id) + '">' +
+          '<span class="x-th">' + (x.c.cover_url ? '<img src="' + esc(x.c.cover_url) + '" alt="" loading="lazy">' : icon("books")) + "</span>" +
+          "<b>" + esc(x.c.title) + "</b>" +
+          "<small>" + (lc ? num(lc) + " درس" : "كورس") + " · " + num(x.pct) + "٪ اتشاهد</small>" +
+          '<div class="x-pbar"><i style="width:' + x.pct + '%"></i></div></a>';
+      }).join("") + "</div>";
+    }
+
+    /* ٤ أزرار */
+    html += '<h3 class="x-sec">روابط سريعة</h3><div class="x-grid4">' +
+      '<a class="x-q" href="lesson-pack.html"><span>' + icon("quiz") + "</span><b>الامتحانات</b></a>" +
+      '<button class="x-q" type="button" data-xgo="courses"><span>' + icon("edit") + "</span><b>الواجبات</b>" +
+      (hw.length ? '<i class="x-badge">' + num(hw.length) + "</i>" : "") + "</button>" +
+      '<button class="x-q" type="button" data-xgo="courses"><span>' + icon("file") + "</span><b>المذكرات</b></button>" +
+      '<button class="x-q" type="button" data-xgo="grades"><span>' + icon("chart") + "</span><b>درجاتي</b></button>" +
+      "</div>";
+
+    /* الدعم العلمي */
+    html += '<a class="x-sup" href="science.html"><span>' + icon("users") + "</span>" +
+      "<div><b>الدعم العلمي</b><small>سؤال واقف معاك؟ ابعتلنا وهنرد عليك.</small></div>" +
+      '<span class="x-go2">اسأل ←</span></a>';
+
+    /* اللي جاي */
+    if (nextTitle) {
+      html += '<h3 class="x-sec">اللي جاي</h3><a class="x-next" href="' + esc(nextHref) + '">' +
+        '<span class="x-date">' + esc(nextDate) + "</span>" +
+        "<div><b>" + esc(nextTitle) + "</b><small>" + esc(nextSub) + "</small></div></a>";
+    }
+
+    /* ولي الأمر */
+    html += '<div class="x-parent"><div><b>ولي أمرك يطمن عليك</b>' +
+      '<small>ابعتله لينك صفحة المتابعة على واتساب — بيشوف درجاتك وواجباتك، ومش بيقدر يعدّل حاجة.</small></div>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-xparent>ابعت لولي الأمر</button></div>';
+
+    /* الرقم مؤكد؟ */
+    if (me.phone && !verified) {
+      html += '<p class="x-verif">' + icon("clock") + " رقمك لسه مستني تأكيد من إدارة المنصة.</p>";
+    }
+
+    host.innerHTML = html;
+    $$("[data-xgo]", host).forEach(function (b) { b.onclick = function () { goTab(b.dataset.xgo); }; });
+    var pb = $("[data-xparent]", host);
+    if (pb) pb.onclick = async function () {
+      pb.disabled = true;
+      try {
+        var tok = await DB.parentToken();
+        var link = absUrl("parent.html?t=" + encodeURIComponent(tok || ""));
+        var msg = "أهلاً، ده لينك متابعة " + (me.full_name || "") + " على منصة الوالي: " + link;
+        var ph = me.parent_phone || "";
+        var wa = ph ? (UI.waLinkTo(ph, msg) || "") : "";
+        if (wa) location.href = wa;
+        else copyText(msg, "اتنسخ ✓ ابعته لولي أمرك");
+      } catch (e) { toast("حصلت مشكلة، جرب تاني", "err"); }
+      pb.disabled = false;
+    };
+  }
+
+  function ordinalAr(n) {
+    n = Number(n) || 0;
+    var w = ["", "الأول", "التاني", "التالت", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر",
+      "الحادي عشر", "التاني عشر", "التالت عشر", "الرابع عشر", "الخامس عشر"];
+    return w[n] || ("رقم " + num(n));
+  }
+  async function coursePct(courseId, rows) {
+    try {
+      var ls = (await DB.lessonsOf(courseId)) || [];
+      var done = {};
+      (rows || []).forEach(function (r) { if (r.kind === "lesson" && r.course_id === courseId && r.status !== "todo") done[r.ref_id] = 1; });
+      var n = ls.filter(function (l) { return done[l.id]; }).length;
+      return ls.length ? Math.round((n / ls.length) * 100) : 0;
+    } catch (e) { return 0; }
+  }
+
+  /* درجاتي */
+  var GRADED = null;
+  async function paintGrades() {
+    var host = $("#x-grades");
+    if (!host || host.dataset.on) return;
+    host.dataset.on = "1";
+    host.innerHTML = '<div class="x-load2">بيتحمّل…</div>';
+    var me = DB.me();
+    var exams = [];
+    try { exams = (await DB.examsVisible(me && me.stage)) || []; } catch (e) { }
+    var rows = await progressRows();
+    var mine = rows.filter(function (r) { return r.kind === "exam"; });
+    var byId = {};
+    exams.forEach(function (e) { byId[e.id] = e; });
+
+    if (!mine.length) {
+      host.innerHTML = '<div class="x-empty">' + icon("chart") + "<div>لسه ما عملتش امتحان.<br>أول امتحان تخلصه هتلاقي درجتك هنا.</div>" +
+        '<a class="btn btn-primary btn-sm" href="lesson-pack.html">شوف الامتحانات</a></div>';
+      return;
+    }
+    var total = 0, count = 0;
+    mine.forEach(function (r) { if (r.score != null) { total += Number(r.score); count++; } });
+    var avg = count ? Math.round(total / count) : 0;
+
+    host.innerHTML = '<div class="x-gsum"><div class="x-mini"><small>امتحانات خلصتها</small><b>' + num(count) + "</b></div>" +
+      '<div class="x-mini"><small>متوسط درجاتك</small><b>' + num(avg) + "</b></div></div>" +
+      '<div class="x-list">' + mine.map(function (r) {
+        var e = byId[r.ref_id] || {};
+        var sc = r.score != null ? num(r.score) : "—";
+        var tt = r.total != null ? " / " + num(r.total) : "";
+        var pass = e.pass_mark && r.score != null ? Number(r.score) >= Number(e.pass_mark) : null;
+        return '<a class="x-grow" href="exam.html?id=' + encodeURIComponent(r.ref_id) + '">' +
+          '<span class="x-gic ' + (pass === false ? "bad" : pass === true ? "ok" : "") + '">' + icon("quiz") + "</span>" +
+          "<div><b>" + esc(e.title || "امتحان") + "</b><small>" + esc(dstr(r.updated_at)) + "</small></div>" +
+          '<span class="x-gsc">' + sc + tt + "</span></a>";
+      }).join("") + "</div>";
+  }
+
+  /* حسابي */
+  async function paintAccount() {
+    var host = $("#x-account");
+    if (!host || host.dataset.on) return;
+    host.dataset.on = "1";
+    var me = DB.me();
+    var verified = false;
     if (LIVE) {
       try {
         var pr = await rest("profiles?select=phone_verified&id=eq." + me.id);
         if (pr && pr[0]) verified = pr[0].phone_verified === true;
       } catch (e) { }
     }
-    if (sub && me.phone && !sub.querySelector(".x-chip")) {
-      var ok = verified;
-      var chip = document.createElement("span");
-      chip.className = "x-chip" + (ok ? "" : " wait");
-      chip.innerHTML = icon(ok ? "check" : "clock") + (ok ? "رقمك مؤكد" : "رقمك مستني تأكيد");
-      chip.title = ok ? "رقم الموبايل اتأكد من إدارة المنصة" : "المستر هيتأكد من رقمك قريب";
-      sub.appendChild(chip);
-    }
-
-    /* كارت «شارك المنصة» */
-    var code = await refCode(me);
-    if (code) {
-      var ref = document.createElement("div");
-      ref.className = "card-panel";
-      ref.style.margin = "0 0 22px";
-      var link = absUrl("signup.html?ref=" + encodeURIComponent(code));
-      ref.innerHTML = '<div class="x-ref"><div style="flex:1 1 260px">' +
-        '<b style="display:block;font-size:.95rem;margin-bottom:5px">شارك المنصة وخد خصم ١٠٪</b>' +
-        '<p class="muted" style="margin:0;font-size:.84rem;line-height:1.75">ابعت اللينك لصاحبك. أول ما يشترك ويتفعّل، هينزل لك كود خصم ١٠٪ على أي كورس.</p></div>' +
-        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="x-code">' + esc(code) + "</span>" +
-        '<button class="btn btn-primary btn-sm" type="button" data-x-copy>انسخ اللينك</button></div></div>';
-      host.parentNode.insertBefore(ref, host.nextSibling);
-      ref.querySelector("[data-x-copy]").onclick = function () { copyText(link, "اتنسخ ✓ ابعتہ لصاحبك"); };
-    }
+    var g = me.grade ? UI.gradeName(me.grade) : (me.stage ? UI.gradeName(me.stage) : "");
+    host.innerHTML =
+      '<div class="x-acc">' +
+      '<div class="x-accrow"><span>الاسم</span><b>' + esc(me.full_name || "—") + "</b></div>" +
+      '<div class="x-accrow"><span>الصف</span><b>' + esc(g || "—") + "</b></div>" +
+      '<div class="x-accrow"><span>الموبايل</span><b dir="ltr">' + esc(me.phone || "—") +
+      (me.phone ? '<span class="x-chip ' + (verified ? "" : "wait") + '">' + icon(verified ? "check" : "clock") + (verified ? "مؤكد" : "مستني تأكيد") + "</span>" : "") + "</b></div>" +
+      '<div class="x-accrow"><span>موبايل ولي الأمر</span><b dir="ltr">' + esc(me.parent_phone || "—") + "</b></div>" +
+      "</div>" +
+      '<div class="x-accbtns">' +
+      '<a class="btn btn-ghost btn-sm" href="parent.html" target="_blank" rel="noopener">صفحة ولي الأمر</a>' +
+      '<a class="btn btn-ghost btn-sm" href="page.html?s=terms">الشروط والخصوصية</a>' +
+      '<a class="btn btn-ghost btn-sm" href="page.html?s=about">عن المستر</a>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-xlogout>خروج من الحساب</button>' +
+      "</div>";
+    var lo = $("[data-xlogout]", host);
+    if (lo) lo.onclick = async function () { await DB.signOut(); location.href = "index.html"; };
   }
 
   async function refCode(me) {

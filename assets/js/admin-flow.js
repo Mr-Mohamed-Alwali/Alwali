@@ -1436,3 +1436,194 @@ window.__QR = qrcode;
 
   window.XA = { lectureExtras: lectureExtras, mount: mount };
 })();
+
+/* =========================================================
+   «نظرة سريعة» — أول شاشة في لوحة التحكم
+   أرقام الشهر + آخر الاشتراكات بزرار تفعيل
+   ========================================================= */
+(function () {
+  "use strict";
+  var DB = window.DB, X = window.X, UI = window.UI;
+  if (!DB || !X) return;
+  var esc = X.esc, icon = X.icon;
+  /* أرقام لاتينية واضحة في الكروت — الصفر العربي (٠) بيبان زي نقطة */
+  var num = function (n) {
+    var v = Number(n == null ? 0 : n);
+    if (!isFinite(v)) v = 0;
+    return v.toLocaleString("en-US");
+  };
+  var toast = UI.toast || function () { };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var LIVE = X.live;
+
+  var CSS = [
+    ".ov-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 18px}",
+    "@media(max-width:900px){.ov-stats{grid-template-columns:1fr 1fr}}",
+    ".ov-st{background:var(--surface-2,#132A4A);border:1px solid var(--line,#1E3A5F);border-radius:14px;padding:14px}",
+    ".ov-st small{display:block;font-size:.72rem;opacity:.65;margin-bottom:8px}",
+    ".ov-st b{font-size:1.45rem;font-weight:800}",
+    ".ov-st b span{font-size:.72rem;font-weight:600;opacity:.6;margin-inline-start:4px}",
+    ".ov-st.g b{color:#22C55E}.ov-st.o b{color:#F5C451}.ov-st.b b{color:#3b9bff}",
+    ".ov-panel{background:var(--surface,#0F2340);border:1px solid var(--line,#1E3A5F);border-radius:16px;overflow:hidden}",
+    ".ov-panel>header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line,#1E3A5F)}",
+    ".ov-panel>header h3{margin:0;font-size:.95rem}.ov-panel>header .sp{flex:1}",
+    ".ov-tb{width:100%;border-collapse:collapse;font-size:.84rem}",
+    ".ov-tb th{text-align:start;font-weight:600;font-size:.72rem;opacity:.65;padding:10px 16px;background:rgba(0,0,0,.18)}",
+    ".ov-tb td{padding:11px 16px;border-top:1px solid var(--line,#1E3A5F)}",
+    ".ov-tag{display:inline-block;padding:3px 9px;border-radius:8px;font-size:.7rem;font-weight:800}",
+    ".ov-tag.wait{background:rgba(245,196,81,.15);color:#F5C451}",
+    ".ov-tag.ok{background:rgba(34,197,94,.15);color:#22C55E}",
+    ".ov-tag.off{background:rgba(255,82,82,.15);color:#ff6b6b}",
+    ".ov-mini{background:rgba(127,127,127,.12);border:1px solid var(--line,#1E3A5F);border-radius:8px;padding:5px 11px;font:inherit;font-size:.74rem;font-weight:700;cursor:pointer;color:inherit}",
+    ".ov-mini.pri{background:#0080FF;color:#fff;border-color:#0080FF}",
+    ".ov-welcome{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,rgba(0,128,255,.14),rgba(0,128,255,.04));",
+    "border:1px solid rgba(0,128,255,.28);border-radius:16px;padding:14px 16px;margin:0 0 18px}",
+    ".ov-welcome .av{width:44px;height:44px;border-radius:14px;background:#0080FF;color:#fff;display:grid;place-items:center;font-weight:800;flex:0 0 auto}",
+    ".ov-welcome b{display:block;font-size:.95rem}.ov-welcome small{font-size:.78rem;opacity:.7}",
+    ".ov-empty{padding:22px;text-align:center;font-size:.85rem;opacity:.65}"
+  ].join("");
+
+  function css() {
+    if ($("#ov-style")) return;
+    var s = document.createElement("style");
+    s.id = "ov-style"; s.textContent = CSS;
+    document.head.appendChild(s);
+  }
+
+  async function data() {
+    var out = { newStudents: 0, pending: 0, revenue: 0, today: 0, subs: [], full: false };
+    try { out.full = DB.isAdmin() && DB.can("full"); } catch (e) { out.full = true; }
+    var monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
+    var dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
+
+    if (!LIVE) {
+      var users = [];
+      try { users = (await DB.admin.users()) || []; } catch (e) { }
+      out.newStudents = users.filter(function (u) {
+        return u.role !== "admin" && u.created_at && new Date(u.created_at) >= monthStart;
+      }).length;
+      try {
+        var pays = (await DB.admin.payments()) || [];
+        out.revenue = pays.filter(function (p) { return p.paid_at && new Date(p.paid_at) >= monthStart; })
+          .reduce(function (n, p) { return n + Number(p.amount || 0); }, 0);
+        out.today = pays.filter(function (p) { return p.paid_at && new Date(p.paid_at) >= dayStart; }).length;
+      } catch (e) { }
+      var d = X.dget();
+      out.subs = (d.subs || []).slice(0, 8);
+      out.pending = out.subs.filter(function (s) { return s.status === "pending"; }).length;
+      return out;
+    }
+
+    try {
+      var ms = await X.rest("profiles?select=id&role=neq.admin&created_at=gte." + monthStart.toISOString());
+      out.newStudents = (ms || []).length;
+    } catch (e) { }
+    try {
+      var pd = await X.rest("subscriptions?select=id&status=eq.pending");
+      out.pending = (pd || []).length;
+    } catch (e) { }
+    if (out.full) {
+      try {
+        var py = await X.rest("payments?select=amount&paid_at=gte." + monthStart.toISOString());
+        out.revenue = (py || []).reduce(function (n, p) { return n + Number(p.amount || 0); }, 0);
+      } catch (e) { }
+    }
+    try {
+      var td = await X.rest("subscriptions?select=id&started_at=gte." + dayStart.toISOString());
+      out.today = (td || []).length;
+    } catch (e) { }
+    try {
+      out.subs = (await X.rest("subscriptions?select=id,status,amount,amount_due,discount_code,started_at,student_id,course_id,profiles(full_name,phone),courses(title)&order=started_at.desc&limit=8")) || [];
+    } catch (e) {
+      try { out.subs = (await X.rest("subscriptions?select=id,status,amount,started_at,student_id,course_id&order=started_at.desc&limit=8")) || []; } catch (e2) { }
+    }
+    return out;
+  }
+
+  function stat(cls, label, val, unit) {
+    return '<div class="ov-st ' + cls + '"><small>' + label + "</small><b>" + val +
+      (unit ? " <span>" + unit + "</span>" : "") + "</b></div>";
+  }
+
+  async function render() {
+    var host = $("#ov-body");
+    if (!host) return;
+    css();
+    host.innerHTML = '<div class="ov-empty">بيتحمّل…</div>';
+    var me = DB.me() || {};
+    var d = await data();
+
+    var html = '<div class="ov-welcome"><div class="av">' + esc(String(me.full_name || "أ").charAt(0)) + "</div>" +
+      "<div><b>أهلاً " + esc((me.full_name || "").split(" ")[0] || "بيك") + "</b>" +
+      "<small>دي نظرة سريعة على المنصة النهاردة.</small></div></div>";
+
+    html += '<div class="ov-stats">' +
+      stat("b", "طلاب جدد الشهر ده", num(d.newStudents)) +
+      stat("o", "اشتراكات مستنية التفعيل", num(d.pending)) +
+      (d.full ? stat("g", "إيراد الشهر", num(d.revenue), "جنيه") : "") +
+      stat("", "طلبات النهاردة", num(d.today)) +
+      "</div>";
+
+    html += '<div class="ov-panel"><header><h3>آخر الاشتراكات</h3><span class="sp"></span>' +
+      '<button class="ov-mini" type="button" data-ov-refresh>تحديث</button></header>';
+    if (!d.subs.length) {
+      html += '<div class="ov-empty">مفيش اشتراكات لسه.</div>';
+    } else {
+      html += '<table class="ov-tb"><thead><tr><th>الطالب</th><th>الكورس</th><th>المبلغ</th><th>الحالة</th><th></th></tr></thead><tbody>' +
+        d.subs.map(function (s) {
+          var nm = (s.profiles && s.profiles.full_name) || s.student_name || "طالب";
+          var cr = (s.courses && s.courses.title) || s.course_title || "كورس";
+          var amount = s.amount_due != null ? s.amount_due : s.amount;
+          var st = s.status === "active" ? '<span class="ov-tag ok">مفعّل</span>'
+            : s.status === "pending" ? '<span class="ov-tag wait">مستني التفعيل</span>'
+              : '<span class="ov-tag off">موقوف</span>';
+          return "<tr><td>" + esc(nm) + "</td><td>" + esc(cr) + "</td><td>" +
+            (amount ? num(amount) + " جنيه" : "—") + "</td><td>" + st + "</td><td>" +
+            (s.status === "pending"
+              ? '<button class="ov-mini pri" type="button" data-ov-ok="' + esc(s.student_id) + '" data-ov-c="' + esc(s.course_id) + '">فعّل</button>'
+              : '<button class="ov-mini" type="button" data-ov-go>تفاصيل</button>') +
+            "</td></tr>";
+        }).join("") + "</tbody></table>";
+    }
+    html += "</div>";
+    host.innerHTML = html;
+
+    var rf = $("[data-ov-refresh]", host);
+    if (rf) rf.onclick = render;
+    $$("[data-ov-go]", host).forEach(function (b) {
+      b.onclick = function () {
+        var t = $('[data-panel="students"]');
+        if (t) t.click();
+      };
+    });
+    $$("[data-ov-ok]", host).forEach(function (b) {
+      b.onclick = async function () {
+        b.disabled = true; b.textContent = "بيفعّل…";
+        try {
+          await DB.admin.setSub({ student_id: b.dataset.ovOk, course_id: b.dataset.ovC, status: "active" });
+          toast("الاشتراك اتفعّل ✓", "ok");
+          render();
+        } catch (e) {
+          toast(e.message || "حصلت مشكلة", "err");
+          b.disabled = false; b.textContent = "فعّل";
+        }
+      };
+    });
+  }
+
+  function boot() {
+    if (!$('[data-view="overview"]')) return;
+    if (!$("#ov-body")) return;
+    render();
+    setInterval(function () {
+      var v = $('[data-view="overview"]');
+      if (v && !v.classList.contains("hide")) render();
+    }, 60000);
+  }
+  document.addEventListener("adm:scoped", function () { setTimeout(boot, 60); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 500); });
+  else setTimeout(boot, 500);
+
+  window.XO = { render: render };
+})();
