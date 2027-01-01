@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رسائل الواجهة — إدارة المنصة</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{
+  --bg:#080C14; --card:#0F1726; --card2:#131E31; --line:#1E2C42; --line2:#2A3B55;
+  --text:#E9EFF7; --muted:#9FB0C6; --brand:#0861C5; --brand2:#013399; --gold:#E9B949;
+  --cta:#E9B949; --ink:#10131A; --danger:#E2584D; --ok:#2FA36B;
+  --font:"Palestine","IBM Plex Sans Arabic","Tajawal",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--text); font-family:var(--font); line-height:1.7}
+a{color:inherit}
+.wrap{max-width:1040px; margin:0 auto; padding:26px 18px 70px}
+.head{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:22px}
+.head h1{font-size:1.4rem; margin:0}
+.head .muted{color:var(--muted); font-size:.85rem}
+.spacer{flex:1}
+.card{background:var(--card); border:1px solid var(--line); border-radius:20px; padding:18px}
+.card + .card{margin-top:16px}
+.btn{display:inline-flex; align-items:center; gap:8px; border:0; cursor:pointer; border-radius:13px;
+  padding:11px 16px; font-family:var(--font); font-weight:700; font-size:.92rem}
+.btn-main{background:var(--cta); color:var(--ink)}
+.btn-ghost{background:transparent; color:var(--text); border:1px solid var(--line2)}
+.btn-sm{padding:8px 12px; font-size:.83rem; border-radius:11px}
+.btn-danger{background:transparent; color:var(--danger); border:1px solid rgba(226,88,77,.4)}
+.btn:disabled{opacity:.5; cursor:default}
+.field{display:block; margin-bottom:14px}
+.field > label{display:block; font-size:.82rem; color:var(--muted); margin-bottom:6px}
+.input, .select, textarea{width:100%; padding:11px 13px; border-radius:12px; border:1px solid var(--line2);
+  background:var(--card2); color:var(--text); font-family:var(--font); font-size:.93rem}
+textarea{min-height:92px; resize:vertical}
+.row{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+@media (max-width:640px){ .row{grid-template-columns:1fr} }
+.msg{font-size:.86rem; margin-top:10px}
+.msg.err{color:var(--danger)}
+.msg.ok{color:var(--ok)}
+.list{display:grid; gap:12px}
+.item{background:var(--card2); border:1px solid var(--line); border-radius:16px; padding:14px 16px;
+  display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap}
+.item.is-off{opacity:.55}
+.item-txt{flex:1 1 300px; min-width:200px}
+.item-txt b{display:block; font-size:1rem; margin-bottom:3px}
+.item-txt p{margin:0; color:var(--muted); font-size:.87rem; white-space:pre-line}
+.tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px}
+.tag{font-size:.72rem; padding:3px 9px; border-radius:999px; background:rgba(8,97,197,.18);
+  border:1px solid rgba(8,97,197,.35); color:#BBD6F7}
+.tag.gold{background:rgba(233,185,73,.14); border-color:rgba(233,185,73,.4); color:var(--gold)}
+.tag.gray{background:rgba(159,176,198,.1); border-color:var(--line2); color:var(--muted)}
+.item-acts{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.sw{display:inline-flex; align-items:center; gap:7px; font-size:.8rem; color:var(--muted); cursor:pointer}
+.sw input{width:16px; height:16px; accent-color:var(--brand)}
+.hide{display:none !important}
+.login{max-width:420px; margin:8vh auto 0}
+.login h1{font-size:1.3rem; margin:0 0 4px}
+.login .muted{color:var(--muted); font-size:.86rem; margin:0 0 18px}
+.note{background:rgba(8,97,197,.1); border:1px solid rgba(8,97,197,.3); border-radius:14px;
+  padding:12px 14px; font-size:.84rem; color:#BBD6F7; margin-bottom:16px}
+.thumb{width:64px; height:64px; border-radius:12px; object-fit:cover; border:1px solid var(--line2); flex:0 0 auto}
+.empty{color:var(--muted); font-size:.9rem; padding:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- تسجيل الدخول -->
+  <section id="loginView" class="card login hide">
+    <h1>رسائل الواجهة</h1>
+    <p class="muted">ادخل بحساب الأدمن بتاعك على المنصة.</p>
+    <label class="field"><span>الإيميل</span><input class="input" id="li-email" type="email" dir="ltr" autocomplete="username"></label>
+    <label class="field"><span>الباسورد</span><input class="input" id="li-pass" type="password" dir="ltr" autocomplete="current-password"></label>
+    <button class="btn btn-main" id="li-btn" type="button">دخول</button>
+    <div class="msg" id="li-msg"></div>
+  </section>
+
+  <!-- الصفحة -->
+  <section id="appView" class="hide">
+    <div class="head">
+      <div>
+        <h1>رسائل الواجهة</h1>
+        <div class="muted">رسايل بتظهر للطالب في مودال — أول ما يدخل، أو لما زائر يدوس اشترك.</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost btn-sm" id="logout" type="button">خروج</button>
+    </div>
+
+    <div class="note" id="setupNote">
+      لو لسه مطلعتش الجدول: افتح Supabase ← SQL Editor ← الصق ملف <b>sql/front-messages.sql</b> ← Run.
+      (قبل اللصق اضغط «Show original» لو الصفحة مترجمة.)
+    </div>
+
+    <div class="card">
+      <div class="head" style="margin-bottom:14px">
+        <b id="formTitle">رسالة جديدة</b>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost btn-sm" id="cancelEdit" type="button">مسح الفورم</button>
+      </div>
+      <div class="row">
+        <label class="field"><span>العنوان (صغير)</span><input class="input" id="f-title" placeholder="مثال: أهلاً بيك في منصة الوالي"></label>
+        <label class="field"><span>الزرار الأول (اختياري)</span><input class="input" id="f-cta" placeholder="مثال: ابدأ أول درس"></label>
+      </div>
+      <label class="field"><span>النص</span><textarea id="f-body" placeholder="اكتب الرسالة اللي الطالب هيقراها…"></textarea></label>
+      <div class="row">
+        <label class="field"><span>لينك الزرار (اختياري)</span><input class="input" id="f-href" dir="ltr" placeholder="courses.html"></label>
+        <label class="field"><span>صورة (اختياري)</span><input class="input" id="f-image" type="file" accept="image/*"></label>
+      </div>
+      <div class="row">
+        <label class="field"><span>تظهر لمين؟</span>
+          <select class="select" id="f-aud">
+            <option value="all">الكل</option>
+            <option value="students">المسجلين بس</option>
+            <option value="guests">الزوار (مش مسجلين)</option>
+          </select>
+        </label>
+        <label class="field"><span>المرحلة</span>
+          <select class="select" id="f-stage">
+            <option value="">كل المراحل</option>
+            <option value="primary">ابتدائي</option>
+            <option value="prep">إعدادي</option>
+            <option value="secondary">ثانوي</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label class="field"><span>تظهر كام مرة؟</span>
+          <select class="select" id="f-once">
+            <option value="session">مرة في كل جلسة</option>
+            <option value="day">مرة كل يوم</option>
+            <option value="always">كل صفحة يفتحها</option>
+          </select>
+        </label>
+        <label class="field"><span>الحالة</span>
+          <select class="select" id="f-active">
+            <option value="true">شغالة</option>
+            <option value="false">موقوفة</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label class="field"><span>تبدأ امتى (اختياري)</span><input class="input" id="f-start" type="datetime-local"></label>
+        <label class="field"><span>تخلص امتى (اختياري)</span><input class="input" id="f-end" type="datetime-local"></label>
+      </div>
+      <button class="btn btn-main" id="save" type="button">حفظ الرسالة</button>
+      <div class="msg" id="save-msg"></div>
+    </div>
+
+    <div class="card">
+      <div class="head" style="margin-bottom:12px"><b>الرسايل</b><div class="spacer"></div>
+        <button class="btn btn-ghost btn-sm" id="reload" type="button">تحديث</button></div>
+      <div class="list" id="list"><div class="empty">بيحمّل…</div></div>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="assets/js/config.js"></script>
+<script>
+(function(){
+  "use strict";
+  var C = window.SITE_CONFIG || {};
+  var URL = C.SUPABASE_URL, KEY = C.SUPABASE_ANON_KEY;
+  var $ = function(id){ return document.getElementById(id); };
+  var sb = null, editing = null, imageData = null;
+
+  if(!URL || !KEY){
+    $("loginView").classList.remove("hide");
+    $("li-msg").className = "msg err";
+    $("li-msg").textContent = "الملف assets/js/config.js مش فيه بيانات Supabase — ارفع الملف الصح الأول.";
+    return;
+  }
+  sb = window.supabase.createClient(URL, KEY, { auth:{ persistSession:true, autoRefreshToken:true } });
+
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+    return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
+  function msg(id, text, kind){ var e=$(id); e.className = "msg " + (kind||""); e.textContent = text || ""; }
+  function toLocal(v){ if(!v) return ""; var d=new Date(v); var p=function(n){return String(n).padStart(2,"0")};
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes()); }
+
+  function showApp(on){
+    $("loginView").classList.toggle("hide", on);
+    $("appView").classList.toggle("hide", !on);
+  }
+
+  function signIn(){
+    var email = $("li-email").value.trim(), pass = $("li-pass").value;
+    if(!email || !pass){ msg("li-msg","اكتب الإيميل والباسورد","err"); return; }
+    $("li-btn").disabled = true; msg("li-msg","بيدخل…");
+    sb.auth.signInWithPassword({ email: email, password: pass }).then(function(r){
+      $("li-btn").disabled = false;
+      if(r.error){ msg("li-msg", r.error.message, "err"); return; }
+      return checkAdmin(r.data.user.id);
+    });
+  }
+
+  function checkAdmin(uid){
+    return sb.from("profiles").select("role,full_name").eq("id", uid).single().then(function(r){
+      if(r.error){ msg("li-msg","مش قادرين نقرا البروفايل: " + r.error.message, "err"); return; }
+      if(!r.data || r.data.role !== "admin"){ msg("li-msg","الحساب ده مش أدمن على المنصة","err"); sb.auth.signOut(); return; }
+      showApp(true);
+      load();
+    });
+  }
+
+  function load(){
+    sb.from("front_messages").select("*").order("created_at", { ascending:false }).then(function(r){
+      if(r.error){
+        $("list").innerHTML = '<div class="empty">' + esc(r.error.message) + '</div>';
+        $("setupNote").classList.remove("hide");
+        return;
+      }
+      $("setupNote").classList.add("hide");
+      var rows = r.data || [];
+      if(!rows.length){ $("list").innerHTML = '<div class="empty">مفيش رسايل لسه — اكتب أول واحدة فوق.</div>'; return; }
+      $("list").innerHTML = rows.map(function(m){
+        var tags = [];
+        tags.push('<span class="tag">' + (m.audience==="guests"?"الزوار":m.audience==="students"?"المسجلين":"الكل") + '</span>');
+        if(m.stage) tags.push('<span class="tag gray">' + ({primary:"ابتدائي",prep:"إعدادي",secondary:"ثانوي"}[m.stage]||m.stage) + '</span>');
+        tags.push('<span class="tag gold">' + (m.once_per==="day"?"كل يوم":m.once_per==="always"?"كل صفحة":"كل جلسة") + '</span>');
+        if(m.cta_label) tags.push('<span class="tag">زرار: ' + esc(m.cta_label) + '</span>');
+        if(m.starts_at) tags.push('<span class="tag gray">من ' + toLocal(m.starts_at).replace("T"," ") + '</span>');
+        if(m.ends_at) tags.push('<span class="tag gray">لـ ' + toLocal(m.ends_at).replace("T"," ") + '</span>');
+        return '<div class="item' + (m.active ? "" : " is-off") + '">' +
+          (m.image ? '<img class="thumb" src="' + esc(m.image) + '" alt="">' : '') +
+          '<div class="item-txt"><b>' + esc(m.title || "(من غير عنوان)") + '</b><p>' + esc((m.body||"").slice(0,180)) + '</p>' +
+          '<div class="tags">' + tags.join("") + '</div></div>' +
+          '<div class="item-acts">' +
+            '<label class="sw"><input type="checkbox" data-toggle="' + m.id + '"' + (m.active?" checked":"") + '> شغالة</label>' +
+            '<button class="btn btn-ghost btn-sm" data-edit="' + m.id + '" type="button">تعديل</button>' +
+            '<button class="btn btn-danger btn-sm" data-del="' + m.id + '" type="button">مسح</button>' +
+          '</div></div>';
+      }).join("");
+      window.__rows = rows;
+      wire();
+    });
+  }
+
+  function wire(){
+    document.querySelectorAll("[data-toggle]").forEach(function(cb){
+      cb.onchange = function(){
+        sb.from("front_messages").update({ active: cb.checked }).eq("id", cb.dataset.toggle).then(function(r){
+          if(r.error) alert(r.error.message); else load();
+        });
+      };
+    });
+    document.querySelectorAll("[data-edit]").forEach(function(b){
+      b.onclick = function(){ fill((window.__rows||[]).find(function(x){ return x.id === b.dataset.edit; })); };
+    });
+    document.querySelectorAll("[data-del]").forEach(function(b){
+      b.onclick = function(){
+        if(!confirm("تمسح الرسالة دي؟")) return;
+        sb.from("front_messages").delete().eq("id", b.dataset.del).then(function(r){
+          if(r.error) alert(r.error.message); else load();
+        });
+      };
+    });
+  }
+
+  function fill(m){
+    if(!m) return;
+    editing = m.id; imageData = m.image || null;
+    $("formTitle").textContent = "تعديل الرسالة";
+    $("f-title").value = m.title || "";
+    $("f-body").value = m.body || "";
+    $("f-cta").value = m.cta_label || "";
+    $("f-href").value = m.cta_href || "";
+    $("f-aud").value = m.audience || "all";
+    $("f-stage").value = m.stage || "";
+    $("f-once").value = m.once_per || "session";
+    $("f-active").value = String(m.active !== false);
+    $("f-start").value = toLocal(m.starts_at);
+    $("f-end").value = toLocal(m.ends_at);
+    $("f-image").value = "";
+    window.scrollTo({ top:0, behavior:"smooth" });
+  }
+
+  function clearForm(){
+    editing = null; imageData = null;
+    $("formTitle").textContent = "رسالة جديدة";
+    ["f-title","f-body","f-cta","f-href","f-image","f-start","f-end"].forEach(function(k){ $(k).value = ""; });
+    $("f-aud").value = "all"; $("f-stage").value = ""; $("f-once").value = "session"; $("f-active").value = "true";
+    msg("save-msg","");
+  }
+
+  $("f-image").onchange = function(){
+    var f = $("f-image").files && $("f-image").files[0];
+    if(!f) return;
+    var url = URL.createObjectURL(f);
+    var img = new Image();
+    img.onload = function(){
+      var scale = Math.min(1, 900 / Math.max(img.width, img.height));
+      var cv = document.createElement("canvas");
+      cv.width = Math.round(img.width*scale); cv.height = Math.round(img.height*scale);
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+      URL.revokeObjectURL(url);
+      imageData = cv.toDataURL("image/jpeg", 0.84);
+      msg("save-msg","الصورة اتجهزت ✅");
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); msg("save-msg","مش قادرين نقرا الصورة","err"); };
+    img.src = url;
+  };
+
+  function save(){
+    var row = {
+      title: $("f-title").value.trim(),
+      body: $("f-body").value.trim(),
+      cta_label: $("f-cta").value.trim() || null,
+      cta_href: $("f-href").value.trim() || null,
+      audience: $("f-aud").value,
+      stage: $("f-stage").value || null,
+      once_per: $("f-once").value,
+      active: $("f-active").value === "true",
+      starts_at: $("f-start").value ? new Date($("f-start").value).toISOString() : null,
+      ends_at: $("f-end").value ? new Date($("f-end").value).toISOString() : null,
+      image: imageData || null,
+      updated_at: new Date().toISOString()
+    };
+    if(!row.title && !row.body){ msg("save-msg","اكتب عنوان أو نص على الأقل","err"); return; }
+    $("save").disabled = true; msg("save-msg","بيحفظ…");
+    var q = editing
+      ? sb.from("front_messages").update(row).eq("id", editing)
+      : sb.from("front_messages").insert(row);
+    q.then(function(r){
+      $("save").disabled = false;
+      if(r.error){ msg("save-msg", r.error.message, "err"); return; }
+      msg("save-msg","اتحفظت ✅", "ok");
+      clearForm(); load();
+    });
+  }
+
+  $("li-btn").onclick = signIn;
+  $("li-pass").onkeydown = function(e){ if(e.key === "Enter") signIn(); };
+  $("save").onclick = save;
+  $("cancelEdit").onclick = clearForm;
+  $("reload").onclick = load;
+  $("logout").onclick = function(){ sb.auth.signOut().then(function(){ showApp(false); }); };
+
+  sb.auth.getSession().then(function(r){
+    if(r.data && r.data.session) checkAdmin(r.data.session.user.id);
+    else showApp(false);
+  });
+})();
+</script>
+</body>
+</html>
