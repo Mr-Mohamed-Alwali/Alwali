@@ -5,21 +5,23 @@
    ========================================================= */
 
 /* ============ ١) توزيع الخط ============
-   العناوين والأزرار والبار والفوتر بخط فلسطين.
-   النص الطويل والعناوين الفرعية بخط المنصة (IBM Plex). */
+   العناوين والأزرار والناف بار والفوتر وآخر جزء الصفحة: خط فلسطين.
+   النص الطويل والعناوين الفرعية: خط المنصة (IBM Plex). */
 :root{
   --font-body:"IBM Plex Sans Arabic","Tajawal",system-ui,sans-serif;
   --font-display:"Palestine","IBM Plex Sans Arabic","Tajawal",system-ui,sans-serif;
 }
-h1,h2,h3,h4,h5,h6,.kicker,.brand-name,.nav-sub,
+h1,h2,h3,h4,h5,h6,.kicker,.brand-name,.brand-sub,.nav-sub,
 .btn,.icon-btn,.nav-links a,.tab,.chip,.badge,.pill,
-.site-header,.site-footer,footer,.hero-eyebrow,.section-head h2{
+.site-header,.hero-eyebrow,.section-head h2,.stat b,.strip-item b{
   font-family:var(--font-display);
 }
-/* النص الطويل يفضل على خط المنصة مهما كان جوه إيه */
-p,li,td,th,label,input,textarea,select,.hero-lead,.muted,.why6-line{font-family:var(--font-body)}
+p,li,td,th,label,input,textarea,select,small,.muted,.why6-line{font-family:var(--font-body)}
+/* الفوتر وآخر جزء الصفحة بخط فلسطين زي ما هو مطلوب */
+.site-footer,.site-footer p,.site-footer a,.site-footer h4,.site-footer .muted,
+.site-footer li,.site-footer b,footer,footer p,footer a{font-family:var(--font-display)}
 /* استثناءات: عناصر العناوين اللي جوّاها نص طويل */
-.why6-line,.sup-head-txt b,.why6-num,.brand-sub{font-family:var(--font-display)}
+.why6-line,.why6-num,.sup-head-txt b{font-family:var(--font-display)}
 
 /* ============ ٢) قسم «ليه معانا» — ستة أسباب ============ */
 .why6{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
