@@ -384,3 +384,45 @@
 
   window.SITE_CONTENT = { groups, defaults: DEFAULTS };
 })();
+
+
+/* =====================================================================
+   الخط المخصص — بيقرا الخط المختار من «إدارة المنصة ← الخطوط»
+   (site_content → fonts.active) وبيطبّقه على كل الصفحات.
+   لو مفيش خط مختار، المنصة بتفضل بخطها الأصلي زي ما هو.
+   ===================================================================== */
+(function () {
+  var CFG = window.SITE_CONFIG || {};
+  var CACHE = "sobhy_font";
+  var STYLE_ID = "x-font";
+  var STACK = ',"Palestine","IBM Plex Sans Arabic","Tajawal",system-ui,sans-serif';
+
+  function apply(f) {
+    var old = document.getElementById(STYLE_ID);
+    if (!f || !f.url) { if (old) old.parentNode.removeChild(old); return; }
+    var fam = '"' + String(f.family || f.name || "SiteFont").replace(/["\\<>]/g, "") + '"';
+    var AR = "U+002C,U+002E,U+0030-0039,U+0600-061A,U+061C-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF";
+    var range = f.arabicOnly ? ";unicode-range:" + AR : "";
+    var css = "@font-face{font-family:" + fam + ';src:url("' + f.url + '");font-weight:400;font-style:normal;font-display:swap' + range + '}'
+            + ":root{--font-body:" + fam + STACK + ";--font-display:" + fam + STACK + "}";
+    if (!old) { old = document.createElement("style"); old.id = STYLE_ID; document.head.appendChild(old); }
+    old.textContent = css;
+  }
+
+  /* ١) الخط المحفوظ من آخر زيارة — بيظهر على طول من غير انتظار */
+  try { apply(JSON.parse(localStorage.getItem(CACHE) || "null")); } catch (e) {}
+
+  /* ٢) التأكد من الداتابيز (لو الأدمن غيّر الخط) */
+  if (!CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY) return;
+  try {
+    fetch(CFG.SUPABASE_URL + "/rest/v1/site_content?select=key,value&key=eq.fonts.active", {
+      headers: { apikey: CFG.SUPABASE_ANON_KEY, Authorization: "Bearer " + CFG.SUPABASE_ANON_KEY }
+    }).then(function (r) { return r.json(); }).then(function (rows) {
+      var v = rows && rows[0] ? rows[0].value : "";
+      var f = null;
+      try { f = v ? JSON.parse(v) : null; } catch (e) {}
+      try { localStorage.setItem(CACHE, JSON.stringify(f || null)); } catch (e) {}
+      apply(f);
+    }).catch(function () {});
+  } catch (e) {}
+})();

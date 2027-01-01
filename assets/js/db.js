@@ -790,21 +790,6 @@
     },
     me() { return profile; },
 
-    /* معاينة الأدمن كطالب: بنبدّل البروفايل مؤقتًا لبروفايل الطالب
-       (الصفحات بقت بتقرأ بياناته هو، والكتابة مقفولة في وضع المعاينة) */
-    async setViewAs(id) {
-      if (!id) return null;
-      if (!LIVE) {
-        const p = (demoLoad().profiles || []).find(x => x.id === id);
-        if (!p) return null;
-        profile = Object.assign({}, p); emit(); return profile;
-      }
-      const { data, error } = await sb.from("profiles").select("*").eq("id", id).maybeSingle();
-      if (error) throw error;
-      if (!data) return null;
-      profile = Object.assign({}, data); emit(); return profile;
-    },
-
     onChange(fn) {
       listeners.push(fn);
       if (LIVE) sb.auth.onAuthStateChange(() => { DB.loadProfile().then(() => fn(profile)); });
@@ -1168,35 +1153,6 @@
         return data;
       },
 
-      /* حذف حساب طالب نهائي — الأدمن الكامل بس (الدالة في الداتابيز بترفض غيره) */
-      async deleteStudent(id) {
-        if (!LIVE) {
-          const d = demoLoad();
-          const keys = ["student_id", "user_id", "referrer_id", "referred_id", "student"];
-          Object.keys(d).forEach(k => {
-            if (Array.isArray(d[k])) {
-              d[k] = d[k].filter(row => {
-                if (!row || typeof row !== "object") return true;
-                return !keys.some(kk => row[kk] === id);
-              });
-            }
-          });
-          d.profiles = (d.profiles || []).filter(p => p.id !== id);
-          demoSave(d);
-          return { ok: true };
-        }
-        const { data, error } = await sb.rpc("admin_delete_student", { p_id: id });
-        if (error) throw error;
-        if (!data || data.ok !== true) {
-          const code = (data && data.error) || "";
-          throw new Error(code === "admin" ? "الحذف للأدمن الكامل بس"
-            : code === "self" ? "مش ممكن تحذف حسابك انت"
-            : code === "linked" ? "فيه بيانات مربوطة بالطالب ومنعت الحذف — كلم الدعم"
-            : "الحساب مش موجود");
-        }
-        return data;
-      },
-
       async payments() {
         if (!LIVE) {
           const d = demoLoad();
@@ -1471,6 +1427,40 @@
         if (error) throw error;
         const { data } = sb.storage.from("media").getPublicUrl(path);
         return data.publicUrl;
+      },
+
+      /* ---------- الخطوط ----------
+         رفع ملف خط للمنصة. بيجرب باكِت «fonts» الأول، ولو مش موجود
+         بيرفع في باكِت «media» جوه فولدر fonts/ — فالرفع بيشتغل في الحالتين. */
+      async uploadFont(file) {
+        if (!file) throw new Error("اختار ملف الخط الأول");
+        const ext = (String(file.name || "").split(".").pop() || "").toLowerCase();
+        const MIME = { ttf: "font/ttf", otf: "font/otf", woff: "font/woff", woff2: "font/woff2" };
+        if (!MIME[ext]) throw new Error("الملف لازم يكون خط: ttf أو otf أو woff أو woff2");
+        if (file.size > 8 * 1024 * 1024) throw new Error("الخط أكبر من ٨ ميجا — جرب نسخة woff2 (أصغر)");
+        if (!LIVE) throw new Error("رفع الخطوط محتاج اتصال بـ Supabase — مش بيشتغل في وضع المعاينة");
+
+        const name = Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+        const tries = [["fonts", name], ["media", "fonts/" + name]];
+        let lastErr = null;
+        for (const [bucket, path] of tries) {
+          const { error } = await sb.storage.from(bucket).upload(path, file, {
+            cacheControl: "31536000", upsert: false, contentType: MIME[ext]
+          });
+          if (!error) {
+            const { data } = sb.storage.from(bucket).getPublicUrl(path);
+            return { url: data.publicUrl, bucket, path };
+          }
+          lastErr = error;
+        }
+        throw lastErr || new Error("مش قادر أرفع الخط");
+      },
+
+      async deleteFontFile(url) {
+        if (!LIVE || !url) return;
+        const m = String(url).match(/\/storage\/v1\/object\/public\/([^/]+)\/(.+)$/);
+        if (!m) return;
+        try { await sb.storage.from(m[1]).remove([decodeURIComponent(m[2])]); } catch (e) {}
       },
 
       /* ---------- عناصر الدرس (٤ أقسام) ---------- */
