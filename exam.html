@@ -357,6 +357,32 @@
       </div>
     </div>`;
     UI.reveal();
+
+    /* ---------- شرح الإجابة تحت كل سؤال ---------- */
+    try {
+      const rpc = (window.X && X.live) ? X.rpc : null;
+      let ex = null;
+      if (rpc) ex = await rpc("exam_explanations", { p_exam: id });
+      else if (window.X && X.dget) {   /* وضع المعاينة */
+        const store = X.dget().explain || {};
+        ex = Object.keys(store).map(k => ({ question_id: k, explain: store[k] }));
+      }
+      if (ex) {
+        const map = {};
+        (ex || []).forEach(r => { if (r && r.question_id) map[r.question_id] = r.explain; });
+        const toInt = (s) => Number(String(s || "").replace(/[^\d٠-٩]/g, "").replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))));
+        host.querySelectorAll(".rv-item").forEach(it => {
+          const nEl = it.querySelector(".rv-n");
+          const idx = toInt(nEl ? nEl.textContent : "");
+          const q = qs[idx - 1];
+          if (!q || !map[q.id]) return;
+          const d = document.createElement("div");
+          d.className = "x-explain";
+          d.innerHTML = "<b>ليه الإجابة دي صح؟</b> " + esc(map[q.id]);
+          it.appendChild(d);
+        });
+      }
+    } catch (e) { }
   }
 })();
 </script>

@@ -16,7 +16,8 @@
 .sub-wrap{max-width:720px; margin-inline:auto}
 .sub-back{display:inline-flex; align-items:center; gap:7px; font-size:.84rem; color:var(--muted); margin-bottom:14px}
 .sub-back:hover{color:var(--text)}
-.sub-card{padding:clamp(16px,3vw,26px)}
+/* كارت الصفحة: عمود واحد (فيه كلاس بنفس الاسم في components.css بيخليه شبكة عمودين) */
+.card-panel.sub-card{display:block; padding:clamp(16px,3vw,26px)}
 .sub-head{display:flex; gap:14px; align-items:center; padding-bottom:16px; border-bottom:1px solid var(--line); margin-bottom:18px}
 .sub-cover{width:74px; height:74px; border-radius:14px; overflow:hidden; flex:none; display:grid; place-items:center;
   background:var(--surface-2); border:1px solid var(--line); color:var(--cta)}
@@ -101,6 +102,14 @@
         <div class="cash-box on-card" style="width:100%; margin:0 0 14px; flex-direction:column; align-items:flex-start; gap:4px">
           <span>حوّل المبلغ على فودافون كاش</span>
           <b id="cash">—</b>
+        </div>
+        <div class="field" id="disc-box" style="margin-bottom:14px">
+          <label for="sf-disc">كود خصم (لو معاك)</label>
+          <div style="display:flex; gap:8px; align-items:center">
+            <input class="input" id="sf-disc" dir="ltr" autocomplete="off" spellcheck="false" placeholder="SAVE10" style="max-width:190px">
+            <button class="btn btn-ghost btn-sm" type="button" id="sf-disc-apply">تطبيق</button>
+          </div>
+          <div class="form-msg" id="sf-disc-msg"></div>
         </div>
         <form id="sub-form" class="stack" novalidate>
           <div class="field"><label for="sf-sender">رقم الموبايل اللي حوّلت منه</label>
@@ -211,7 +220,20 @@
   document.title = "الاشتراك في " + course.title + " — منصة الوالي";
   $("#title").textContent = course.title;
   const priceNum = Number(course.price) || 0;
-  $("#price").textContent = priceNum ? priceNum.toFixed(2) : "مجاني";
+  let DISC = null;   /* كود الخصم المطبّق */
+  function duePrice() { return DISC ? Number(DISC.after) : priceNum; }
+  function paintPrice() {
+    const due = duePrice();
+    const box = $("#price");
+    if (box) {
+      box.innerHTML = DISC
+        ? `<s style="opacity:.55; font-size:.85em; margin-inline-end:8px">${priceNum.toFixed(2)}</s>${due.toFixed(2)}`
+        : (due ? due.toFixed(2) : "مجاني");
+    }
+    const cashEl = $("#cash");
+    if (cashEl) cashEl.textContent = SITE_CONFIG.VODAFONE_CASH;
+  }
+  paintPrice();
   $("#cover").innerHTML = course.cover_url
     ? `<img src="${esc(course.cover_url)}" alt="">`
     : icon("books");
@@ -239,6 +261,36 @@
     $("#sent-title").textContent = "تم إرسال الطلب";
     $("#sent-sub").textContent = "طلبك وصل، ومستني الإدارة تراجع التحويل وتفعّل الكورس على حسابك.";
     show("cash");
+  };
+
+  /* ---------- كود الخصم ---------- */
+  const discEl = $("#sf-disc"), discMsg = $("#sf-disc-msg"), discBtn = $("#sf-disc-apply");
+  if (discBtn) discBtn.onclick = async () => {
+    const code = (discEl.value || "").trim();
+    discMsg.className = "form-msg";
+    discMsg.textContent = "";
+    if (!code) { DISC = null; paintPrice(); return; }
+    discBtn.disabled = true; discBtn.textContent = "بيتحقق…";
+    try {
+      const rpc = (window.X && X.live) ? X.rpc : null;
+      const r = rpc ? await rpc("check_discount", { p_code: code, p_course: id, p_price: priceNum }) : { ok: true, after: priceNum, code: code };
+      if (r && r.ok) {
+        DISC = r;
+        paintPrice();
+        discMsg.className = "form-msg is-ok";
+        discMsg.textContent = "الكود شغّال ✓ المطلوب بعد الخصم: " + Number(r.after).toFixed(2) + " جنيه";
+      } else {
+        DISC = null; paintPrice();
+        discMsg.className = "form-msg is-error";
+        const M = { notfound: "الكود مش صح.", expired: "الكود ده انتهى.", used: "الكود خلص عدد استخداماته.", off: "الكود متوقف.", course: "الكود ده مش على الكورس ده." };
+        discMsg.textContent = M[(r && r.error) || ""] || "الكود مش شغّال.";
+      }
+    } catch (e) {
+      DISC = null; paintPrice();
+      discMsg.className = "form-msg is-error";
+      discMsg.textContent = "مش قادر أتحقق من الكود دلوقتي.";
+    }
+    discBtn.disabled = false; discBtn.textContent = "تطبيق";
   };
 
   /* ---------- فودافون كاش ---------- */
@@ -271,7 +323,17 @@
     try {
       const f = fileEl.files && fileEl.files[0];
       const receipt = f ? await DB.uploadReceipt(f) : null;
-      await DB.requestSub({ course_id: id, sender_phone: sender, receipt_path: receipt });
+      const due = duePrice();
+      const note = DISC ? ("كود خصم " + DISC.code + " — المطلوب بعد الخصم " + due.toFixed(2) + " جنيه") : null;
+      await DB.requestSub({ course_id: id, sender_phone: sender, receipt_path: receipt, note: note });
+      if (DISC && window.X && X.live) {
+        try { await X.rpc("redeem_discount", { p_code: DISC.code, p_course: id, p_price: priceNum }); } catch (e) { }
+        try {
+          await X.rest("subscriptions?student_id=eq." + me.id + "&course_id=eq." + id, {
+            method: "PATCH", body: { discount_code: DISC.code, amount_due: due }
+          });
+        } catch (e) { }
+      }
       try { if (window.Avatar) Avatar.say("joined"); } catch (e) { }
       $("#sent-title").textContent = "تم إرسال الطلب";
       $("#sent-sub").textContent = "طلبك وصل، ومستني الإدارة تراجع التحويل وتفعّل الكورس على حسابك.";
