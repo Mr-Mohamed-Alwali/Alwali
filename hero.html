@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>planet hero</title>
+<style>
+@font-face{font-family:'Palestine';src:url('assets/fonts/Palestine-Regular.ttf') format('truetype');font-display:block}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#060b14;font-family:'Palestine',serif;overflow:hidden}
+.hero{position:relative;width:100vw;height:100vh;overflow:hidden;
+  background:radial-gradient(75% 65% at 68% 42%,#132a4a 0%,#0b1a2e 48%,#060b14 100%)}
+.grain{position:absolute;inset:0;opacity:.05;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ===== الكوكب ورا المستر ===== */
+.pl-wrap{position:absolute;right:12%;top:40%;transform:translateY(-50%);
+  width:min(72vw,880px);aspect-ratio:1/1;z-index:1;pointer-events:none}
+#pl{width:100%;height:100%;display:block;pointer-events:none}
+.pl-fallback{position:absolute;inset:14%;border-radius:50%;display:none;
+  background:radial-gradient(circle at 38% 34%,#1d4f7d 0%,#0d2740 55%,#07131f 100%);
+  box-shadow:0 0 90px 24px rgba(95,168,255,.22),inset 0 0 60px rgba(0,0,0,.6)}
+.no-gl .pl-fallback{display:block}
+.no-gl #pl{display:none}
+
+/* ===== المستر ===== */
+.master{position:absolute;right:9%;bottom:0;height:94vh;z-index:2;pointer-events:none;
+  filter:drop-shadow(0 30px 60px rgba(0,0,0,.65))}
+.master img{height:100%;display:block}
+
+/* ===== النص ===== */
+.copy{position:absolute;left:7%;top:50%;transform:translateY(-50%);z-index:3;max-width:44vw}
+.kicker{display:inline-block;font-size:15px;letter-spacing:1px;color:#e9b84c;
+  border:1px solid rgba(233,184,76,.35);border-radius:999px;padding:7px 16px;
+  background:rgba(233,184,76,.06)}
+h1{font-size:64px;line-height:1.15;color:#f4f7fb;margin:22px 0 0;font-weight:400}
+h1 em{font-style:normal;color:#e9b84c}
+p.lead{font-size:22px;line-height:1.7;color:#a9bdd6;margin-top:20px;max-width:38vw}
+.cta{display:flex;gap:14px;margin-top:34px}
+.btn{font-family:'Palestine',serif;font-size:19px;padding:15px 30px;border-radius:14px;border:0;cursor:pointer}
+.btn.p{background:linear-gradient(180deg,#f0c765,#d9a334);color:#241703;box-shadow:0 14px 34px rgba(217,163,52,.28)}
+.btn.s{background:rgba(255,255,255,.05);color:#dfe8f3;border:1px solid rgba(255,255,255,.14)}
+.tier{position:absolute;left:12px;bottom:10px;font-size:11px;color:#4d6584;z-index:9;direction:ltr}
+
+#intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;
+  background:radial-gradient(70% 60% at 50% 45%,#13263f 0%,#0b1a2e 45%,#070d18 100%);
+  transition:opacity .5s ease}
+#intro .grain{position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+#intro .veil{background:radial-gradient(70% 60% at 50% 45%,#13263f 0%,#0b1a2e 45%,#070d18 100%)}
+
+
+
+
+.stage{position:relative;width:620px;height:860px;perspective:1400px;transform-origin:center}
+
+/* الورق */
+.paper{position:absolute;left:50px;width:520px;top:188px;height:0;overflow:hidden;
+  background-image:url('assets/real/pap-paper-tall.webp');background-size:100% auto;background-position:bottom center;background-repeat:no-repeat;
+  filter:brightness(.93) sepia(.12) saturate(1.04);
+  box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.paper-shade{position:absolute;left:50px;width:520px;top:0;height:120px;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(0,0,0,.55),rgba(0,0,0,0));
+  opacity:0;z-index:5}
+.paper-side{position:absolute;left:50px;width:520px;top:0;height:0;pointer-events:none;z-index:5;
+  background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0) 12%,rgba(0,0,0,0) 88%,rgba(0,0,0,.28))}
+
+/* اللفافتين */
+.roll{position:absolute;left:50px;width:520px;z-index:6;
+  filter:drop-shadow(0 16px 26px rgba(0,0,0,.55))}
+.roll img{width:100%;display:block}
+.rolltop{top:330px}
+.rollbot{top:423px}
+
+/* الحبل */
+.cord{position:absolute;left:0;top:0;width:620px;height:860px;z-index:8;pointer-events:none;
+  filter:drop-shadow(0 5px 6px rgba(0,0,0,.45))}
+
+/* النص */
+.lines{position:absolute;left:90px;width:440px;top:330px;text-align:center;color:#2a1c0e;z-index:7}
+.l1{font-size:74px;line-height:1.15;color:#3a2410;text-shadow:0 1px 2px rgba(255,248,232,.45);clip-path:inset(0 0 0 100%)}
+.l2{font-size:30px;line-height:1.4;margin-top:18px;color:#4a3016;text-shadow:0 1px 2px rgba(255,248,232,.4);clip-path:inset(0 0 0 100%)}
+
+/* الريشة */
+.quill{position:absolute;z-index:9;width:96px;height:163px;transform-origin:10% 97%;
+  filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.nib{position:absolute;left:8px;bottom:0;width:12px;height:30px;
+  background:linear-gradient(to bottom,#241a12,#4a3a26);border-radius:0 0 60% 60%;
+  transform:rotate(-14deg);transform-origin:top center}
+.veil{position:absolute;inset:0;z-index:20;pointer-events:none;opacity:0;
+  background:radial-gradient(70% 60% at 50% 45%,#13263f 0%,#0b1a2e 45%,#070d18 100%)}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
+</script>
+</head>
+<body>
+<div id="intro"><div class="grain"></div>
+<div class="veil" id="veil"></div>
+<div class="stage" id="stage">
+
+  <div class="paper" id="paper"></div>
+  <div class="paper-side" id="pside"></div>
+  <div class="paper-shade" id="pshade"></div>
+
+  <div class="roll rolltop" id="rolltop"><img src="assets/real/pap-roll-top.webp" alt=""></div>
+  <div class="roll rollbot" id="rollbot"><img src="assets/real/pap-roll-bot.webp" alt=""></div>
+
+  <div class="lines">
+    <div class="l1" id="l1">منصة الوالي</div>
+    <div class="l2" id="l2">رحلتك تبدأ من هنا</div>
+  </div>
+
+  <svg class="cord" id="cord" viewBox="0 0 620 860" fill="none">
+    <g id="cordg">
+      <ellipse cx="310" cy="430" rx="252" ry="15" stroke="#cbb08a" stroke-width="7"/>
+      <ellipse cx="310" cy="446" rx="250" ry="13" stroke="#b89c74" stroke-width="5"/>
+      <path d="M152 424 c 16 -12 30 6 26 22 c -4 16 -22 18 -30 6 c -8 -12 0 -22 12 -24" stroke="#cbb08a" stroke-width="6" stroke-linecap="round"/>
+      <path d="M158 452 c -14 26 -34 34 -52 30" stroke="#c2a67e" stroke-width="5" stroke-linecap="round"/>
+      <path d="M166 452 c -6 28 -18 40 -34 44" stroke="#c2a67e" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </svg>
+
+  <div class="quill" id="quill">
+    <img src="assets/real/quill.webp" alt="" style="width:100%;display:block">
+    <div class="nib"></div>
+  </div>
+</div>
+</div>
+<div class="hero">
+  <div class="grain"></div>
+  <div class="pl-wrap" id="plwrap"><canvas id="pl"></canvas><div class="pl-fallback"></div></div>
+  <div class="master"><img src="assets/site/master-torso.png" alt=""></div>
+  <div class="copy">
+    <span class="kicker">التاريخ والدراسات · حكاية مش حفظ</span>
+    <h1>مع <em>مستر محمد صبحي</em><br>التاريخ بيبقى حكاية</h1>
+    <p class="lead">شرح مبسّط، ملخصات PDF مع كل درس، وأول حصة مجانًا. ابتدائي · إعدادي · ثانوي.</p>
+    <div class="cta"><button class="btn p">ابدأ الحصة المجانية</button><button class="btn s">شوف الكورسات</button></div>
+  </div>
+  <div class="tier" id="tier"></div>
+</div>
+<script>
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const easeOut=t=>1-Math.pow(1-t,3);
+const easeInOut=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const el=id=>document.getElementById(id);
+const paper=el('paper'),pshade=el('pshade'),pside=el('pside'),rolltop=el('rolltop'),
+      rollbot=el('rollbot'),cordg=el('cordg'),l1=el('l1'),l2=el('l2'),quill=el('quill'),veil=el('veil');
+
+const TOP_Y=70, BOT_Y=702, TOP_H=101, BOT_H=101;
+const TX0=500, TX1=140;
+
+function renderAt(t){
+  /* ١) مقفولة */
+  const bob=Math.sin(t/600)*5;
+
+  /* ٢) الحبل بيتفك ويقع */
+  const lo=easeInOut(seg(t,860,1520)), fa=Math.pow(seg(t,1460,2260),1.9);
+  cordg.style.transform=`translate(${(lo*18+fa*55).toFixed(1)}px,${(lo*12+fa*560).toFixed(1)}px) rotate(${(lo*5+fa*17).toFixed(2)}deg) scale(${(1-lo*0.06-fa*0.26).toFixed(3)},${(1+lo*0.12+fa*0.55).toFixed(3)})`;
+  cordg.style.opacity=String(1-seg(t,1900,2260));
+
+  /* ٣) اللفافتين بيفتحوا */
+  const r=easeInOut(seg(t,1950,4150));
+  const settle=r>=1?Math.sin(Math.min(1,(t-4150)/260)*Math.PI)*6:0;
+  const topY=(330+bob)+(TOP_Y-330)*r-settle;
+  const botY=(423+bob)+(BOT_Y-423)*r+settle;
+  rolltop.style.transform=`translateY(${topY-330}px)`;
+  rollbot.style.transform=`translateY(${botY-423}px)`;
+
+  /* الورق بينهم */
+  const pTop=topY+TOP_H-6, pBot=botY+6;
+  const ph=Math.max(0,pBot-pTop);
+  paper.style.top=pTop+'px'; paper.style.height=ph+'px';
+  paper.style.opacity=ph>10?'1':'0';
+  pside.style.top=pTop+'px'; pside.style.height=ph+'px';
+  pshade.style.top=pTop+'px'; pshade.style.height=Math.min(130,ph*0.5)+'px';
+  pshade.style.opacity=String(0.85*r*(1-0.35*r));
+
+  /* ٤) الكتابة */
+  const p1=easeInOut(seg(t,4500,6150));
+  const p2=easeInOut(seg(t,6350,7850));
+  l1.style.clipPath=`inset(0 0 0 ${((1-p1)*100).toFixed(2)}%)`;
+  l2.style.clipPath=`inset(0 0 0 ${((1-p2)*100).toFixed(2)}%)`;
+
+  const inA=seg(t,4200,4500), outA=1-seg(t,7850,8250);
+  let qx,qy;
+  if(t<6150){ qx=TX0-(TX0-TX1)*p1; qy=404; }
+  else if(t<6350){ const m=easeInOut(seg(t,6150,6350)); qx=TX1+(TX0-TX1)*m; qy=404+(468-404)*m-54*Math.sin(m*Math.PI); }
+  else { qx=TX0-(TX0-TX1)*p2; qy=468; }
+  /* خروج الريشة لفوق من الكادر */
+  const ex=easeInOut(seg(t,7850,8350));
+  qy-=ex*700; qx+=ex*120;
+  const wig=Math.sin(t/90)*(t>4500&&t<7850?1.8:0);
+  quill.style.opacity=String(inA*outA);
+  quill.style.left=(qx-9.6)+'px';
+  quill.style.top=(qy-158)+'px';
+  quill.style.transform=`rotate(${-22+wig}deg) translateY(${(1-inA)*-30}px)`;
+
+  /* ٥) تلاشي نضيف */
+  const fade=seg(t,8350,8950);
+  veil.style.opacity=String(easeInOut(fade));
+  document.getElementById('stage').style.filter=`brightness(${(1-0.6*fade).toFixed(3)})`;
+}
+window.renderAt=renderAt; window.__total=9000; window.__setT=renderAt;
+const INTRO_END=9000;
+const q=new URLSearchParams(location.search);
+renderAt(q.get('t')?Number(q.get('t')):0);
+if(!q.has('t')){let t0=performance.now();(function loop(){const t=performance.now()-t0;renderAt(t);if(t<9000)requestAnimationFrame(loop);else{const iv=document.getElementById('intro');iv.style.opacity='0';setTimeout(()=>iv.remove(),520);}})();}
+
+</script>
+<script type="module">
+import './assets/site/planet.js';
+addEventListener('load',()=>{setTimeout(()=>{document.getElementById('tier').textContent='tier: '+(document.getElementById('plwrap').dataset.tier||'-');},1200)});
+</script>
+</body></html>
