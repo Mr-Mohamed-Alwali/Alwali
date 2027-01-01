@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/sections.css">
 <script src="assets/js/palette.js"></script>
 <script type="application/ld+json">
 {
@@ -131,6 +132,16 @@
 #aw-hero .aw-btn.aw-s{background:rgba(255,255,255,.05);color:#dfe8f3;border:1px solid rgba(255,255,255,.14)}
 #aw-hero .aw-tier{position:absolute;left:12px;bottom:10px;font-size:11px;color:#4d6584;z-index:9;direction:ltr}
 
+
+@media (min-width:1101px) and (max-width:1300px){
+  #aw-hero .aw-copy{max-width:40vw}
+  #aw-hero h1{font-size:54px}
+  #aw-hero .aw-lead{font-size:19px;max-width:34vw}
+  #aw-hero .aw-master{right:6%}
+  #aw-hero .pl-wrap{right:8%;width:min(64vw,760px)}
+  #aw-hero .aw-btn{font-size:17px;padding:14px 24px}
+}
+
 /* ===== البردية (إنترو فوق الصفحة) ===== */
 #intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;
   background:radial-gradient(70% 60% at 50% 45%,#13263f 0%,#0b1a2e 45%,#070d18 100%);
@@ -167,7 +178,7 @@
   transform:rotate(-14deg);transform-origin:top center}
 
 /* ===== الموبايل: ترتيب رأسي، مفيش تراكب، مفيش سكرول أفقي ===== */
-@media (max-width:900px){
+@media (max-width:1100px){
   #aw-hero{height:calc(100vh - var(--aw-hdr,0px)); height:calc(100dvh - var(--aw-hdr,0px));
     display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
     padding:22px 18px 0}
@@ -192,13 +203,13 @@
   #intro .stage{position:absolute; left:50%; top:50%;
     transform:translate(-50%,-50%) scale(var(--s,1)); transform-origin:center center}
 }
-@media (max-width:900px) and (max-height:700px){
+@media (max-width:1100px) and (max-height:700px){
   #aw-hero h1{font-size:clamp(23px,6.6vw,29px); margin-top:10px}
   #aw-hero .aw-lead{font-size:14px; margin-top:9px}
   #aw-hero .aw-cta{margin-top:12px}
   #aw-hero .aw-btn{padding:11px 14px; font-size:14px}
 }
-@media (max-width:380px){
+@media (max-width:420px){
   #aw-hero h1{font-size:24px}
   #aw-hero .aw-lead{font-size:14px}
   #aw-hero .aw-btn{font-size:14px; padding:12px 10px}
@@ -315,38 +326,81 @@
   </section>
 
   <!-- ============ ليه معانا ============ -->
-  <section class="section" id="why" style="padding-top:0">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <div>
-          <span class="kicker">ليه مع <span data-brand="teacher"></span>؟</span>
-          <h2 data-edit="home.why.title">أربع حاجات بتفرق فعلًا</h2>
-        </div>
-      </div>
-      <div class="why-grid">
-        <article class="why-card reveal">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h11a2 2 0 0 1 2 2v13a3 3 0 0 0 3 3H8a2 2 0 0 1-2-2V3Z"/><path d="M9 7h7M9 11h7M9 15h4"/></svg></div>
-          <h3 data-edit="home.why.1.t">شرح على شكل حكاية</h3>
-          <p data-edit="home.why.1.x">مش تواريخ وأرقام تتحفظ. كل درس بيبدأ بقصة وبيوصل للفكرة، فالمعلومة تثبت.</p>
-        </article>
-        <article class="why-card reveal">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/></svg></div>
-          <h3 data-edit="home.why.2.t">ملزمة PDF مع كل درس</h3>
-          <p data-edit="home.why.2.x">مش محتاج تكتب ورا الشرح. نزّل الملزمة وذاكر منها، وراجع قبل الامتحان في دقايق.</p>
-        </article>
-        <article class="why-card reveal">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/><circle cx="7" cy="12" r="2"/><circle cx="17" cy="12" r="2"/><path d="M7 10V6M17 14v4"/></svg></div>
-          <h3 data-edit="home.why.3.t">خط زمني يلمّ المنهج</h3>
-          <p data-edit="home.why.3.x">كل وحدة ليها خط زمني يوضّح الأحداث ورا بعضها، فمش هتتلخبط بين التواريخ.</p>
-        </article>
-        <article class="why-card reveal">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Z"/><path d="M8.8 8.4c.3-.6.6-.6.9-.6h.6c.2 0 .5 0 .7.5l.7 1.6c.1.3 0 .5-.2.7l-.5.6c-.2.2-.3.3-.1.6.5.8 1.2 1.4 2 1.8.3.2.5.1.6-.1l.5-.6c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .5-.3 1.2-.6 1.4-.4.3-1 .5-1.7.4-1.4-.3-3-1.2-4.3-2.4-1-1-1.9-2.2-2.1-3.3-.1-.7 0-1.4.4-1.8Z"/></svg></div>
-          <h3 data-edit="home.why.4.t">دعم جوه المنصة</h3>
-          <p data-edit="home.why.4.x">سؤال في درس؟ افتح دعم المنصة من أي صفحة وهتلاقي رد. الواتساب للطوارئ بس.</p>
-        </article>
+  <!-- ============ ليه معانا — ستة أسباب (النسخة الجديدة) ============ -->
+<section class="section" id="why" style="padding-top:0">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="kicker">ليه مع <span data-brand="teacher"></span>؟</span>
+        <h2 data-edit="home.why6.title">ستة أسباب تخليك تذاكر هنا</h2>
+        <p data-edit="home.why6.text">كل حاجة محتاجها في مكان واحد: شرح، ملزمة، امتحان، ومتابعة.</p>
       </div>
     </div>
-  </section>
+
+    <div class="why6 p-blue">
+      <article class="why6-card v-mid">
+        <span class="why6-num">1</span>
+        <span class="why6-art"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="5" y="9" width="38" height="26" rx="4" fill="currentColor" fill-opacity=".10"/>
+          <path d="M20 17.5v9l8-4.5-8-4.5Z" fill="currentColor" fill-opacity=".28"/>
+          <path d="M17 41h14M24 35v6"/></svg></span>
+        <span class="why6-line">فيديوهات شرح لكل درس</span>
+      </article>
+
+      <article class="why6-card v-dark">
+        <span class="why6-num">2</span>
+        <span class="why6-art"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 6h17l7 7v29a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z" fill="currentColor" fill-opacity=".10"/>
+          <path d="M29 6v8h7"/>
+          <path d="M16 22h14M16 29h14M16 36h8"/></svg></span>
+        <span class="why6-line">ملزمة PDF مع كل درس</span>
+      </article>
+
+      <article class="why6-card v-light">
+        <span class="why6-num">3</span>
+        <span class="why6-art"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="10" y="7" width="28" height="34" rx="3" fill="currentColor" fill-opacity=".10"/>
+          <rect x="18" y="4" width="12" height="6" rx="2" fill="currentColor" fill-opacity=".22"/>
+          <path d="M16 18h9M16 25h9M16 32h6"/>
+          <path d="m30 18 2.5 2.5L37 16M30 31l2.5 2.5L37 29"/></svg></span>
+        <span class="why6-line">امتحان بعد كل درس</span>
+      </article>
+
+      <article class="why6-card v-light">
+        <span class="why6-num">4</span>
+        <span class="why6-art"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 24h36"/>
+          <circle cx="13" cy="24" r="4" fill="currentColor" fill-opacity=".18"/>
+          <circle cx="24" cy="24" r="4" fill="currentColor" fill-opacity=".18"/>
+          <circle cx="35" cy="24" r="4" fill="currentColor" fill-opacity=".18"/>
+          <path d="M13 20V12M24 20v-6M35 20V10"/></svg></span>
+        <span class="why6-line">خط زمني يلمّ المنهج</span>
+      </article>
+
+      <article class="why6-card v-dark">
+        <span class="why6-num">5</span>
+        <span class="why6-art"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 26v-3a14 14 0 0 1 28 0v3"/>
+          <rect x="5" y="25" width="7" height="11" rx="3" fill="currentColor" fill-opacity=".18"/>
+          <rect x="36" y="25" width="7" height="11" rx="3" fill="currentColor" fill-opacity=".18"/>
+          <path d="M38 36v2a4 4 0 0 1-4 4h-7"/>
+          <circle cx="24" cy="42" r="2.5" fill="currentColor" fill-opacity=".3"/></svg></span>
+        <span class="why6-line">دعم جوه المنصة</span>
+      </article>
+
+      <article class="why6-card v-mid">
+        <span class="why6-num">6</span>
+        <span class="why6-art"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 40h34"/>
+          <rect x="10" y="26" width="7" height="14" rx="2" fill="currentColor" fill-opacity=".12"/>
+          <rect x="21" y="18" width="7" height="22" rx="2" fill="currentColor" fill-opacity=".18"/>
+          <rect x="32" y="10" width="7" height="30" rx="2" fill="currentColor" fill-opacity=".25"/>
+          <path d="m11 20 8-5 7 3 9-8"/></svg></span>
+        <span class="why6-line">متابعة تقدمك في كل درس</span>
+      </article>
+    </div>
+  </div>
+</section>
 
   <!-- ============ الخط الزمني ============ -->
   <section class="section" style="padding-top:0">
@@ -489,6 +543,9 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/nav-slim.js"></script>
+<script src="assets/js/slider.js"></script>
+<script src="assets/js/front-messages.js"></script>
 <script src="assets/js/anytext.js"></script>
 <script src="assets/js/card.js"></script>
 <script src="assets/js/avatar.js"></script>
@@ -724,6 +781,8 @@ addEventListener('resize', fitStage);
 addEventListener('orientationchange', fitStage);
 const q=new URLSearchParams(location.search);
 renderAt(q.get('t')?Number(q.get('t')):0);
+/* شبكة أمان: الإنترو بيقفل في كل الأحوال حتى لو الحركة اتعلّقت */
+setTimeout(function(){var iv=document.getElementById('intro');if(iv){iv.style.opacity='0';setTimeout(function(){if(iv.parentNode)iv.parentNode.removeChild(iv);},520);}},9600);
 if(!q.has('t')){let t0=performance.now();(function loop(){const t=performance.now()-t0;renderAt(t);if(t<9000)requestAnimationFrame(loop);else{const iv=document.getElementById('intro');iv.style.opacity='0';setTimeout(()=>iv.remove(),520);}})();}
 /* ارتفاع الهيدر عشان الهيرو ياخد باقي الشاشة بالظبط */
 function awHdr(){var hd=document.getElementById("site-header");var h=(hd&&hd.offsetHeight)||0;document.documentElement.style.setProperty("--aw-hdr",h+"px");}
