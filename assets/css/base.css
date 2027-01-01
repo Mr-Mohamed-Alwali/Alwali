@@ -84,8 +84,8 @@
   --azure:#E7F8FD;         /* --color-azure: خلفية الهيرو في الوضع النهاري */
   --pill:999px;
 
-  --font-body:"IBM Plex Sans Arabic","Tajawal",system-ui,sans-serif;
-  --font-display:"IBM Plex Sans Arabic","Tajawal",system-ui,sans-serif;
+  --font-body:"Palestine","IBM Plex Sans Arabic","Tajawal",system-ui,sans-serif;
+  --font-display:"Palestine","IBM Plex Sans Arabic","Tajawal",system-ui,sans-serif;
   --font-script:"Aref Ruqaa",serif;
 
   --wrap:1180px;
