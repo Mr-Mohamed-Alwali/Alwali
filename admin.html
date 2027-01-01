@@ -94,6 +94,28 @@
   .admin-item .row-actions{flex:1 1 100%; justify-content:flex-start; margin-top:8px}
 }
 
+/* ===== محرر بار اللينكات ===== */
+.nav-row{display:grid; grid-template-columns:26px 1.1fr 1fr auto; gap:8px; align-items:center; margin-bottom:8px}
+.nav-row .nav-grip{color:var(--muted); font-size:.9rem; text-align:center; user-select:none}
+.nav-row .input{padding:8px 10px; font-size:.86rem}
+.nav-row-acts{display:flex; gap:5px; align-items:center}
+.nav-row-acts .mini-btn{padding:5px 9px; font-size:.8rem; line-height:1}
+@media (max-width:700px){
+  .nav-row{grid-template-columns:1fr; gap:6px; padding:10px; border:1px solid var(--line); border-radius:12px}
+  .nav-row .nav-grip{display:none}
+  .nav-row-acts{justify-content:flex-end}
+}
+/* ===== نافذة تأكيد حذف حساب طالب ===== */
+.del-scrim{position:fixed; inset:0; background:rgba(4,8,16,.72); z-index:200; display:grid; place-items:center; padding:16px}
+.del-scrim[hidden]{display:none}
+.del-card{width:min(440px,100%); background:var(--surface-solid,#0D549B); border:1px solid var(--line-strong); border-radius:18px; padding:20px; box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.del-card h3{margin:0 0 8px; font-size:1.05rem}
+.del-card p{margin:0 0 14px; font-size:.84rem; line-height:1.8; color:var(--text); opacity:.9}
+.del-card label{display:block; font-size:.82rem; font-weight:700; margin-bottom:7px}
+.del-card .del-actions{display:flex; gap:9px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap}
+.del-ok{background:#E5484D; border-color:#E5484D; color:#fff}
+.del-ok:disabled{opacity:.45; cursor:not-allowed}
+
 /* ===== مسار الكورسات: الأبواب / الصفوف / الباقة / المحاضرة ===== */
 .scr-head{display:flex; align-items:flex-start; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:16px}
 .scr-head h2{font-size:1.15rem; margin:0 0 4px}
@@ -177,6 +199,7 @@
       <div class="btn-row">
         <a class="btn btn-primary btn-sm" href="index.html?edit=1" target="_blank" rel="noopener" title="عدّل النصوص والصور والصفحة زي ما هي قدامك">عدّل الموقع</a>
         <a class="btn btn-ghost btn-sm" href="index.html" target="_blank">شوف الموقع</a>
+        <button class="btn btn-ghost btn-sm" type="button" id="preview-student" title="افتح صفحة الطالب زي ما هو بيشوفها">معاينة كطالب</button>
         <button class="btn btn-ghost btn-sm" id="logout">خروج</button>
       </div>
     </div>
@@ -217,9 +240,10 @@
             </div>
           </div>
           <div class="adm-group" data-g="site">
-            <button type="button" class="adm-gh" data-gh="site"><span class="adm-gh-t">الموقع</span><span class="adm-gh-n">6</span><span class="adm-gh-c">›</span></button>
+            <button type="button" class="adm-gh" data-gh="site"><span class="adm-gh-t">الموقع</span><span class="adm-gh-n">7</span><span class="adm-gh-c">›</span></button>
             <div class="adm-gb">
               <button type="button" data-panel="content" data-scope="site" data-kw="نصوص صور محتوى">محتوى الموقع</button>
+              <button type="button" data-panel="content" data-scope="site" data-jump="nav" data-kw="بار لينكات لون لوجو هيدر المستر">البار وصفحة المستر</button>
               <button type="button" data-panel="signup" data-scope="site" data-kw="تعليمات تسجيل مودال">تعليمات التسجيل</button>
               <button type="button" data-panel="home" data-scope="site" data-kw="الرئيسية">تحرير الرئيسية</button>
               <button type="button" data-panel="palette" data-scope="site" data-kw="الوان شعار">الصور والألوان</button>
@@ -659,6 +683,20 @@
         <p class="muted" style="font-size:.8rem; margin:12px 0 0">
           «عدّل الموقع» بيفتح الصفحة الرئيسية في وضع التعديل: دوس على أي نص واكتب مكانه، أو على أي صورة وارفع غيرها،
           وكل التعديلات بتتحفظ مرة واحدة بزر «حفظ». كروت الكورسات فيها زرار «تعديل الكورس» بيفتح الاسم والسعر والغلاف.
+        </p>
+      </div>
+      <div class="card-panel" id="nav-editor" style="margin-bottom:16px">
+        <div class="section-head" style="margin-bottom:10px">
+          <div>
+            <h2 style="font-size:1.15rem; margin:0">بار اللينكات</h2>
+            <p style="font-size:.84rem; margin:4px 0 0">أسماء الأقسام وترتيبها — زوّد لينك أو شيله، وطلّع/نزّل بالأسهم. التغيير بيظهر في كل الصفحات.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="nav-add">+ ضيف لينك</button>
+        </div>
+        <div id="nav-rows"></div>
+        <p class="muted" style="font-size:.8rem; margin:10px 0 0">
+          لون البار ولون الخط واللوجو اللي على الشمال: تحت في «لينكات القائمة» ← «لون البار» و«لون خط اللينكات» و«الصورة/اللوجو».
+          كل التعديلات هنا بتتحفظ بنفس زرار «حفظ التعديلات».
         </p>
       </div>
       <div id="content-groups"></div>
@@ -1172,6 +1210,64 @@
     });
   }
 
+  /* ---------- نافذة تأكيد حذف حساب طالب ---------- */
+  function delModal() {
+    let m = document.getElementById("del-scrim");
+    if (m) return m;
+    m = document.createElement("div");
+    m.id = "del-scrim";
+    m.className = "del-scrim";
+    m.hidden = true;
+    m.innerHTML = `<div class="del-card" role="dialog" aria-modal="true" aria-labelledby="del-title">
+      <h3 id="del-title">حذف حساب <span id="del-name"></span></h3>
+      <p>هيتشال الحساب وكل اللي عليه: الاشتراكات، الدروس اللي شافها، الواجبات، محاولات الامتحانات، الإشعارات، وأسئلة الدعم.
+         <b>مفيش رجوع بعد كده.</b></p>
+      <label for="del-word">اكتب كلمة «حذف» عشان تأكد</label>
+      <input class="input" id="del-word" placeholder="حذف" autocomplete="off" spellcheck="false">
+      <div class="del-actions">
+        <button class="btn btn-ghost btn-sm" type="button" id="del-cancel">إلغاء</button>
+        <button class="btn btn-sm del-ok" type="button" id="del-ok" disabled>احذف نهائي</button>
+      </div>
+    </div>`;
+    document.body.appendChild(m);
+    return m;
+  }
+
+  function askDeleteStudent(st) {
+    const m = delModal();
+    const nameEl = m.querySelector("#del-name");
+    const inp = m.querySelector("#del-word");
+    const ok = m.querySelector("#del-ok");
+    const cancel = m.querySelector("#del-cancel");
+    nameEl.textContent = st.full_name || st.phone || "الطالب";
+    inp.value = "";
+    ok.disabled = true;
+    ok.textContent = "احذف نهائي";
+    m.hidden = false;
+    document.body.classList.add("adm-locked");
+    setTimeout(() => inp.focus(), 50);
+
+    const close = () => { m.hidden = true; document.body.classList.remove("adm-locked"); inp.value = ""; ok.disabled = true; };
+    const check = () => { ok.disabled = inp.value.trim() !== "حذف"; };
+    inp.oninput = check;
+    inp.onkeydown = e => { if (e.key === "Enter" && !ok.disabled) ok.click(); };
+    cancel.onclick = close;
+    m.onclick = e => { if (e.target === m) close(); };
+    ok.onclick = async () => {
+      if (inp.value.trim() !== "حذف") return;
+      ok.disabled = true; ok.textContent = "بيحذف…";
+      try {
+        await DB.admin.deleteStudent(st.id);
+        close();
+        toast("الحساب اتحذف خالص — مفيش رجوع", "ok");
+        await refresh();
+      } catch (e) {
+        ok.disabled = false; ok.textContent = "احذف نهائي";
+        toast(e.message || "حصلت مشكلة في الحذف", "err");
+      }
+    };
+  }
+
   async function loadStudents() {
     students = await DB.admin.students();
     /* رسالة الواتساب الجاهزة (من محتوى الموقع → رسالة الواتساب الجاهزة للطالب) */
@@ -1183,6 +1279,9 @@
     const waFor = s => UI.waLinkTo(s.phone, waTpl.replace(/\{name\}/g, String(s.full_name || "").trim() || "يا بطل"));
     const q = (document.getElementById("student-search").value || "").trim().toLowerCase();
     const list = students.filter(s => !q || [s.full_name, s.email, s.phone].join(" ").toLowerCase().includes(q));
+    /* حذف الحساب: للأدمن الكامل بس */
+    const isFull = (() => { try { return DB.can("full"); } catch (e) { return false; } })();
+    window.__fullAdmin = isFull;
     document.getElementById("pay-student").innerHTML = students
       .filter(s => s.role !== "admin")
       .map(s => `<option value="${s.id}">${esc(s.full_name || s.email)}</option>`).join("");
@@ -1225,6 +1324,7 @@
             </select>
             <button class="mini-btn" data-activate="${s.id}">فعّل الكورس</button>
             <a class="mini-btn" target="_blank" rel="noopener" ${waHref ? `href="${esc(waHref)}" title="ابعت للطالب على واتساب"` : `aria-disabled="true" title="الطالب مالوش رقم محفوظ" style="opacity:.55;cursor:not-allowed"`} ${waHref ? "" : `onclick="return false"`}>${waHref ? "واتساب" : "مفيش رقم"}</a>
+            ${isFull && s.role !== "admin" ? `<button class="mini-btn danger" type="button" data-del-student="${s.id}" title="حذف الحساب وكل بياناته">حذف الحساب</button>` : ""}
           </div>
         </div>`;
     }).join("") : `<div class="empty">مفيش طلبة مسجلين لسه.</div>`;
@@ -1251,6 +1351,25 @@
       try { await DB.admin.setSub({ student_id: b.dataset.activate, course_id: sel.value, status: "active" }); toast("اتفعّل ✅", "ok"); await refresh(); }
       catch (e) { toast(e.message, "err"); }
     });
+
+    /* حذف الحساب */
+    document.querySelectorAll("[data-del-student]").forEach(b => b.onclick = () => {
+      const st = students.find(x => x.id === b.dataset.delStudent) || { id: b.dataset.delStudent };
+      askDeleteStudent(st);
+    });
+
+    /* معاينة كطالب: بيفتح صفحة الطالب في تاب جديد بنفس الشكل اللي هو بيشوفه */
+    const pvBtn = document.getElementById("preview-student");
+    if (pvBtn) pvBtn.onclick = () => {
+      const sel = document.getElementById("pay-student");
+      let id = (sel && sel.value) || "";
+      if (!id) {
+        const first = (students || []).find(x => x.role !== "admin");
+        id = first ? first.id : "";
+      }
+      if (!id) return toast("مفيش طالب تختاره — اعمل حساب طالب الأول", "err");
+      window.open("dashboard.html?preview=" + encodeURIComponent(id), "_blank", "noopener");
+    };
   }
 
   async function loadLessons() {
@@ -1597,6 +1716,21 @@
         </div>`;
     }
 
+    if (it.type === "color") {
+      const hex = /^#[0-9a-fA-F]{3,8}$/.test(String(val || "").trim()) ? String(val).trim() : "#0B84FF";
+      return `
+        <div class="content-field" data-k="${it.k}">
+          <label>${esc(it.label)}${changed ? ` <span class="badge badge-pending" style="font-size:.66rem">معدّل</span>` : ""}</label>
+          <div style="display:flex; gap:10px; align-items:center">
+            <input type="color" data-color-pick="${it.k}" value="${hex}"
+              style="width:46px; height:38px; padding:2px; border:1px solid var(--line); border-radius:10px; background:var(--card); cursor:pointer">
+            <input class="input" data-field="${it.k}" dir="ltr" value="${esc(val)}" style="max-width:130px; font-family:ui-monospace,monospace">
+            ${changed ? `<button type="button" class="mini-btn danger" data-reset="${it.k}">رجّع الافتراضي</button>` : ""}
+          </div>
+          ${it.note ? `<p class="muted" style="font-size:.76rem; margin:6px 0 0">${esc(it.note)}</p>` : ""}
+        </div>`;
+    }
+
     if (it.type === "range") {
       const min = it.min != null ? it.min : 0;
       const max = it.max != null ? it.max : 100;
@@ -1627,6 +1761,73 @@
       </div>`;
   }
 
+  /* ---------- محرر بار اللينكات (الترتيب / الإضافة / الحذف) ---------- */
+  let navList = [];
+
+  function navSavedList() {
+    const raw = savedContent["nav.items"];
+    if (raw) {
+      try { const a = JSON.parse(raw); if (Array.isArray(a) && a.length) return a.map(x => ({ label: x.label || "", href: x.href || "#" })); } catch (e) { }
+    }
+    return null;
+  }
+  function navDefaultList() {
+    return (window.UI && UI.navList ? UI.navList() : []).map(x => ({ label: x.label || "", href: x.href || "#" }));
+  }
+  function navLoad() {
+    const saved = navSavedList();
+    navList = (saved || navDefaultList()).map(x => ({ label: String(x.label || ""), href: String(x.href || "#") }));
+  }
+  function navPush() {
+    const cur = JSON.stringify(navList.map(x => ({ label: String(x.label || "").trim(), href: String(x.href || "#").trim() })));
+    const saved = navSavedList();
+    if (saved && JSON.stringify(saved) === cur) delete draft["nav.items"];
+    else if (!saved && cur === JSON.stringify(navDefaultList())) delete draft["nav.items"];
+    else draft["nav.items"] = cur;
+    setStatus();
+  }
+  function navRender() {
+    const box = document.getElementById("nav-rows");
+    if (!box) return;
+    box.innerHTML = navList.map((n, i) => `
+      <div class="nav-row" data-i="${i}">
+        <span class="nav-grip">⋮⋮</span>
+        <input class="input" data-nav-label="${i}" value="${esc(n.label)}" placeholder="اسم اللينك">
+        <input class="input" data-nav-href="${i}" dir="ltr" value="${esc(n.href)}" placeholder="index.html">
+        <div class="nav-row-acts">
+          <button type="button" class="mini-btn" data-nav-up="${i}" title="طلّع">↑</button>
+          <button type="button" class="mini-btn" data-nav-down="${i}" title="نزّل">↓</button>
+          <button type="button" class="mini-btn danger" data-nav-del="${i}" title="شيل">✕</button>
+        </div>
+      </div>`).join("") || `<div class="empty">مفيش لينكات — دوس «ضيف لينك».</div>`;
+
+    box.querySelectorAll("[data-nav-label]").forEach(inp => inp.oninput = () => {
+      navList[+inp.dataset.navLabel].label = inp.value; navPush();
+    });
+    box.querySelectorAll("[data-nav-href]").forEach(inp => inp.oninput = () => {
+      navList[+inp.dataset.navHref].href = inp.value; navPush();
+    });
+    box.querySelectorAll("[data-nav-up]").forEach(b => b.onclick = () => {
+      const i = +b.dataset.navUp; if (i < 1) return;
+      const t = navList[i - 1]; navList[i - 1] = navList[i]; navList[i] = t; navPush(); navRender();
+    });
+    box.querySelectorAll("[data-nav-down]").forEach(b => b.onclick = () => {
+      const i = +b.dataset.navDown; if (i >= navList.length - 1) return;
+      const t = navList[i + 1]; navList[i + 1] = navList[i]; navList[i] = t; navPush(); navRender();
+    });
+    box.querySelectorAll("[data-nav-del]").forEach(b => b.onclick = () => {
+      const i = +b.dataset.navDel;
+      if (navList.length < 2) return toast("سيب لينك واحد على الأقل", "err");
+      navList.splice(i, 1); navPush(); navRender();
+    });
+  }
+  document.getElementById("nav-add").onclick = () => {
+    navList.push({ label: "لينك جديد", href: "index.html" });
+    navPush(); navRender();
+    const last = document.querySelector(`[data-nav-label="${navList.length - 1}"]`);
+    if (last) { last.focus(); last.select && last.select(); }
+  };
+
   function renderContent(filter) {
     const q = (filter || "").trim().toLowerCase();
     const box = document.getElementById("content-groups");
@@ -1651,6 +1852,20 @@
     box.querySelectorAll("[data-field]").forEach(el => {
       el.oninput = () => {
         const k = el.dataset.field;
+        const base = savedContent[k] !== undefined ? savedContent[k] : (SC.defaults[k] || "");
+        if (el.value === base) delete draft[k];
+        else draft[k] = el.value;
+        const pick = box.querySelector(`[data-color-pick="${k}"]`);
+        if (pick && /^#[0-9a-fA-F]{6}$/.test(el.value.trim())) pick.value = el.value.trim();
+        setStatus();
+      };
+    });
+
+    box.querySelectorAll("[data-color-pick]").forEach(el => {
+      el.oninput = () => {
+        const k = el.dataset.colorPick;
+        const txt = box.querySelector(`[data-field="${k}"]`);
+        if (txt) txt.value = el.value;
         const base = savedContent[k] !== undefined ? savedContent[k] : (SC.defaults[k] || "");
         if (el.value === base) delete draft[k];
         else draft[k] = el.value;
@@ -1716,6 +1931,8 @@
       savedContent = (await DB.content()) || {};
       contentLoaded = true;
     }
+    navLoad();
+    navRender();
     renderContent(document.getElementById("content-search").value);
     setStatus();
   }
@@ -3147,6 +3364,10 @@
     if (b.dataset.quick) setTimeout(function () { quick(b.dataset.quick); }, 80);
     if (b.dataset.jump === "top") setTimeout(function () { jumpContent("الأوائل"); }, 80);
     if (b.dataset.jump === "faq") setTimeout(function () { jumpFaq(0); }, 80);
+    if (b.dataset.jump === "nav") setTimeout(function () {
+      var el = document.getElementById("nav-editor");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
   });
 
   /* ---------- الاختصارات ---------- */
