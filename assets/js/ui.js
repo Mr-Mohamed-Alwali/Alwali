@@ -218,7 +218,8 @@
     { href: "bundles.html", key: "nav.bundles", label: "الباقات" },
     { href: "index.html#why", key: "nav.why", label: "ليه معانا؟" },
     { href: "index.html#faq", key: "nav.faq", label: "الأسئلة الشائعة" },
-    { href: "science.html", key: "nav.science", label: "دعم الطلاب", sub: "المحتوى العلمي", subKey: "nav.science_sub" }
+    { href: "science.html", key: "nav.science", label: "دعم الطلاب", sub: "المحتوى العلمي", subKey: "nav.science_sub" },
+    { href: "about.html", key: "nav.about", label: "عن المستر" }
   ];
   /* صفحات الأدمن بتتضاف على القائمة — بالترتيب اللي هو ظابطه */
   let PAGES = [];
@@ -230,6 +231,26 @@
       sub: pg.subtitle || ""
     }));
     return NAV_BASE.concat(extra);
+  }
+
+  /* قائمة اللينكات النهائية: اللي الأدمن ظابطها في «بار اللينكات» الأول،
+     ولو مفيش، بترجع للقائمة الأصلية + الصفحات. */
+  function navList() {
+    try {
+      const raw = t("nav.items");
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          const out = arr.map(x => ({
+            label: String((x && x.label) || "").trim(),
+            href: String((x && x.href) || "#").trim(),
+            sub: String((x && x.sub) || "").trim()
+          })).filter(x => x.label);
+          if (out.length) return out;
+        }
+      }
+    } catch (e) { }
+    return navItems().map(x => ({ label: x.label, href: x.href, sub: x.sub || "", key: x.key, subKey: x.subKey }));
   }
 
   /* ---------- الإشعارات: جرس + قايمة + تشغيل إشعارات المتصفح ---------- */
@@ -395,10 +416,10 @@
     if (!host) return;
     const p = DB.me();
     const here = location.pathname.split("/").pop() || "index.html";
-    const NAV = navItems();
+    const NAV = navList();
     const linkHTML = n => n.sub
-      ? `<a href="${n.href}" class="nav-two${n.href === here ? " is-active" : ""}"><span data-edit="${n.key}">${n.label}</span><span class="nav-sub" data-edit="${n.subKey || ""}">${n.sub}</span></a>`
-      : `<a href="${n.href}" class="${n.href === here ? "is-active" : ""}" data-edit="${n.key}">${n.label}</a>`;
+      ? `<a href="${n.href}" class="nav-two${n.href === here ? " is-active" : ""}"><span data-edit="${n.key || ""}">${n.label}</span><span class="nav-sub" data-edit="${n.subKey || ""}">${n.sub}</span></a>`
+      : `<a href="${n.href}" class="${n.href === here ? "is-active" : ""}" data-edit="${n.key || ""}">${n.label}</a>`;
     const links = NAV.map(linkHTML).join("");
 
     const actions = p
@@ -450,6 +471,23 @@
         ${p ? `<button class="btn btn-ghost btn-block" data-logout>خروج</button>`
             : `<a class="btn btn-brand" href="login.html#register">حساب جديد</a><a class="btn btn-ghost" href="login.html">تسجيل الدخول</a>`}
       </div>`;
+
+    /* ألوان البار واللوجو من إدارة المنصة */
+    try {
+      const barC = t("nav.bar_color"), inkC = t("nav.text_color"), navLogo = t("nav.logo");
+      const hdrEl = host.querySelector(".site-header");
+      if (hdrEl) {
+        if (barC) hdrEl.style.setProperty("--nav-bg", barC);
+        if (inkC) {
+          hdrEl.style.setProperty("--nav-ink", inkC);
+          host.querySelectorAll(".nav-links a, .nav-two").forEach(a => { a.style.color = inkC; });
+        }
+        if (navLogo) {
+          const mark = hdrEl.querySelector(".brand .brand-mark");
+          if (mark) { mark.classList.add("has-logo"); mark.innerHTML = `<img src="${esc(navLogo)}" alt="">`; }
+        }
+      }
+    } catch (e) { }
 
     applyTheme(currentTheme());
     document.querySelectorAll("[data-theme-toggle]").forEach(b => b.onclick = () =>
@@ -705,13 +743,21 @@
     return w[n] || ("رقم " + n);
   }
 
-  window.UI = { icon, esc, param, dur, num, waLink, waNumber, waLinkTo, ytId, toast, reveal, applyTheme, brand, gradeName,
+  window.UI = { icon, esc, param, dur, num, waLink, waNumber, waLinkTo, ytId, toast, reveal, applyTheme, brand, gradeName, navList,
     content: () => contentMap,
                 t, applyContent, cover, courseCard, dateShort, ordinal, seo, slugify, slugPath, content: () => contentMap };
 
   window.UI.boot = async function (opts) {
     opts = opts || {};
     await DB.loadProfile();
+    /* معاينة الأدمن كطالب: dashboard.html?preview=<id> — قراءة بس */
+    try {
+      var pvId = new URLSearchParams(location.search).get("preview");
+      if (pvId && DB.isAdmin && DB.isAdmin() && DB.setViewAs) {
+        var pvP = await DB.setViewAs(pvId);
+        if (pvP) window.__PREVIEW = { id: pvP.id, name: pvP.full_name || "" };
+      }
+    } catch (e) { }
     await loadContent();
     try { PAGES = (DB.pages ? await DB.pages() : []) || []; } catch (e) { PAGES = []; }
     brand(document.body.dataset.title || "");
@@ -763,6 +809,10 @@
   }
   async function rest(path, opts) {
     opts = opts || {};
+    /* في وضع المعاينة مفيش أي كتابة في الداتابيز */
+    if (window.__PREVIEW && opts.method && String(opts.method).toUpperCase() !== "GET") {
+      throw new Error("وضع المعاينة للقراءة بس");
+    }
     var h = { apikey: KEY, "Content-Type": "application/json" };
     var t = token();
     h.Authorization = "Bearer " + (t || KEY);
@@ -1027,6 +1077,13 @@
     "body.x-app .dash-head{display:none}",
     "/* قايمة الكورسات مكررة: موجودة في الرئيسية، فمش بنعرضها تاني في تاب كورساتي */",
     "body.x-app .x-dup{display:none}",
+    "/* شريط وضع المعاينة (الأدمن بيشوف صفحة الطالب) */",
+    ".x-pv{position:sticky;top:0;z-index:120;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#F5C451;color:#3A2A00;padding:9px 14px;font-size:.84rem;font-weight:800}",
+    ".x-pv .x-pv-t{flex:1 1 auto}",
+    ".x-pv a{background:#3A2A00;color:#fff;text-decoration:none;padding:6px 13px;border-radius:9px;font-size:.78rem;font-weight:800}",
+    "body.x-preview main.section{padding-top:14px !important}",
+    "body.x-preview #push-card,body.x-preview #old-code-card,body.x-preview #logout,body.x-preview #gate-form{display:none !important}",
+    "body.x-preview #pv form,body.x-preview #pv input{display:none !important}",
     "/* لابتوب: نفس التابات بس بالعرض الأفقي تحت الهيدر */",
     "@media(min-width:900px){",
     ".x-tabbar{position:static;margin:0 0 18px;padding:0;gap:8px;justify-content:flex-start;background:transparent;border:0}",
@@ -1231,7 +1288,7 @@
       var a1 = document.createElement("a");
       a1.href = "page.html?s=terms"; a1.textContent = "الشروط والخصوصية"; a1.setAttribute("data-x-terms", "1");
       var a2 = document.createElement("a");
-      a2.href = "page.html?s=about"; a2.textContent = "عن المستر"; a2.setAttribute("data-x-terms", "1");
+      a2.href = "about.html"; a2.textContent = "عن المستر"; a2.setAttribute("data-x-terms", "1");
       col.appendChild(a1); col.appendChild(a2);
     });
   }
@@ -1298,11 +1355,23 @@
     try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
   }
 
+  /* شريط صغير فوق: انت بتشوف الصفحة زي ما الطالب بيشوفها */
+  function pvBar() {
+    if (document.querySelector(".x-pv")) return;
+    var p = window.__PREVIEW || {};
+    var b = document.createElement("div");
+    b.className = "x-pv";
+    b.innerHTML = "<span>وضع المعاينة — صفحة الطالب: " + esc(p.name || "بدون اسم") + "</span>" +
+      '<span class="x-pv-t"></span><a href="admin.html">رجوع للوحة</a>';
+    document.body.insertBefore(b, document.body.firstChild);
+  }
+
   async function dashboard() {
     if (PAGE !== "dashboard.html") return;
     var me = DB.me();
     if (!me) return;
     document.body.classList.add("x-app");
+    if (window.__PREVIEW) { document.body.classList.add("x-preview"); pvBar(); }
     wait("#x-home", function () {
       if ($("#x-home").dataset.on) return;
       $("#x-home").dataset.on = "1";
@@ -1617,7 +1686,7 @@
       '<div class="x-accbtns">' +
       '<a class="btn btn-ghost btn-sm" href="parent.html" target="_blank" rel="noopener">صفحة ولي الأمر</a>' +
       '<a class="btn btn-ghost btn-sm" href="page.html?s=terms">الشروط والخصوصية</a>' +
-      '<a class="btn btn-ghost btn-sm" href="page.html?s=about">عن المستر</a>' +
+      '<a class="btn btn-ghost btn-sm" href="about.html">عن المستر</a>' +
       '<button class="btn btn-ghost btn-sm" type="button" data-xlogout>خروج من الحساب</button>' +
       "</div>";
     var lo = $("[data-xlogout]", host);

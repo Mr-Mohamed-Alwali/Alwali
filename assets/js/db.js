@@ -790,6 +790,21 @@
     },
     me() { return profile; },
 
+    /* معاينة الأدمن كطالب: بنبدّل البروفايل مؤقتًا لبروفايل الطالب
+       (الصفحات بقت بتقرأ بياناته هو، والكتابة مقفولة في وضع المعاينة) */
+    async setViewAs(id) {
+      if (!id) return null;
+      if (!LIVE) {
+        const p = (demoLoad().profiles || []).find(x => x.id === id);
+        if (!p) return null;
+        profile = Object.assign({}, p); emit(); return profile;
+      }
+      const { data, error } = await sb.from("profiles").select("*").eq("id", id).maybeSingle();
+      if (error) throw error;
+      if (!data) return null;
+      profile = Object.assign({}, data); emit(); return profile;
+    },
+
     onChange(fn) {
       listeners.push(fn);
       if (LIVE) sb.auth.onAuthStateChange(() => { DB.loadProfile().then(() => fn(profile)); });
@@ -1149,6 +1164,35 @@
               "كورس " + ((c && c.title) || "") + " مفتوح على حسابك — ادخل وابدأ.",
               "course.html?id=" + course_id);
           } catch (e) { }
+        }
+        return data;
+      },
+
+      /* حذف حساب طالب نهائي — الأدمن الكامل بس (الدالة في الداتابيز بترفض غيره) */
+      async deleteStudent(id) {
+        if (!LIVE) {
+          const d = demoLoad();
+          const keys = ["student_id", "user_id", "referrer_id", "referred_id", "student"];
+          Object.keys(d).forEach(k => {
+            if (Array.isArray(d[k])) {
+              d[k] = d[k].filter(row => {
+                if (!row || typeof row !== "object") return true;
+                return !keys.some(kk => row[kk] === id);
+              });
+            }
+          });
+          d.profiles = (d.profiles || []).filter(p => p.id !== id);
+          demoSave(d);
+          return { ok: true };
+        }
+        const { data, error } = await sb.rpc("admin_delete_student", { p_id: id });
+        if (error) throw error;
+        if (!data || data.ok !== true) {
+          const code = (data && data.error) || "";
+          throw new Error(code === "admin" ? "الحذف للأدمن الكامل بس"
+            : code === "self" ? "مش ممكن تحذف حسابك انت"
+            : code === "linked" ? "فيه بيانات مربوطة بالطالب ومنعت الحذف — كلم الدعم"
+            : "الحساب مش موجود");
         }
         return data;
       },
