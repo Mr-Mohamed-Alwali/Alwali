@@ -15,8 +15,12 @@
 <body data-title="صفحتي">
 <div id="site-header"></div>
 
-<main class="section" style="padding-top:26px">
+<main class="section" style="padding-top:0">
   <div class="wrap">
+    <div id="x-apphead"></div>
+    <div id="x-tabbar"></div>
+    <div id="x-home"></div>
+    <div id="x-courses" class="hide">
     <div class="dash-head">
       <div class="dash-identity">
         <div class="dash-avatar" id="avatar">—</div>
@@ -74,10 +78,10 @@
       <div id="my-bundles" class="stack"></div>
     </div>
 
-    <div class="section-head" style="margin-bottom:14px">
+    <div class="section-head x-dup" style="margin-bottom:14px">
       <div><h2 style="font-size:1.25rem; margin:0">كورساتي</h2></div>
     </div>
-    <div id="mine" class="stack" style="margin-bottom:34px"></div>
+    <div id="mine" class="stack x-dup" style="margin-bottom:34px"></div>
 
     <div class="section-head" style="margin-bottom:14px">
       <div><h2 style="font-size:1.25rem; margin:0">مقفول لحد ما تشترك</h2></div>
@@ -113,6 +117,9 @@
       <div id="pv"><div class="pv-empty">بيتحمّل…</div></div>
     </div>
     </div><!-- /dash-body -->
+    </div><!-- /x-courses -->
+    <section id="x-grades" class="hide"></section>
+    <section id="x-account" class="hide"></section>
   </div>
 </main>
 

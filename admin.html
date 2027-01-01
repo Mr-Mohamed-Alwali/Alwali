@@ -196,7 +196,8 @@
           <div class="adm-group" data-g="money">
             <button type="button" class="adm-gh" data-gh="money"><span class="adm-gh-t">الطلاب والفلوس</span><span class="adm-gh-n">5</span><span class="adm-gh-c">›</span></button>
             <div class="adm-gb">
-              <button type="button" data-panel="students" data-scope="students" data-kw="طلبه طلبة اشتراك تفعيل" class="is-active">الطلاب والاشتراكات</button>
+              <button type="button" data-panel="overview" data-kw="نظرة سريعة ارقام ايراد طلبات نظرة عامة" class="is-active">نظرة سريعة</button>
+              <button type="button" data-panel="students" data-scope="students" data-kw="طلبه طلبة اشتراك تفعيل">الطلاب والاشتراكات</button>
               <button type="button" data-panel="payments" data-scope="students" data-kw="دفع فودافون كاش تحويل">المدفوعات</button>
               <button type="button" data-panel="bundles" data-scope="content" data-kw="باقات اسعار شهري">الباقات</button>
               <button type="button" data-panel="scodes" data-scope="codes" data-kw="اكواد طلاب">أكواد الطلاب</button>
@@ -247,7 +248,17 @@
 
 
     <!-- ============ الطلاب ============ -->
-    <section data-view="students">
+    <section data-view="overview">
+      <div class="card-panel">
+        <div class="section-head" style="margin-bottom:16px">
+          <div><h2 style="font-size:1.15rem; margin:0">نظرة سريعة</h2>
+            <p style="font-size:.84rem; margin:4px 0 0">كل اللي محتاج تعرفه النهاردة في شاشة واحدة.</p></div>
+        </div>
+        <div id="ov-body"><div class="empty">بيتحمّل…</div></div>
+      </div>
+    </section>
+
+    <section data-view="students" class="hide">
       <div class="card-panel">
         <div class="section-head" style="margin-bottom:16px">
           <div><h2 style="font-size:1.15rem; margin:0">الطلاب</h2>
