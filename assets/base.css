@@ -1,0 +1,440 @@
+/* =========================================================
+   منصة مستر صبحي — الأساسيات
+   RTL · خطوط عربية (Almarai) · وضع ليلي ونهاري
+   ========================================================= */
+
+/* =========================================================
+   الباليت الجديدة — منسوخة من bassthalk.com (light + dark)
+   القيم hex زي ما هي من الـcomputed styles على الموقع
+   ========================================================= */
+:root{
+  color-scheme: dark;
+
+  /* عائلة البراند الثابتة (تُستخدم على الخلفيات الغامقة في الوضعين) */
+  --olive-950:#080C14;   /* dark-0 */
+  --olive-900:#0E335D;   /* dodgerBlue-950 */
+  --olive-800:#013399;   /* mediumBlue */
+  --olive-700:#0D549B;   /* dodgerBlue-900 */
+  --olive-600:#0861C5;   /* dodgerBlue-800 */
+  --olive-500:#0694FF;   /* dodgerBlue */
+  --lime:#0080FF;        /* Dodger Blue */
+  --orange:#38BDF8;      /* sky-400 */
+  --cream:#F1F5F9;       /* slate-100 */
+  --cream-dim:#B5ECFF;   /* dodgerBlue-200 */
+
+  /* ===== توكنز الوضع الليلي (من bassthalk dark) ===== */
+  --bg:#080C14;          /* dark-0 — نفس خلفية bassthalk في الوضع الليلي (bg-outer/primary-container) */
+  --bg-grad-a:#080C14;   /* dark-0 */
+  --bg-grad-b:#080C14;   /* dark-0 */
+  --surface:#0D549B;     /* dark: bg-white -> dodgerBlue-900 */
+  --card:#0D549B;        /* dark: bg-white -> dodgerBlue-900 */
+  --surface-solid:#0D549B;
+  --surface-2:#0E335D;   /* dodgerBlue-950 */
+  --border:#1F2937;      /* dark-2 */
+  --line:#1F2937;        /* dark-2 */
+  --line-strong:#0694FF; /* dodgerBlue-600 */
+  --text:#FFFFFF;
+  --muted:#B5ECFF;       /* dodgerBlue-200 */
+  --primary:#0080FF;
+  --accent:#0080FF;
+  --gold:#D6F3FF;        /* dodgerBlue-100 */
+  --brand-text:#83E2FF;  /* dodgerBlue-300 */
+  --navy:#0E335D;        /* dodgerBlue-950 (dark surfaces) */
+  --navy-ink:#FFFFFF;
+  --warn:#FBBF24;        /* amber-400 */
+  --danger:#F43F5E;
+  --brand:#0080FF;
+  --brand-ink:#FFFFFF;
+  --cta:#0080FF;          /* أزرق الأزرار = brand الموقع المرجعي */
+  --cta-ink:#FFFFFF;
+  --shadow:0 26px 64px -32px rgba(0,0,0,.85);
+  --shadow-soft:0 12px 32px -20px rgba(0,0,0,.7);
+  /* غلاف الكورس لما مفيش صورة — نغمة هادية من عيلة الكارت نفسه */
+  --ph-bg:#0A3D6E;
+  --ph-bd:color-mix(in srgb, #FFFFFF 10%, transparent);
+  --ph-ink:#D8E3EC;
+  --ph-dim:#A6B7C6;
+  --ph-chip:color-mix(in srgb, #FFFFFF 8%, transparent);
+  --ph-chip-bd:color-mix(in srgb, #FFFFFF 13%, transparent);
+  --cash-bg:#111827;
+  --cash-bd:#0080FF;
+  --cash-label:#B5ECFF;
+  --cash-value:#83E2FF;
+  --demo-bg:#0E335D;
+  --demo-fg:#B5ECFF;
+  --demo-bd:#0694FF;
+  --grid-line:rgba(181,236,255,.10);
+  --hero-a:#013399;        /* mediumBlue — لون الأقسام الغامقة في المرجع */
+  --hero-b:#0E335D;        /* dodgerBlue-950 */
+  --cta-hero:#4BF7A1;      /* زر الهيرو = زر «حساب جديد» في المرجع (ink كحلي) */
+
+  --r-sm:10px;
+  --r:14px;
+  --r-lg:22px;
+  --r-xl:34px;
+  --ok:#4BF7A1;          /* mintGreen */
+  --ok-ink:#91FF85;      /* mintGreen-300 */
+  --ok-soft:rgba(75,247,161,.14);
+  --ok-line:rgba(75,247,161,.45);
+
+  /* توكنز المرجع (bassthalk.com) */
+  --mint:#4BF7A1;          /* #4BF7A1 — زر «حساب جديد» */
+  --mint-ink:#0E335D;      /* النص على المينت */
+  --mint-deep:#0A8308;     /* mintGreen-600 — أخضر مقروء على الأبيض */
+  --azure:#E7F8FD;         /* --color-azure: خلفية الهيرو في الوضع النهاري */
+  --pill:999px;
+
+  --font-body:"Palestine","IBM Plex Sans Arabic","Tajawal",system-ui,sans-serif;
+  --font-display:"Palestine","IBM Plex Sans Arabic","Tajawal",system-ui,sans-serif;
+  --font-script:"Aref Ruqaa",serif;
+
+  --wrap:1180px;
+  --pad:clamp(16px, 4vw, 28px);
+}
+
+/* ===== توكنز الوضع النهاري (من bassthalk light) ===== */
+[data-theme="light"]{
+  color-scheme: light;
+  --bg:#F3F4F6;            /* bg-outer-container */
+  --bg-grad-a:#FFFFFF;     /* استنتاج: تدرّج من نفس العائلة */
+  --bg-grad-b:#F3F4F6;
+  --surface:#FFFFFF;       /* bg-primary-container */
+  --card:#FFFFFF;
+  --surface-solid:#FFFFFF;
+  --surface-2:#D1D5DB;     /* secondary-container */
+  --border:#D1D5DB;        /* secondary-container */
+  --line:#D1D5DB;          /* secondary-container */
+  --line-strong:#9CA3AF;   /* grey-3 */
+  --text:#111827;
+  --muted:#6B7280;         /* --color-text-secondary */
+  --primary:#0080FF;
+  --accent:#0080FF;
+  --gold:#013399;
+  --brand-text:#0861C5;    /* dodgerBlue-800 — لون لينكات النص في المرجع */
+  --navy:#013399;
+  --navy-ink:#FFFFFF;
+  --warn:#B45309;          /* استنتاج */
+  --danger:#9F1239;        /* rose-800 */
+  --brand:#0080FF;
+  --brand-ink:#FFFFFF;
+  --cta:#0861C5;           /* dodgerBlue-800 — أزرار الأكشن في المرجع — أبيض عليه 6:1 */
+  --cta-ink:#FFFFFF;
+  --shadow:0 26px 60px -36px rgba(17,24,39,.18);
+  --shadow-soft:0 12px 28px -20px rgba(17,24,39,.16);
+  --ph-bg:#EEF1F5;
+  --ph-bd:color-mix(in srgb, #111827 10%, transparent);
+  --ph-ink:#374151;
+  --ph-dim:#6B7280;
+  --ph-chip:color-mix(in srgb, #111827 4%, transparent);
+  --ph-chip-bd:color-mix(in srgb, #111827 9%, transparent);
+  --cash-bg:#FFFFFF;
+  --cash-bd:#0080FF;
+  --cash-label:#6B7280;
+  --cash-value:#0861C5;
+  --demo-bg:#013399;
+  --demo-fg:#FFFFFF;
+  --demo-bd:#0861C5;
+  --grid-line:rgba(17,24,39,.07);
+  --hero-a:#013399;        /* mediumBlue — الأقسام الغامقة في المرجع */
+  --hero-b:#0E335D;
+  --cta-hero:#4BF7A1;      /* زر الهيرو = «حساب جديد» في المرجع */
+
+  --ok:#0A8308;            /* mintGreen-600 — مقروء على الأبيض */
+  --ok-ink:#0A8308;
+  --ok-soft:rgba(10,131,8,.08);
+  --ok-line:rgba(10,131,8,.35);
+  --mint:#4BF7A1;
+  --mint-ink:#0E335D;
+  --mint-deep:#0A8308;
+  --azure:#E7F8FD;
+}
+
+/* ===== باليت قديم (نسخة احتياطية للرجوع في ثانية) =====
+:root{
+  --olive-950:#0B1220; --olive-900:#101D35; --olive-800:#16233D;
+  --olive-700:#1D2C4A; --olive-600:#243654; --olive-500:#2E4265;
+  --lime:#C49A45; --orange:#D9B76A; --cream:#EFE7D6; --cream-dim:#C9BCA0;
+  --bg:#171717; --bg-grad-a:#211F1B; --bg-grad-b:#101010;
+  --surface:color-mix(in srgb, var(--cream) 6%, transparent);
+  --card:#1E1D1B; --surface-solid:#1E1D1B;
+  --surface-2:color-mix(in srgb, var(--cream) 10%, transparent);
+  --border:color-mix(in srgb, var(--cream) 18%, transparent);
+  --line:color-mix(in srgb, var(--cream) 18%, transparent);
+  --line-strong:color-mix(in srgb, var(--cream) 34%, transparent);
+  --text:#EFE7D6; --muted:#BDB09A;
+  --primary:#C49A45; --accent:#C49A45; --gold:#D9B76A; --brand-text:#D9B76A;
+  --navy:#101D35; --navy-ink:#EFE7D6;
+  --warn:#E3AC55; --danger:#FF9D9D;
+  --brand:#C49A45; --brand-ink:#171717; --cta:#C49A45; --cta-ink:#171717;
+  --cash-bg:color-mix(in srgb, var(--brand) 10%, transparent);
+  --cash-bd:color-mix(in srgb, var(--brand) 55%, transparent);
+  --cash-label:#C9BCA0; --cash-value:#D9B76A;
+  --demo-bg:#16233D; --demo-fg:#E7CE96;
+  --demo-bd:color-mix(in srgb, var(--brand) 45%, transparent);
+  --grid-line:color-mix(in srgb, var(--cream) 6%, transparent);
+}
+[data-theme="light"]{
+  --bg:#D8C7A0; --bg-grad-a:#E4D6B2; --bg-grad-b:#C7B488;
+  --surface:#E7DBBC; --card:#E7DBBC; --surface-solid:#E7DBBC; --surface-2:#D3C199;
+  --border:#B09C72; --line:#B09C72; --line-strong:#8B7749;
+  --text:#171717; --muted:#453C2D;
+  --primary:#C49A45; --accent:#C49A45; --gold:#5F4513; --brand-text:#5F4513;
+  --navy:#101D35; --navy-ink:#EFE7D6;
+  --warn:#734709; --danger:#8E2B2B;
+  --brand:#C49A45; --brand-ink:#171717; --cta:#C49A45; --cta-ink:#171717;
+  --cash-bg:#E7DBBC; --cash-bd:#8B7749; --cash-label:#453C2D; --cash-value:#4F3A0F;
+  --demo-bg:#101D35; --demo-fg:#EBD9AF; --demo-bd:#2E4265;
+  --grid-line:rgba(23,23,23,.07);
+}
+   ===== نهاية الباليت القديمة ===== */
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  font-size:15.8px;
+  font-weight:400;
+  line-height:1.7;
+  color:var(--text);
+  background:var(--bg);
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed; inset:0; z-index:-2;
+  background:var(--bg);            /* لون واحد صافي — من غير تدرّج */
+}
+body::after{ /* حبيبات خفيفة تعطي إحساس الورق */
+  content:"";
+  position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.5;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.045'/></svg>");
+}
+
+h1,h2,h3,h4{font-family:var(--font-display); line-height:1.35; margin:0 0 .5em; font-weight:700; letter-spacing:-.012em}
+h1{font-size:clamp(1.85rem, 4.6vw, 3.05rem); line-height:1.3}
+h2{font-size:clamp(1.4rem, 3.1vw, 2.1rem)}
+h3{font-size:clamp(1.05rem, 1.9vw, 1.26rem); font-weight:700}
+p{margin:0 0 1em}
+a{color:inherit; text-decoration:none}
+img{max-width:100%}
+svg{max-width:100%}
+svg:not([width]){width:1.15em; height:1.15em; flex:0 0 auto; vertical-align:-.16em}
+button{font-family:inherit}
+ul{margin:0; padding:0; list-style:none}
+
+.wrap{width:100%; max-width:var(--wrap); margin-inline:auto; padding-inline:var(--pad)}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.hide{display:none !important}
+.stack{display:grid; gap:12px}
+
+/* ============ أزرار ============ */
+.btn{
+  --btn-bg:var(--btn2-bg, var(--surface-2)); --btn-fg:var(--btn2-ink, var(--text)); --btn-bd:var(--line-strong);
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  padding:13px 24px; border-radius:12px;
+  background:var(--btn-bg); color:var(--btn-fg);
+  border:1px solid var(--btn-bd);
+  font-weight:700; font-size:.98rem; cursor:pointer;
+  transition:transform .18s ease, filter .18s ease, background .18s ease, box-shadow .18s ease;
+  white-space:nowrap;
+}
+.btn:hover{transform:translateY(-2px); filter:brightness(1.06)}
+[data-theme="light"] .btn:hover{filter:brightness(.94)}
+.btn:active{transform:translateY(0)}
+.btn:focus-visible{outline:2px solid var(--brand); outline-offset:3px}
+.btn-primary{--btn-bg:var(--cta); --btn-fg:var(--cta-ink); --btn-bd:var(--cta); box-shadow:0 14px 30px -16px color-mix(in srgb, var(--accent) 85%, transparent)}
+.btn-brand{--btn-bg:var(--cta); --btn-fg:var(--cta-ink); --btn-bd:var(--cta)}
+.btn-ghost{--btn-bg:transparent; --btn-bd:var(--line-strong)}
+.btn-outline-brand{--btn-bg:transparent; --btn-fg:var(--brand-text); --btn-bd:var(--brand-text)}
+.btn-sm{padding:9px 16px; font-size:.86rem; border-radius:10px}
+.btn-block{width:100%}
+.btn[disabled]{
+  cursor:not-allowed; transform:none; box-shadow:none;
+  --btn-bg:var(--surface-2); --btn-fg:var(--muted); --btn-bd:var(--line-strong);
+}
+.btn-row{display:flex; gap:12px; flex-wrap:wrap}
+
+/* ============ الهيدر ============ */
+.site-header{
+  position:sticky; top:0; z-index:60;
+  backdrop-filter:blur(14px) saturate(130%);
+  background:var(--nav-bg, color-mix(in srgb, var(--bg) 78%, transparent));
+  border-bottom:1px solid transparent;
+  transition:border-color .25s ease, background .25s ease;
+}
+.site-header.is-stuck{border-bottom-color:var(--line); background:var(--nav-bg, color-mix(in srgb, var(--bg) 92%, transparent))}
+.nav{display:flex; align-items:center; gap:16px; min-height:74px}
+.brand{display:flex; align-items:center; gap:11px; margin-inline-end:auto}
+.brand-mark{
+  width:42px; height:42px; border-radius:13px; flex:0 0 auto;
+  display:grid; place-items:center;
+  background:var(--olive-800);     /* كحلي صافي */
+  border:1px solid var(--line-strong);
+  color:var(--navy-ink);
+}
+.brand-mark svg{width:23px; height:23px}
+/* شعار مرفوع من لوحة التحكم */
+.brand-mark.has-logo{
+  width:auto; height:auto; padding:0; border-radius:0;
+  background:none; border:0;
+}
+.brand-mark.has-logo img{display:block; height:38px; width:auto; max-width:190px; object-fit:contain}
+.brand.has-logo{gap:10px}
+.brand.has-logo .brand-name{display:none}
+.brand-text{display:flex; flex-direction:column; line-height:1.15}
+.brand-name{font-family:var(--font-script); font-weight:700; font-size:1.42rem; color:var(--gold); letter-spacing:0; line-height:1.35}
+.brand-sub{font-size:.66rem; letter-spacing:.02em; color:var(--muted)}
+.nav-links{display:flex; align-items:center; gap:4px}
+.nav-links a{
+  padding:9px 13px; border-radius:var(--pill); font-size:.92rem; font-weight:500;
+  color:var(--nav-ink, var(--muted)); transition:color .18s, background .18s;
+}
+.nav-links a:hover,.nav-links a.is-active{color:var(--text); background:var(--surface-2)}
+.nav-actions{display:flex; align-items:center; gap:9px}
+.icon-btn{
+  width:40px; height:40px; display:grid; place-items:center; border-radius:var(--pill);
+  background:transparent; border:1px solid var(--line); color:var(--text); cursor:pointer;
+  transition:background .18s, border-color .18s;
+}
+.icon-btn:hover{background:var(--surface-2); border-color:var(--line-strong)}
+.icon-btn svg{width:19px; height:19px}
+.menu-btn{display:none}
+
+/* قائمة الموبايل */
+.mobile-menu{
+  display:none; position:fixed; inset:0; z-index:80;
+  background:color-mix(in srgb, var(--bg) 96%, transparent);
+  backdrop-filter:blur(8px);
+  padding:22px var(--pad);
+}
+.mobile-menu.is-open{display:block; animation:fadeIn .2s ease}
+.mobile-menu-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:26px}
+.mobile-menu-top .menu-logo{height:32px; width:auto; max-width:150px; object-fit:contain}
+.mobile-menu-top.has-logo .brand-name{display:none}
+.mobile-menu nav{display:grid; gap:6px; margin-bottom:26px}
+.mobile-menu nav a{padding:14px 12px; border-radius:12px; font-size:1.1rem; font-weight:600; border-bottom:1px solid var(--line)}
+.mobile-menu .btn{width:100%; margin-bottom:10px}
+
+/* ============ الهيرو ============ */
+.hero{
+  position:relative; padding:clamp(26px,5vw,54px) 0 clamp(40px,6vw,72px); overflow:hidden;
+  background:var(--hero-a);        /* كحلي صافي #0C1B33 */
+}
+.hero::before{ /* صورة الهيرو (لو موجودة) كتكسچر خفيف مش خلفية كاملة */
+  content:""; position:absolute; inset:-8%; z-index:0; pointer-events:none;
+  background-image:var(--hero-img, none); background-size:cover; background-position:center;
+  opacity:.18; filter:blur(7px) saturate(.9);
+}
+.hero > .wrap{position:relative; z-index:1}
+.hero-copy .btn-primary{--btn-bg:var(--cta-hero); --btn-bd:var(--cta-hero); --btn-fg:var(--mint-ink)}
+.hero-grid{
+  display:grid; grid-template-columns:1.06fr .94fr; align-items:center;
+  gap:clamp(24px,4vw,56px);
+}
+.hero-eyebrow{
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:var(--font-body); font-weight:700; font-size:clamp(.9rem,1.7vw,1.05rem);
+  letter-spacing:.01em; color:var(--brand-text); margin-bottom:8px;
+}
+.hero-eyebrow::after{content:""; width:44px; height:1px; background:var(--brand)}
+/* الهيرو عندنا على صورة غامقة، فالنص بياخد قيم الوضع الغامق في الوضعين */
+.hero-copy{
+  color:#FFFFFF;
+  --text:#FFFFFF;
+  --muted:#B5ECFF;
+  --brand-text:#B5ECFF;
+  --line-strong:rgba(255,255,255,.5);
+  --surface-2:rgba(255,255,255,.16);
+}
+.hero h1{margin-bottom:16px}
+.hero h1 em{font-style:normal; color:var(--brand-text); position:relative; display:inline-block}
+.hero h1 em{color:var(--brand-text)}
+.hero-lead{font-size:clamp(1rem,1.6vw,1.12rem); color:var(--muted); max-width:46ch; margin-bottom:26px}
+.hero-cta{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+.hero-note{display:flex; align-items:center; gap:8px; font-size:.85rem; color:var(--muted); margin-top:18px}
+.dot-live{width:7px; height:7px; border-radius:50%; background:var(--brand); box-shadow:0 0 0 4px color-mix(in srgb, var(--brand) 16%, transparent)}
+
+/* لوحة الصورة/الشعار */
+.hero-figure{position:relative; display:grid; place-items:center; min-height:320px}
+.hero-arch{
+  position:relative; width:min(100%, 420px); aspect-ratio:.78;
+  border-radius:220px 220px 26px 26px;
+  border:1px solid var(--line-strong);
+  background:var(--olive-900);     /* كحلي صافي */
+  box-shadow:var(--shadow), inset 0 1px 0 color-mix(in srgb, var(--cream) 8%, transparent);
+  display:grid; place-items:center; overflow:hidden;
+}
+.hero-arch::before{display:none}   /* شلنا شبكة الخطوط — خلفية مسطّحة */
+.hero-arch-inner{position:relative; text-align:center; padding:26px}
+.crest{width:min(62%, 210px); margin:0 auto 14px; color:var(--brand-text); filter:drop-shadow(0 8px 24px rgba(0,0,0,.45))}
+.hero-name{font-family:var(--font-display); font-weight:700; font-size:clamp(1.6rem,3.6vw,2.15rem); color:var(--cream); line-height:1.3; letter-spacing:-.015em}
+.hero-arch .role{margin-top:6px}
+.hero-arch .role{font-size:.8rem; letter-spacing:.06em; color:var(--cream-dim)}
+.hero-figure-badge{
+  position:absolute; inset-inline-start:-6px; bottom:14px;
+  display:flex; align-items:center; gap:10px;
+  padding:10px 15px; border-radius:var(--pill);
+  background:var(--surface-solid); border:1px solid var(--line-strong);
+  box-shadow:var(--shadow-soft); font-size:.82rem; font-weight:600;
+}
+.hero-figure-badge svg{width:18px; height:18px; color:var(--brand-text)}
+.hero-figure-badge span{color:var(--muted); font-weight:400}
+
+/* شريط الثقة */
+.strip{
+  border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  background:color-mix(in srgb, var(--surface) 60%, transparent);
+}
+.strip-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:2px; padding:22px 0}
+.strip-item{text-align:center; padding:6px 10px; border-inline-start:1px solid var(--line)}
+.strip-item:first-child{border:0}
+.strip-item b{display:block; font-size:1.5rem; font-family:var(--font-display); color:var(--brand-text)}
+.strip-item span{font-size:.82rem; color:var(--muted)}
+
+/* ============ أقسام ============ */
+.section{padding:clamp(44px,7vw,86px) 0}
+.section-head{display:flex; align-items:flex-end; justify-content:space-between; gap:18px; margin-bottom:30px; flex-wrap:wrap}
+.section-head h2{margin:0 0 6px}
+.section-head p{margin:0; color:var(--muted); max-width:56ch}
+.kicker{
+  display:inline-block; font-size:.74rem; font-weight:700; letter-spacing:.12em;
+  color:var(--brand-text); text-transform:uppercase; margin-bottom:10px;
+}
+
+/* ============ حركة دخول ============ */
+.reveal{opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1; transform:none}
+@keyframes fadeIn{from{opacity:0} to{opacity:1}}
+@media (prefers-reduced-motion: reduce){
+  .reveal{opacity:1; transform:none; transition:none}
+  html{scroll-behavior:auto}
+}
+
+/* ============ موبايل ============ */
+@media (max-width:960px){
+  .nav-links{display:none}
+  .menu-btn{display:grid}
+  .nav-actions .btn-brand{display:none}
+  .hero-grid{grid-template-columns:1fr; text-align:center}
+  .hero-lead{margin-inline:auto}
+  .hero-eyebrow::after{display:none}
+  .hero-cta{justify-content:center}
+  .hero-note{justify-content:center}
+  .hero-figure{order:-1; min-height:0; margin-bottom:8px}
+  .hero-arch{width:min(78%, 330px)}
+  .hero-figure-badge{inset-inline-start:auto; inset-inline-end:-4px; bottom:6px}
+  .strip-grid{grid-template-columns:repeat(2,1fr); gap:16px 0; padding:18px 0}
+  .strip-item:nth-child(3){border-inline-start:0}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .brand-mark.has-logo img{height:32px; max-width:150px}
+  .brand-sub{display:none}
+  .brand-name{font-size:1.2rem; white-space:nowrap}
+  .brand-text{display:none}
+  .nav-actions .btn-sm{padding:8px 13px; font-size:.82rem}
+  .btn{padding:12px 18px; font-size:.92rem}
+  .hero-cta .btn{flex:1 1 100%}
+}
